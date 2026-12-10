@@ -1,32 +1,20 @@
 {
   "areas": [
     {
-      "id": "repository",
-      "title": "Repository, data store and format"
+      "id": "designs-and-mcp",
+      "title": "Designs, parts, files and MCP tools"
     },
     {
-      "id": "read-tools",
-      "title": "Read tools over MCP"
+      "id": "app",
+      "title": "Blueprint app: page, wiring and top views"
     },
     {
-      "id": "files",
-      "title": "The files folder"
+      "id": "cad-and-analysis",
+      "title": "CAD and analysis: parametric models, aerodynamics"
     },
     {
-      "id": "page",
-      "title": "The blueprint page"
-    },
-    {
-      "id": "wiring",
-      "title": "Wiring and top view"
-    },
-    {
-      "id": "cad",
-      "title": "Code CAD: parametric part models"
-    },
-    {
-      "id": "aero",
-      "title": "Aerodynamics of the flying wing"
+      "id": "maintenance",
+      "title": "Audits, tests, settings and backups"
     }
   ]
 }

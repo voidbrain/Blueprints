@@ -42,7 +42,7 @@
     "ownerKind": "procedure"
   },
   "areas": [
-    "repository"
+    "designs-and-mcp"
   ],
   "category": "owner-check",
   "prs": [

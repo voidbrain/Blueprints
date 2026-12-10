@@ -42,7 +42,7 @@
     "ownerKind": "procedure"
   },
   "areas": [
-    "wiring"
+    "app"
   ],
   "category": "owner-check",
   "prs": [

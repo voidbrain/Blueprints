@@ -43,7 +43,7 @@
     "ownerKind": "procedure"
   },
   "areas": [
-    "page"
+    "app"
   ],
   "category": "owner-check",
   "prs": [
