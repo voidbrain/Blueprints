@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-006-T02",
+  "parent": "F-006",
+  "title": "Change a part by its parameters: a new part revision, previewed beside the old one",
+  "goal": "Change a part by its parameters: a new part revision, previewed beside the old one",
+  "status": "planned",
+  "acceptance": [
+    "The agent changes a named parameter on request (\"arm 5 mm longer\"); the export is a new part revision (part@rev) with its files by hash, never overwriting the old; the page shows old and new side by side (Bricks 3D viewer, bricks:F-043-T02); tests with an invented part"
+  ],
+  "dependsOn": [
+    "F-006-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "cad"
+  ]
+}
