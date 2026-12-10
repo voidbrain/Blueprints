@@ -4,7 +4,7 @@ Current work ledger, reviewed 10 December 2026 against main `5628aac`. First led
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 28.25 h agent + 2.25 h owner across 15 open steps of 7 features. Generated from the task files.
+**Remaining effort:** 28.25 h agent + 2.25 h owner across 20 open steps of 7 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -32,9 +32,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟢 Small | <a id="f-001-t02"></a>F-001-T02 — Harness, Node 24 TypeScript, CI, README with the icon 🏗️ | 1.5 h | 0 h | 0.25 h | Implemented; verification pending | — | [F-001-T03](#f-001-t03) | repository | 🤖 | [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan |
-| 🟡 Medium | <a id="f-001-t03"></a>F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data | 2 h | 0 h | 2 h | Planned | [F-001-T02](#f-001-t02) | [F-001-T04](#f-001-t04), [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | repository | ⏳ 🤖 | — |
-| 🟢 Small | <a id="f-001-t04"></a>F-001-T04 — AOS 5 v5.1 as the first blueprint: the owner gives the BOM and part files, the agent enters them | 1 h | 0 h | 1 h agent + 1 h owner | Planned | [F-001-T03](#f-001-t03) | — | repository | ⏳ 🤖 ⏳ 🧑‍🔧 | — |
-| 🟡 Medium | **Total** | 4.5 h | 0 h (0 of 4 steps recorded) | 3.25 h agent + 1 h owner | 1 of 4 completed | | | | | |
+| 🟡 Medium | <a id="f-001-t03"></a>F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data | 2 h | 0 h | 2 h | Planned | [F-001-T02](#f-001-t02) | [F-001-T05](#f-001-t05), [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | repository | ⏳ 🤖 | — |
+| 🟢 Small | <a id="f-001-t05"></a>F-001-T05 — Owner: hand over AOS 5 v5.1's BOM and part files for the first blueprint | — | 0 h | 0 h agent + 1 h owner | Planned | [F-001-T03](#f-001-t03) | [F-001-T04](#f-001-t04) | repository | ⏳ 🧑‍🔧 | — |
+| 🟢 Small | <a id="f-001-t04"></a>F-001-T04 — AOS 5 v5.1 as the first blueprint: the owner gives the BOM and part files, the agent enters them | 1 h | 0 h | 1 h | Planned | [F-001-T05](#f-001-t05) | — | repository | ⏳ 🤖 | — |
+| 🟡 Medium | **Total** | 4.5 h (4 of 5 steps) | 0 h (0 of 5 steps recorded) | 3.25 h agent + 1 h owner | 1 of 5 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -125,8 +126,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
 |---|---|---|---|---|---|---|---|---|:---:|
 | 🟡 Medium | <a id="f-003-t01"></a>F-003-T01 — Files by SHA-256, never overwritten; upload and unlink write tools gated by approval; purge only on an owner card | 2 h | 0 h | 2 h | Planned | [F-001-T03](#f-001-t03) | [F-003-T02](#f-003-t02), [F-004-T02](#f-004-t02) | files | ⏳ 🤖 |
-| 🟡 Medium | <a id="f-003-t02"></a>F-003-T02 — Nightly copy to the off-host folders, checked by hash; restore drill | 1.5 h | 0 h | 1.5 h agent + 0.5 h owner | Planned | [F-003-T01](#f-003-t01) | — | files | ⏳ 🤖 ⏳ 🧑‍🔧 |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h agent + 0.5 h owner | 0 of 2 completed | | | | |
+| 🟡 Medium | <a id="f-003-t02"></a>F-003-T02 — Nightly copy to the off-host folders, checked by hash; restore drill | 1.5 h | 0 h | 1.5 h | Planned | [F-003-T01](#f-003-t01) | [F-003-T03](#f-003-t03) | files | ⏳ 🤖 |
+| 🟢 Small | <a id="f-003-t03"></a>F-003-T03 — Owner: run the restore drill from the off-host copy | — | 0 h | 0 h agent + 0.5 h owner | Planned | [F-003-T02](#f-003-t02) | — | files | ⏳ 🧑‍🔧 |
+| 🟡 Medium | **Total** | 3.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 3.5 h agent + 0.5 h owner | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -167,8 +169,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
 |---|---|---|---|---|---|---|---|---|:---:|
 | 🟡 Medium | <a id="f-004-t01"></a>F-004-T01 — BOM edited row by row or pasted from a spreadsheet; notes in Markdown | 2 h | 0 h | 2 h | Planned | [F-001-T03](#f-001-t03) | [F-004-T02](#f-004-t02), [F-005-T02](#f-005-t02) | page | ⏳ 🤖 |
-| 🟡 Medium | <a id="f-004-t02"></a>F-004-T02 — Drop zone and 3D preview from 🧱 Bricks; old and new preview before a replace | 1.5 h | 0 h | 1.5 h agent + 0.25 h owner | Planned | [F-004-T01](#f-004-t01), [F-003-T01](#f-003-t01) | — | page | ⏳ 🤖 ⏳ 🧑‍🔧 |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h agent + 0.25 h owner | 0 of 2 completed | | | | |
+| 🟡 Medium | <a id="f-004-t02"></a>F-004-T02 — Drop zone and 3D preview from 🧱 Bricks; old and new preview before a replace | 1.5 h | 0 h | 1.5 h | Planned | [F-004-T01](#f-004-t01), [F-003-T01](#f-003-t01) | [F-004-T03](#f-004-t03) | page | ⏳ 🤖 |
+| 🟢 Small | <a id="f-004-t03"></a>F-004-T03 — Owner: check the drop zone and the old and new preview before a replace | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-004-T02](#f-004-t02) | — | page | ⏳ 🧑‍🔧 |
+| 🟡 Medium | **Total** | 3.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 3.5 h agent + 0.25 h owner | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -208,9 +211,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
 |---|---|---|---|---|---|---|---|---|:---:|
-| 🟡 Medium | <a id="f-005-t01"></a>F-005-T01 — wiring.json and layout.json (stacks, positions m1 to m4); DIYFPV import of the AOS 5 v5.1 build | 2.5 h | 0 h | 2.5 h agent + 0.25 h owner | Planned | [F-001-T03](#f-001-t03) | [F-005-T02](#f-005-t02) | wiring | ⏳ 🤖 ⏳ 🧑‍🔧 |
-| 🟡 Medium | <a id="f-005-t02"></a>F-005-T02 — blueprint&#95;drawing read tool and the wiring and top views on the page | 2 h | 0 h | 2 h agent + 0.25 h owner | Planned | [F-005-T01](#f-005-t01), [F-002-T01](#f-002-t01), [F-004-T01](#f-004-t01) | — | wiring | ⏳ 🤖 ⏳ 🧑‍🔧 |
-| 🔴 Large | **Total** | 4.5 h | 0 h (0 of 2 steps recorded) | 4.5 h agent + 0.5 h owner | 0 of 2 completed | | | | |
+| 🟡 Medium | <a id="f-005-t01"></a>F-005-T01 — wiring.json and layout.json (stacks, positions m1 to m4); DIYFPV import of the AOS 5 v5.1 build | 2.5 h | 0 h | 2.5 h | Planned | [F-001-T03](#f-001-t03) | [F-005-T02](#f-005-t02), [F-005-T03](#f-005-t03) | wiring | ⏳ 🤖 |
+| 🟡 Medium | <a id="f-005-t02"></a>F-005-T02 — blueprint&#95;drawing read tool and the wiring and top views on the page | 2 h | 0 h | 2 h | Planned | [F-005-T01](#f-005-t01), [F-002-T01](#f-002-t01), [F-004-T01](#f-004-t01) | [F-005-T04](#f-005-t04) | wiring | ⏳ 🤖 |
+| 🟢 Small | <a id="f-005-t03"></a>F-005-T03 — Owner: check the DIYFPV import of the AOS 5 v5.1 build (stacks, positions m1 to m4) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T01](#f-005-t01) | — | wiring | ⏳ 🧑‍🔧 |
+| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner: check the wiring and top views on the page | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T02](#f-005-t02) | — | wiring | ⏳ 🧑‍🔧 |
+| 🔴 Large | **Total** | 4.5 h (2 of 4 steps) | 0 h (0 of 4 steps recorded) | 4.5 h agent + 0.5 h owner | 0 of 4 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>

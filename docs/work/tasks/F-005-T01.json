@@ -37,13 +37,12 @@
   "effort": {
     "size": "medium",
     "estimate": "2.5 h agent + 0.25 h owner",
-    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's 0.25 h moved to F-005-T03.",
     "reviewed": "2026-12-10",
     "agentHours": 2.5,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5,
-    "ownerHours": 0.25,
-    "ownerKind": "procedure"
+    "ownerHours": 0
   },
   "areas": [
     "wiring"
