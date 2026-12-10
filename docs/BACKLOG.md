@@ -248,11 +248,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-006-t01"></a>F-006-T01 — A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash | — | 0 h | 3 h | Planned | — | [F-006-T02](#f-006-t02) | cad |
-| 🟡 Medium | <a id="f-006-t02"></a>F-006-T02 — Change a part by its parameters: a new part revision, previewed beside the old one | — | 0 h | 2 h | Planned | [F-006-T01](#f-006-t01) | — | cad |
-| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-006-t01"></a>F-006-T01 — A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash | — | 0 h | 3 h | Planned | — | [F-006-T02](#f-006-t02) | cad | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded |
+| 🟡 Medium | <a id="f-006-t02"></a>F-006-T02 — Change a part by its parameters: a new part revision, previewed beside the old one | — | 0 h | 2 h | Planned | [F-006-T01](#f-006-t01) | — | cad | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -261,7 +261,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-006-T01: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded · F-006-T02: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -290,11 +290,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-007-t01"></a>F-007-T01 — The flying wing as a vortex-lattice model (AVL or XFLR5), planform and airfoils from the blueprint | — | 0 h | 3 h | Planned | — | [F-007-T02](#f-007-t02) | aero |
-| 🟡 Medium | <a id="f-007-t02"></a>F-007-T02 — Flying wing results: polars, coefficients, neutral point and static margin in the blueprint's notes, rerun per version | — | 0 h | 2 h | Planned | [F-007-T01](#f-007-t01) | — | aero |
-| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-007-t01"></a>F-007-T01 — The flying wing as a vortex-lattice model (AVL or XFLR5), planform and airfoils from the blueprint | — | 0 h | 3 h | Planned | — | [F-007-T02](#f-007-t02) | aero | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded |
+| 🟡 Medium | <a id="f-007-t02"></a>F-007-T02 — Flying wing results: polars, coefficients, neutral point and static margin in the blueprint's notes, rerun per version | — | 0 h | 2 h | Planned | [F-007-T01](#f-007-t01) | — | aero | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -303,7 +303,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-007-T01: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded · F-007-T02: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |

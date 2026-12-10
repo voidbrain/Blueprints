@@ -32,7 +32,12 @@
     "agentHours": 2
   },
   "category": "research",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 3,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "aero"
   ]
