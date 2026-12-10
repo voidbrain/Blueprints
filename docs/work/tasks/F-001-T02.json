@@ -53,5 +53,11 @@
   "areas": [
     "repository"
   ],
-  "category": "code"
+  "category": "code",
+  "prs": [
+    {
+      "pr": 1,
+      "note": "Harness v12.9.2, Node 24 TypeScript scaffold and the plan"
+    }
+  ]
 }
