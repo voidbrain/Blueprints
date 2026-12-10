@@ -51,7 +51,7 @@
     "estimateAgentHours": 1.5
   },
   "areas": [
-    "repository"
+    "maintenance"
   ],
   "category": "code",
   "prs": [

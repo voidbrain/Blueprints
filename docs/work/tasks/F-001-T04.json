@@ -12,7 +12,7 @@
     "Nothing of it enters this public repository"
   ],
   "dependsOn": [
-    "F-001-T03"
+    "F-001-T05"
   ],
   "resources": [
     "src/**",
@@ -37,16 +37,15 @@
   "effort": {
     "size": "small",
     "estimate": "1 h agent + 1 h owner",
-    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's 1 h moved to F-001-T05.",
     "reviewed": "2026-12-10",
     "agentHours": 1,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
-    "ownerHours": 1,
-    "ownerKind": "procedure"
+    "ownerHours": 0
   },
   "areas": [
-    "repository"
+    "designs-and-mcp"
   ],
   "category": "code"
 }
