@@ -50,5 +50,12 @@
       "pr": 4,
       "note": "split"
     }
+  ],
+  "relates": [
+    {
+      "step": "F-005-T01",
+      "kind": "distinct",
+      "why": "One actor per step (owner 2026-12-10 \"ok\"): the owner checks the import; F-005-T01 is the agent writing the format and the import."
+    }
   ]
 }

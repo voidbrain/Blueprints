@@ -51,5 +51,12 @@
       "pr": 4,
       "note": "split"
     }
+  ],
+  "relates": [
+    {
+      "step": "F-004-T02",
+      "kind": "distinct",
+      "why": "One actor per step (owner 2026-12-10 \"ok\"): the owner checks the drop zone and preview; F-004-T02 is the agent building them."
+    }
   ]
 }

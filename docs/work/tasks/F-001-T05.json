@@ -50,5 +50,12 @@
       "pr": 4,
       "note": "split"
     }
+  ],
+  "relates": [
+    {
+      "step": "F-001-T04",
+      "kind": "distinct",
+      "why": "One actor per step (owner 2026-12-10 \"ok\"): the owner hands over the BOM and part files; F-001-T04 is the agent entering them."
+    }
   ]
 }
