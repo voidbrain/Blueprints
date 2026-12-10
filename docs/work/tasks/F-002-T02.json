@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-002-T02",
+  "parent": "F-002",
+  "title": "bom_check against 🚁 FPVBuddy's list_spares; one inbox item with what is missing",
+  "goal": "The owner knows what a build still lacks",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
+    "FPV and RC rows are checked against FPVBuddy's `list_spares`; other rows use their \"owned\" count (Q3)",
+    "What is missing goes to the owner as one NERV inbox item",
+    "A test across the join with a fake FPVBuddy server"
+  ],
+  "dependsOn": [
+    "F-002-T01"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "docs/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "mcp"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  },
+  "areas": [
+    "read-tools"
+  ],
+  "category": "code"
+}
