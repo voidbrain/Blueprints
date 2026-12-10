@@ -1,9 +1,32 @@
 {
   "areas": [
-    { "id": "repository", "title": "Repository, data store and format" },
-    { "id": "read-tools", "title": "Read tools over MCP" },
-    { "id": "files", "title": "The files folder" },
-    { "id": "page", "title": "The blueprint page" },
-    { "id": "wiring", "title": "Wiring and top view" }
+    {
+      "id": "repository",
+      "title": "Repository, data store and format"
+    },
+    {
+      "id": "read-tools",
+      "title": "Read tools over MCP"
+    },
+    {
+      "id": "files",
+      "title": "The files folder"
+    },
+    {
+      "id": "page",
+      "title": "The blueprint page"
+    },
+    {
+      "id": "wiring",
+      "title": "Wiring and top view"
+    },
+    {
+      "id": "cad",
+      "title": "Code CAD: parametric part models"
+    },
+    {
+      "id": "aero",
+      "title": "Aerodynamics of the flying wing"
+    }
   ]
 }
