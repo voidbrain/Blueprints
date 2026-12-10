@@ -44,5 +44,11 @@
   "areas": [
     "wiring"
   ],
-  "category": "owner-check"
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 4,
+      "note": "split"
+    }
+  ]
 }
