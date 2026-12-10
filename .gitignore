@@ -1,0 +1,21 @@
+.claude/settings.local.json
+.claude/worktrees/
+.DS_Store
+
+# Node
+node_modules
+dist/
+
+# Optional local friction measurements; never automatic telemetry.
+.harness/friction.jsonl
+# Optional local agent-behaviour run counts (tools/behaviour.mjs); never automatic telemetry.
+.harness/behaviour.jsonl
+
+.harness/friction-session.json
+.harness/review-outcomes.json
+
+# The complete test report the quiet reporter pairs with (tools/quiet-reporter.mjs).
+.test-report.txt
+
+# Test coverage output (npm run coverage writes docs/agents/coverage.md from it)
+coverage/

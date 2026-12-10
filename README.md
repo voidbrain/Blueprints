@@ -1,0 +1,39 @@
+# 🏗️ Blueprints
+
+Designs, builds and ideas in one place. A **blueprint** is a versioned design: its parts list (BOM), part files by revision, print profiles, wiring, a top-view layout and notes, for example AOS 5 v5.1. A **build** is a physical thing made from a blueprint (Smoke, Supernova and Butter are builds of AOS 5 v5.1); builds, their crashes and spares live in 🚁 FPVBuddy, which points each build at its blueprint. 𖣂 NERV reads blueprints through MCP read tools to print a part by chat or draw a drone.
+
+This repository holds the **code**: the folder format, its schemas and validator, the MCP server (Node 24 TypeScript on the Mac, like FPVBuddy's) and later a page built from 🧱 [Bricks](https://github.com/voidbrain/bricks) parts. The owner's blueprints are not here: their text lives in a private data repository and their big files (STL, 3MF, STEP, GLB, PDFs, photos) in a folder on the Mac, outside Git, named by SHA-256. Nothing private is ever copied into this public repository.
+
+Status: the workspace and checks are in place; the code is empty. The plan, from the evaluation in the coordinator's `docs/ideas/blueprints.md` (F-027-T05, 2026-12-10), is in the [backlog](docs/BACKLOG.md): repository, data store and format (F-001), read tools over MCP (F-002), the files folder (F-003), the blueprint page (F-004), wiring and top view (F-005).
+
+## Run it
+
+Node 24 or newer; the TypeScript sources run directly (no build step).
+
+```bash
+npm ci
+npm test            # unit tests (node --test)
+npm run coverage    # tests with coverage, then the table in docs/agents/coverage.md
+npm run check:fast  # format, lint, type check and the backlog and harness checks
+```
+
+## Where things are
+
+```
+src/         the code (empty until the format's schemas and validator, F-001-T03)
+test/        node --test tests, with invented data only
+docs/        backlog, rules, style guide, agent procedures, audits, archive
+docs/work/   backlog record and step sources (docs/BACKLOG.md is built from them)
+tools/       harness checks and tools (copied from the project harness)
+.github/     CI and maintenance workflows, Dependabot
+```
+
+## Working on it
+
+- [AGENTS.md](AGENTS.md): how to work in this repository (for people and coding agents), with per-area rules in [docs/agents/areas.md](docs/agents/areas.md).
+- [docs/BACKLOG.md](docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)).
+- [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md): how the product looks and talks.
+
+## Licence
+
+[MIT](LICENSE).

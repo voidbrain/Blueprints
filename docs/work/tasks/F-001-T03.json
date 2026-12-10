@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-001-T03",
+  "parent": "F-001",
+  "title": "Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data",
+  "goal": "One checked format before any tool reads it",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
+    "Schemas for blueprint.json, version.json, bom.json, parts/<id>/part.json and sha256 file references, as the evaluation's worked example shows",
+    "A validator (library and command) the private data repository can run in its CI",
+    "Tests for valid and invalid invented data; a frozen version rejects changes to its BOM (Q2)"
+  ],
+  "dependsOn": [
+    "F-001-T02"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "docs/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "schema-design"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 2,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2
+  },
+  "areas": [
+    "repository"
+  ],
+  "category": "code"
+}

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-005-T01",
+  "parent": "F-005",
+  "title": "wiring.json and layout.json (stacks, positions m1 to m4); DIYFPV import of the AOS 5 v5.1 build",
+  "goal": "The blueprint holds the drawing a build view needs",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
+    "Schemas for wiring.json (parts, pads with labels, wires pad to pad) and layout.json (positions, stacks, m1 to m4 in Betaflight order)",
+    "The import first checks whether DIYFPV offers an export and what its terms allow; failing that, the owner saves the build page and the import reads the saved file",
+    "The imported AOS 5 v5.1 data goes to the private data repository, never to this one"
+  ],
+  "dependsOn": [
+    "F-001-T03"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "docs/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "schema-design"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2.5 h agent + 0.25 h owner",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 2.5,
+    "baselineAgentHours": 2.5,
+    "estimateAgentHours": 2.5,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "areas": [
+    "wiring"
+  ],
+  "category": "code"
+}

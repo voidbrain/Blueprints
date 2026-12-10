@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-001-T04",
+  "parent": "F-001",
+  "title": "AOS 5 v5.1 as the first blueprint: the owner gives the BOM and part files, the agent enters them",
+  "goal": "The first real blueprint, so the read tools have data",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
+    "The owner gives the AOS 5 v5.1 BOM and part files (4 motor feet, rear tail, GPS and buzzer enclosures, camera cage bands)",
+    "The agent enters them in voidbrain/blueprints-data and the files folder; the validator passes",
+    "Nothing of it enters this public repository"
+  ],
+  "dependsOn": [
+    "F-001-T03"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "docs/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "schema-design"
+  ],
+  "privacy": "Invented data only in this public repository; the owner's blueprints stay in voidbrain/blueprints-data and the Mac files folder.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner",
+    "A missing UI part is a Bricks record first (Bricks first), never a Blueprints-only part"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent + 1 h owner",
+    "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "ownerHours": 1,
+    "ownerKind": "procedure"
+  },
+  "areas": [
+    "repository"
+  ],
+  "category": "code"
+}
