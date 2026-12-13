@@ -258,7 +258,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟢 Small | <a id="f-009-t01"></a>F-009-T01 — The draft blueprint gremlin-640 v0.1 in blueprints-data | — | 0 h | 0 h | Implemented; verification pending | — | [F-009-T02](#f-009-t02) | designs-and-mcp | 🤖 | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded |
-| 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-009-T01](#f-009-t01) | — | designs-and-mcp | ⏳ 🤔 | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded |
+| 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-009-T01](#f-009-t01) | — | designs-and-mcp | ⏳ 🤔 | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note |
 | 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h owner | 0 of 2 completed | | | | | |
 
 <details>
@@ -268,7 +268,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-009-T01: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded · F-009-T02: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded. — |
+| PR / evidence | Steps: F-009-T01: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded · F-009-T02: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
