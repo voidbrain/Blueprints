@@ -4,7 +4,7 @@ Current work ledger, reviewed 13 December 2026 against main `ab6017d`. Health sw
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 36.5 h agent + 2.75 h owner across 26 open steps of 8 features. Generated from the task files.
+**Remaining effort:** 36.5 h agent + 3 h owner across 28 open steps of 9 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -232,6 +232,48 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="f-009"></a>[✨ F-009](#top)
+
+**First fixed-wing draft blueprint: Gremlin 640 mm plank, three owner decisions open**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
+
+💻 **→** Next: F-009-T01 — The draft blueprint gremlin-640 v0.1 in blueprints-data (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-14 in chat, on the first fixed-wing build: "can be a good draft." The design (a 640 mm FPV plank printed in LW-PLA, Stage 1 of the coordinator idea docs/ideas/solar-patrol-wing.md) had no blueprint; its parts, physics estimates and open choices lived only in chat. |
+| **Reproduce** | Look for the 640 mm plank's parts list, power estimates or open choices in blueprints-data: none is there before 2026-12-14. |
+| **Check** | F-009-T01 the draft (v0.1: parts list, physics estimates marked as estimates, bench and CG checks before first flight) is in the private blueprints-data under blueprints/gremlin-640; T02 the owner picks the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane, and v0.1 records the answers |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-009-t01"></a>F-009-T01 — The draft blueprint gremlin-640 v0.1 in blueprints-data | — | 0 h | 0 h | Implemented; verification pending | — | [F-009-T02](#f-009-t02) | designs-and-mcp | 🤖 | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded |
+| 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-009-T01](#f-009-t01) | — | designs-and-mcp | ⏳ 🤔 | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h owner | 0 of 2 completed | | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-009.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-009-T01: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded · F-009-T02: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
