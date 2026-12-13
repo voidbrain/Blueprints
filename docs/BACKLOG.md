@@ -4,7 +4,7 @@ Current work ledger, reviewed 13 December 2026 against main `ab6017d`. Health sw
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 34.5 h agent + 2.75 h owner across 25 open steps of 8 features. Generated from the task files.
+**Remaining effort:** 36.5 h agent + 2.75 h owner across 26 open steps of 8 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -64,48 +64,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-002"></a>[✨ F-002](#top)
-
-**Read tools over MCP: blueprint_lookup, part_file and bom_check**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h | [F-001-T03](#f-001-t03) | [F-005-T02](#f-005-t02) | ⏳ | — | — |
-
-💻 **→** Next: F-002-T01 — blueprint&#95;lookup and part&#95;file (part, side, position, count, material, profile name) (Planned).
-
-| | |
-|---|---|
-| **Issue** | 𖣂 NERV prints a part by chat ("print Smoke's left bottom foot") and 🚁 FPVBuddy draws a drone from its blueprint, but nothing answers which file, count, side, material and profile belong to a part, or what a BOM still lacks. |
-| **Reproduce** | No MCP server or read tool exists in this repository. |
-| **Check** | An MCP server on the Mac, like FPVBuddy's, offers `blueprint_lookup` and `part_file` (part, side, position, count, material, profile name) with validated inputs and outputs, and `bom_check` against 🚁 FPVBuddy's `list_spares`, sending one inbox item with what is missing; tests across tool and store with invented data and a fake FPVBuddy server. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-002-t01"></a>F-002-T01 — blueprint&#95;lookup and part&#95;file (part, side, position, count, material, profile name) | 2 h | 0 h | 2 h | Planned | [F-001-T03](#f-001-t03) | [F-002-T02](#f-002-t02), [F-005-T02](#f-005-t02) | designs-and-mcp |
-| 🟡 Medium | <a id="f-002-t02"></a>F-002-T02 — bom&#95;check against 🚁 FPVBuddy's list&#95;spares; one inbox item with what is missing | 1.5 h | 0 h | 1.5 h | Planned | [F-002-T01](#f-002-t01) | — | designs-and-mcp |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-002.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
-
-</details>
-
----
-
 ### <a id="f-003"></a>[✨ F-003](#top)
 
 **The files folder: files by SHA-256, never overwritten, gated writes and a nightly checked copy**
@@ -139,6 +97,49 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-003-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="f-002"></a>[✨ F-002](#top)
+
+**Read tools over MCP: blueprint_lookup, part_file and bom_check**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🔴 Large | 5.5 h | [F-001-T03](#f-001-t03) | [F-005-T02](#f-005-t02) | ⏳ | — | — |
+
+💻 **→** Next: F-002-T01 — blueprint&#95;lookup and part&#95;file (part, side, position, count, material, profile name) (Planned).
+
+| | |
+|---|---|
+| **Issue** | 𖣂 NERV prints a part by chat ("print Smoke's left bottom foot") and 🚁 FPVBuddy draws a drone from its blueprint, but nothing answers which file, count, side, material and profile belong to a part, or what a BOM still lacks. |
+| **Reproduce** | No MCP server or read tool exists in this repository. |
+| **Check** | An MCP server on the Mac, like FPVBuddy's, offers `blueprint_lookup` and `part_file` (part, side, position, count, material, profile name) with validated inputs and outputs, and `bom_check` against 🚁 FPVBuddy's `list_spares`, sending one inbox item with what is missing; tests across tool and store with invented data and a fake FPVBuddy server. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-002-t01"></a>F-002-T01 — blueprint&#95;lookup and part&#95;file (part, side, position, count, material, profile name) | 2 h | 0 h | 2 h | Planned | [F-001-T03](#f-001-t03) | [F-002-T02](#f-002-t02), [F-005-T02](#f-005-t02) | designs-and-mcp | — |
+| 🟡 Medium | <a id="f-002-t02"></a>F-002-T02 — bom&#95;check against 🚁 FPVBuddy's list&#95;spares; one inbox item with what is missing | 1.5 h | 0 h | 1.5 h | Planned | [F-002-T01](#f-002-t01) | [F-002-T03](#f-002-t03) | designs-and-mcp | — |
+| 🟡 Medium | <a id="f-002-t03"></a>F-002-T03 — Gauntlet cases for blueprint&#95;lookup and bom&#95;check (blueprints-v1), Italian and English | — | 0 h | 2 h | Planned | [F-002-T02](#f-002-t02) | — | designs-and-mcp | [PR #9](https://github.com/voidbrain/Blueprints/pull/9) 2026-12-13 gap review proposals 10, 12 |
+| 🔴 Large | **Total** | 3.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 5.5 h | 0 of 3 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-002.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-002-T03: [PR #9](https://github.com/voidbrain/Blueprints/pull/9) 2026-12-13 gap review proposals 10, 12. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
