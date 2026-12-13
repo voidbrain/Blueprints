@@ -1,10 +1,10 @@
 # <a id="top"></a>🏗️ Blueprints backlog
 
-Current work ledger, reviewed 10 December 2026 against main `5628aac`. First ledger: harness v12.9.2 applied on `chore/harness-and-plan` with an empty Node 24 TypeScript scaffold (F-001-T02), and the plan of the F-027-T05 evaluation recorded as F-001 to F-005 (owner 2026-12-10: "blueprints all yes"); F-001-T01 closed (both repositories created), the rest planned.
+Current work ledger, reviewed 13 December 2026 against main `ab6017d`. Health sweep #8: PRs #1–#5 (4) merged with no failing check; 1 implemented steps closed on green main CI. Harness reconcile not done here.
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 34.75 h agent + 2.75 h owner across 26 open steps of 8 features. Generated from the task files.
+**Remaining effort:** 34.5 h agent + 2.75 h owner across 25 open steps of 8 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -17,9 +17,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.25 h agent + 1 h owner | — | [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h agent + 1 h owner | — | [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-001-T02 — Harness, Node 24 TypeScript, CI, README with the icon 🏗️ (Implemented; verification pending).
+💻 **→** Next: F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data (Planned).
 
 | | |
 |---|---|
@@ -31,18 +31,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-001-t02"></a>F-001-T02 — Harness, Node 24 TypeScript, CI, README with the icon 🏗️ | 1.5 h | 0 h | 0.25 h | Implemented; verification pending | — | [F-001-T03](#f-001-t03) | maintenance | 🤖 | [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan |
+| 🟡 Medium | <a id="f-001-t03"></a>F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data | 2 h | 0 h | 2 h | Planned | — | [F-001-T05](#f-001-t05), [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | designs-and-mcp | 🤖 | — |
 | 🟢 Small | <a id="f-001-t06"></a>F-001-T06 — Reconcile to Harness 13.1.1 with built backlog views | — | 0 h | 0 h | Implemented; verification pending | — | — | maintenance | 🤖 | [PR #7](https://github.com/voidbrain/Blueprints/pull/7) Harness reconcile to 13.1.1 |
-| 🟡 Medium | <a id="f-001-t03"></a>F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data | 2 h | 0 h | 2 h | Planned | [F-001-T02](#f-001-t02) | [F-001-T05](#f-001-t05), [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | designs-and-mcp | ⏳ 🤖 | — |
 | 🟢 Small | <a id="f-001-t05"></a>F-001-T05 — Owner: hand over AOS 5 v5.1's BOM and part files for the first blueprint | — | 0 h | 0 h agent + 1 h owner | Planned | [F-001-T03](#f-001-t03) | [F-001-T04](#f-001-t04) | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
 | 🟢 Small | <a id="f-001-t04"></a>F-001-T04 — AOS 5 v5.1 as the first blueprint: the owner gives the BOM and part files, the agent enters them | 1 h | 0 h | 1 h | Planned | [F-001-T05](#f-001-t05) | — | designs-and-mcp | ⏳ 🤖 | — |
-| 🟡 Medium | **Total** | 4.5 h (4 of 6 steps) | 0 h (0 of 6 steps recorded) | 3.25 h agent + 1 h owner | 1 of 6 completed | | | | | |
+| 🟡 Medium | **Total** | 4.5 h (4 of 6 steps) | 0 h (0 of 6 steps recorded) | 3 h agent + 1 h owner | 2 of 6 completed | | | | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-001-t01"></a>F-001-T01 — 🧑 Owner: create the public code repository and the private data repository, or let the agent create them | 0 h | 0 h | Completed | — |
+| — | <a id="f-001-t02"></a>F-001-T02 — Harness, Node 24 TypeScript, CI, README with the icon 🏗️ | 1.5 h | 0 h | Completed | [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan |
 
 </details>
 
