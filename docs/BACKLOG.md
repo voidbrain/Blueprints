@@ -4,7 +4,7 @@ Current work ledger, reviewed 14 December 2026 against main `dfbeb84`. Reconcili
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 37 h agent + 3 h owner across 27 open steps of 10 features. Generated from the task files.
+**Remaining effort:** 37 h agent + 4 h owner across 28 open steps of 10 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -409,26 +409,27 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ### <a id="f-009"></a>[✨ F-009](#top)
 
-**First fixed-wing draft blueprint: Gremlin 640 mm plank, three owner decisions open**
+**First fixed-wing draft blueprint: Gremlin 640 mm plank, two owner decisions open**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | — | 🤔 |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1.25 h owner | — | — | — | ⏳ 🧑‍🔧 | 🤔 |
 
-🧑 **→** Next: [🤔](work/records/F-009.md#decision-gremlin-choices) F-009-T02 — Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane (Planned).
+🧑 **→** Next: [🤔](work/records/F-009.md#decision-gremlin-choices) F-009-T02 — Owner: pick the motor model and DJI O3 or O4 Pro (Planned).
 
 | | |
 |---|---|
 | **Issue** | Owner 2026-12-14 in chat, on the first fixed-wing build: "can be a good draft." The design (a 640 mm FPV plank printed in LW-PLA, Stage 1 of the coordinator idea docs/ideas/solar-patrol-wing.md) had no blueprint; its parts, physics estimates and open choices lived only in chat. |
 | **Reproduce** | Look for the 640 mm plank's parts list, power estimates or open choices in blueprints-data: none is there before 2026-12-14. |
-| **Check** | F-009-T01 the draft (v0.1: parts list, physics estimates marked as estimates, bench and CG checks before first flight) is in the private blueprints-data under blueprints/gremlin-640; T02 the owner picks the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane, and v0.1 records the answers |
+| **Check** | F-009-T01 the draft (v0.1: parts list, physics estimates marked as estimates, bench and CG checks before first flight) is in the private blueprints-data under blueprints/gremlin-640; T02 the owner picks the motor model and DJI O3 or O4 Pro (firmware and board answered 2026-12-14), and v0.1 records the answers; T03 the first mission flight on ArduPlane, after the maiden flight |
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane | — | 0 h | 0 h agent + 0.25 h owner | Planned | designs-and-mcp | [🤔](work/records/F-009.md#decision-gremlin-choices) | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Owner: pick the motor model and DJI O3 or O4 Pro | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-009-T03](#f-009-t03) | designs-and-mcp | [🤔](work/records/F-009.md#decision-gremlin-choices) | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note; [PR #17](https://github.com/voidbrain/Blueprints/pull/17) firmware and board answer |
+| 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — Owner: fly the first ArduPlane mission, after the maiden flight | — | 0 h | 0 h agent + 1 h owner | Planned | [F-009-T02](#f-009-t02) | — | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #17](https://github.com/voidbrain/Blueprints/pull/17) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 1.25 h owner | 1 of 3 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -445,7 +446,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-009-T01: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded · F-009-T02: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note. — |
+| PR / evidence | Steps: F-009-T01: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded · F-009-T02: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note; [PR #17](https://github.com/voidbrain/Blueprints/pull/17) firmware and board answer · F-009-T03: [PR #17](https://github.com/voidbrain/Blueprints/pull/17) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
