@@ -1,97 +1,15 @@
 # <a id="top"></a>🏗️ Blueprints backlog
 
-Current work ledger, reviewed 13 December 2026 against main `ab6017d`. Health sweep #8: PRs #1–#5 (4) merged with no failing check; 1 implemented steps closed on green main CI. Harness reconcile not done here.
+Current work ledger, reviewed 14 December 2026 against main `dfbeb84`. Reconciliation sweep #15: PRs #6–#14 (9) merged on green CI; 5 implemented steps closed, F-010, F-011 and F-012 archived.
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 38.5 h agent + 3 h owner across 31 open steps of 12 features. Generated from the task files.
+**Remaining effort:** 36.5 h agent + 3 h owner across 26 open steps of 9 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
-
-### <a id="f-010"></a>[✨ F-010](#top)
-
-**Reconcile to 🦺 Harness 13.2.0**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-010-T01 — Copy the changed files from v13.2.0, carry the adapted diffs, move the stamp (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Harness v13.2.0 (2026-12-14) changes copied tools (backlog-index tar from a file, merged-worktree warning, record-number clashes, work-items refusals) and three adapted backlog pages; this repository is on 13.1.1 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
-| **Check** | check-harness matches v13.2.0; CI's work-items check step has GH_TOKEN; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-010-t01"></a>F-010-T01 — Copy the changed files from v13.2.0, carry the adapted diffs, move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #12](https://github.com/voidbrain/Blueprints/pull/12) Harness v13.2.0 reconcile |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-010.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-010-T01: [PR #12](https://github.com/voidbrain/Blueprints/pull/12) Harness v13.2.0 reconcile. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-13 |
-| Verification | Pending |
-| Reviewed | 2026-12-13 |
-
-</details>
-
----
-
-### <a id="f-011"></a>[✨ F-011](#top)
-
-**Reconcile Harness v14.0.0 (archive check in CI)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-011-T01 — Copy the changed files from v14.0.0, carry the adapted diffs, add the archive check to CI, move the stamp (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Harness v14.0.0 (2026-12-14, with 13.2.1) is a major: check:tooling fails while a project carrying tools/archive-recap.mjs has no check:archive-recap CI step; the archive check refuses interleaved record blocks; copied tools changed and adapted pages gain the UI-library bullet and UI families. This repository is on 13.2.0 |
-| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
-| **Check** | check-harness matches v14.0.0; CI runs check:archive-recap; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-011-t01"></a>F-011-T01 — Copy the changed files from v14.0.0, carry the adapted diffs, add the archive check to CI, move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #13](https://github.com/voidbrain/Blueprints/pull/13) Harness v14.0.0 reconcile |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-011.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-011-T01: [PR #13](https://github.com/voidbrain/Blueprints/pull/13) Harness v14.0.0 reconcile. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
 
 ### <a id="f-001"></a>[✨ F-001](#top)
 
@@ -114,17 +32,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-001-t03"></a>F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data | 2 h | 0 h | 2 h | Planned | — | [F-001-T05](#f-001-t05), [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | designs-and-mcp | 🤖 | — |
-| 🟢 Small | <a id="f-001-t06"></a>F-001-T06 — Reconcile to Harness 13.1.1 with built backlog views | — | 0 h | 0 h | Implemented; verification pending | — | — | maintenance | 🤖 | [PR #7](https://github.com/voidbrain/Blueprints/pull/7) Harness reconcile to 13.1.1 |
 | 🟢 Small | <a id="f-001-t05"></a>F-001-T05 — Owner: hand over AOS 5 v5.1's BOM and part files for the first blueprint | — | 0 h | 0 h agent + 1 h owner | Planned | [F-001-T03](#f-001-t03) | [F-001-T04](#f-001-t04) | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
 | 🟢 Small | <a id="f-001-t04"></a>F-001-T04 — AOS 5 v5.1 as the first blueprint: the owner gives the BOM and part files, the agent enters them | 1 h | 0 h | 1 h | Planned | [F-001-T05](#f-001-t05) | — | designs-and-mcp | ⏳ 🤖 | — |
-| 🟡 Medium | **Total** | 4.5 h (4 of 6 steps) | 0 h (0 of 6 steps recorded) | 3 h agent + 1 h owner | 2 of 6 completed | | | | | |
+| 🟡 Medium | **Total** | 4.5 h (4 of 6 steps) | 0 h (0 of 6 steps recorded) | 3 h agent + 1 h owner | 3 of 6 completed | | | | | |
 
-<details><summary>Done steps (2)</summary>
+<details><summary>Done steps (3)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-001-t01"></a>F-001-T01 — 🧑 Owner: create the public code repository and the private data repository, or let the agent create them | 0 h | 0 h | Completed | — |
 | — | <a id="f-001-t02"></a>F-001-T02 — Harness, Node 24 TypeScript, CI, README with the icon 🏗️ | 1.5 h | 0 h | Completed | [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan |
+| — | <a id="f-001-t06"></a>F-001-T06 — Reconcile to Harness 13.1.1 with built backlog views | — | 0 h | Completed | [PR #7](https://github.com/voidbrain/Blueprints/pull/7) Harness reconcile to 13.1.1 |
 
 </details>
 
@@ -319,89 +237,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-009"></a>[✨ F-009](#top)
-
-**First fixed-wing draft blueprint: Gremlin 640 mm plank, three owner decisions open**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
-
-💻 **→** Next: F-009-T01 — The draft blueprint gremlin-640 v0.1 in blueprints-data (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-14 in chat, on the first fixed-wing build: "can be a good draft." The design (a 640 mm FPV plank printed in LW-PLA, Stage 1 of the coordinator idea docs/ideas/solar-patrol-wing.md) had no blueprint; its parts, physics estimates and open choices lived only in chat. |
-| **Reproduce** | Look for the 640 mm plank's parts list, power estimates or open choices in blueprints-data: none is there before 2026-12-14. |
-| **Check** | F-009-T01 the draft (v0.1: parts list, physics estimates marked as estimates, bench and CG checks before first flight) is in the private blueprints-data under blueprints/gremlin-640; T02 the owner picks the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane, and v0.1 records the answers |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-009-t01"></a>F-009-T01 — The draft blueprint gremlin-640 v0.1 in blueprints-data | — | 0 h | 0 h | Implemented; verification pending | — | [F-009-T02](#f-009-t02) | designs-and-mcp | 🤖 | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded |
-| 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-009-T01](#f-009-t01) | — | designs-and-mcp | ⏳ 🤔 | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h owner | 0 of 2 completed | | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-009.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-009-T01: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded · F-009-T02: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
-### <a id="f-012"></a>[✨ F-012](#top)
-
-**First periodic reviews: token, architecture and skills**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-012-T01 — Run the token, architecture and skills reviews and write the dated reports (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | reviews.token, reviews.architecture and reviews.skills are set to 30 days in .harness.json (F-002-T03, #9) and none has run: check:freshness reports all three missing |
-| **Reproduce** | npm run check:freshness lists Review token, architecture and skills as missing |
-| **Check** | docs/reviews/token, docs/reviews/architecture and docs/reviews/skills each hold a dated report; check:freshness no longer lists them |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-012-t01"></a>F-012-T01 — Run the token, architecture and skills reviews and write the dated reports | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #14](https://github.com/voidbrain/Blueprints/pull/14) first periodic reviews |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-012.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-012-T01: [PR #14](https://github.com/voidbrain/Blueprints/pull/14) first periodic reviews. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-14 |
-| Verification | Pending |
-| Reviewed | 2026-12-14 |
-
-</details>
-
----
-
 ### <a id="f-008"></a>[✨ F-008](#top)
 
 **Milled parts: carbon plates cut on the Cubiko CNC**
@@ -526,6 +361,55 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="f-009"></a>[✨ F-009](#top)
+
+**First fixed-wing draft blueprint: Gremlin 640 mm plank, three owner decisions open**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h owner | — | — | — | — | 🤔 |
+
+🧑 **→** Next: [🤔](work/records/F-009.md#decision-gremlin-choices) F-009-T02 — Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-14 in chat, on the first fixed-wing build: "can be a good draft." The design (a 640 mm FPV plank printed in LW-PLA, Stage 1 of the coordinator idea docs/ideas/solar-patrol-wing.md) had no blueprint; its parts, physics estimates and open choices lived only in chat. |
+| **Reproduce** | Look for the 640 mm plank's parts list, power estimates or open choices in blueprints-data: none is there before 2026-12-14. |
+| **Check** | F-009-T01 the draft (v0.1: parts list, physics estimates marked as estimates, bench and CG checks before first flight) is in the private blueprints-data under blueprints/gremlin-640; T02 the owner picks the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane, and v0.1 records the answers |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Owner: pick the motor model, DJI O3 or O4 Pro, and INAV or ArduPlane | — | 0 h | 0 h agent + 0.25 h owner | Planned | designs-and-mcp | [🤔](work/records/F-009.md#decision-gremlin-choices) | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-009-t01"></a>F-009-T01 — The draft blueprint gremlin-640 v0.1 in blueprints-data | — | 0 h | Completed | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-009.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-009-T01: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded · F-009-T02: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
