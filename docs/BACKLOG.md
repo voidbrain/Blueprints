@@ -4,7 +4,7 @@ Current work ledger, reviewed 14 December 2026 against main `dfbeb84`. Reconcili
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 38 h agent + 4 h owner across 30 open steps of 11 features. Generated from the task files.
+**Remaining effort:** 38 h agent + 4.25 h owner across 31 open steps of 11 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -112,7 +112,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h agent + 0.5 h owner | [F-001-T03](#f-001-t03) | [F-004-T02](#f-004-t02), [F-004-T04](#f-004-t04) | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h agent + 0.75 h owner | [F-001-T03](#f-001-t03) | [F-004-T02](#f-004-t02), [F-004-T04](#f-004-t04) | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-003-T01 — Files by SHA-256, never overwritten; upload and unlink write tools gated by approval; purge only on an owner card (Implemented; verification pending).
 
@@ -127,9 +127,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-003-t01"></a>F-003-T01 — Files by SHA-256, never overwritten; upload and unlink write tools gated by approval; purge only on an owner card | 2 h | 0 h | 2 h | Implemented; verification pending | [F-001-T03](#f-001-t03) | [F-003-T02](#f-003-t02), [F-004-T02](#f-004-t02), [F-004-T04](#f-004-t04) | designs-and-mcp | 🤖 | [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job |
-| 🟡 Medium | <a id="f-003-t02"></a>F-003-T02 — Nightly copy to the off-host folders, checked by hash; restore drill | 1.5 h | 0 h | 1.5 h | Planned | [F-003-T01](#f-003-t01) | [F-003-T03](#f-003-t03) | designs-and-mcp | ⏳ 🤖 | — |
-| 🟢 Small | <a id="f-003-t03"></a>F-003-T03 — Owner: run the restore drill from the off-host copy | — | 0 h | 0 h agent + 0.5 h owner | Planned | [F-003-T02](#f-003-t02) | — | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
-| 🟡 Medium | **Total** | 3.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 3.5 h agent + 0.5 h owner | 0 of 3 completed | | | | | |
+| 🟡 Medium | <a id="f-003-t02"></a>F-003-T02 — Nightly copy to the off-host folders, checked by hash; restore drill | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-003-T01](#f-003-t01) | [F-003-T03](#f-003-t03), [F-003-T04](#f-003-t04) | designs-and-mcp | 🤖 | [PR #24](https://github.com/voidbrain/Blueprints/pull/24) |
+| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Owner: schedule the nightly copy to the off-host folder with launchd | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-003-T02](#f-003-t02) | [F-003-T03](#f-003-t03) | designs-and-mcp | ⏳ 🧑‍🔧 | — |
+| 🟢 Small | <a id="f-003-t03"></a>F-003-T03 — Owner: run the restore drill from the off-host copy | — | 0 h | 0 h agent + 0.5 h owner | Planned | [F-003-T02](#f-003-t02), [F-003-T04](#f-003-t04) | — | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
+| 🟡 Medium | **Total** | 3.5 h (2 of 4 steps) | 0 h (0 of 4 steps recorded) | 3.5 h agent + 0.75 h owner | 0 of 4 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -138,7 +139,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-003-T01: [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job · F-003-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split. — |
+| PR / evidence | Steps: F-003-T01: [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job · F-003-T02: [PR #24](https://github.com/voidbrain/Blueprints/pull/24) · F-003-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
