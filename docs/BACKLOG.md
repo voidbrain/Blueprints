@@ -207,14 +207,14 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|
 | **Issue** | 𖣂 NERV prints a part by chat ("print Smoke's left bottom foot") and 🚁 FPVBuddy draws a drone from its blueprint, but nothing answers which file, count, side, material and profile belong to a part, or what a BOM still lacks. |
 | **Reproduce** | No MCP server or read tool exists in this repository. |
-| **Check** | An MCP server on the Mac, like FPVBuddy's, offers `blueprint_lookup` and `part_file` (part, side, position, count, material, profile name) with validated inputs and outputs, and `bom_check` against 🚁 FPVBuddy's `list_spares`, sending one inbox item with what is missing; tests across tool and store with invented data and a fake FPVBuddy server. |
+| **Check** | An MCP server on the Mac, like FPVBuddy's, offers `blueprint_lookup` and `part_file` (part, side, position, count, material, profile name) with validated inputs and outputs, and a read-only `bom_check` against 🚁 FPVBuddy's `list_spares` that returns the text of one inbox item with what is missing, which 𖣂 NERV delivers (nerv:F-159-T07); tests across tool and store with invented data and a fake FPVBuddy server. |
 
 **Feature steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-002-t01"></a>F-002-T01 — blueprint&#95;lookup and part&#95;file (part, side, position, count, material, profile name) | 2 h | 0 h | 2 h | Implemented; verification pending | [F-001-T03](#f-001-t03) | [F-002-T02](#f-002-t02), [F-005-T02](#f-005-t02) | designs-and-mcp | [PR #21](https://github.com/voidbrain/Blueprints/pull/21) implemented; started by a NERV API job |
-| 🟡 Medium | <a id="f-002-t02"></a>F-002-T02 — bom&#95;check against 🚁 FPVBuddy's list&#95;spares; one inbox item with what is missing | 1.5 h | 0 h | 1.5 h | Planned | [F-002-T01](#f-002-t01) | [F-002-T03](#f-002-t03) | designs-and-mcp | [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded |
+| 🟡 Medium | <a id="f-002-t02"></a>F-002-T02 — bom&#95;check against 🚁 FPVBuddy's list&#95;spares; returns the one inbox item's text for 𖣂 NERV to deliver | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-002-T01](#f-002-t01) | [F-002-T03](#f-002-t03) | designs-and-mcp | [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded; [PR #35](https://github.com/voidbrain/Blueprints/pull/35) implemented; reworked after NERV job coding-f-002-t02-561b3b1a |
 | 🟡 Medium | <a id="f-002-t03"></a>F-002-T03 — Gauntlet cases for blueprint&#95;lookup and bom&#95;check (blueprints-v1), Italian and English | — | 0 h | 2 h | Planned | [F-002-T02](#f-002-t02) | — | designs-and-mcp | [PR #9](https://github.com/voidbrain/Blueprints/pull/9) 2026-12-13 gap review proposals 10, 12 |
 | 🔴 Large | **Total** | 3.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 5.5 h | 0 of 3 completed | | | | |
 
@@ -225,7 +225,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-002-T01: [PR #21](https://github.com/voidbrain/Blueprints/pull/21) implemented; started by a NERV API job · F-002-T02: [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded · F-002-T03: [PR #9](https://github.com/voidbrain/Blueprints/pull/9) 2026-12-13 gap review proposals 10, 12. — |
+| PR / evidence | Steps: F-002-T01: [PR #21](https://github.com/voidbrain/Blueprints/pull/21) implemented; started by a NERV API job · F-002-T02: [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded; [PR #35](https://github.com/voidbrain/Blueprints/pull/35) implemented; reworked after NERV job coding-f-002-t02-561b3b1a · F-002-T03: [PR #9](https://github.com/voidbrain/Blueprints/pull/9) 2026-12-13 gap review proposals 10, 12. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
