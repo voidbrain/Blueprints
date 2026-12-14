@@ -4,7 +4,7 @@ Current work ledger, reviewed 14 December 2026 against main `dfbeb84`. Reconcili
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 41.25 h agent + 4.25 h owner across 35 open steps of 12 features and 1 other record. Generated from the task files.
+**Remaining effort:** 42.25 h agent + 4.25 h owner across 36 open steps of 12 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -286,9 +286,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 5 h | — | [F-008-T03](#f-008-t03) | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 6 h | — | [F-008-T03](#f-008-t03) | 🤖 | — | — |
 
-💻 **→** Next: F-006-T01 — A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash (Planned).
+💻 **→** Next: F-006-T01 — A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -300,9 +300,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-006-t01"></a>F-006-T01 — A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash | — | 0 h | 3 h | Planned | — | [F-006-T02](#f-006-t02), [F-008-T03](#f-008-t03) | cad-and-analysis | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded |
+| 🟡 Medium | <a id="f-006-t01"></a>F-006-T01 — A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash | — | 0 h | 3 h | Implemented; verification pending | — | [F-006-T02](#f-006-t02), [F-006-T03](#f-006-t03), [F-008-T03](#f-008-t03) | cad-and-analysis | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #29](https://github.com/voidbrain/Blueprints/pull/29) implemented; started by a NERV API job, stewarded; the example's run is F-006-T03 |
 | 🟡 Medium | <a id="f-006-t02"></a>F-006-T02 — Change a part by its parameters: a new part revision, previewed beside the old one | — | 0 h | 2 h | Planned | [F-006-T01](#f-006-t01) | — | cad-and-analysis | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded |
-| 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | | | |
+| 🟢 Small | <a id="f-006-t03"></a>F-006-T03 — Run the example model with build123d and check its exports | — | 0 h | 1 h | Planned | [F-006-T01](#f-006-t01) | — | cad-and-analysis | — |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 6 h | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -311,7 +312,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-006-T01: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded · F-006-T02: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded. — |
+| PR / evidence | Steps: F-006-T01: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #29](https://github.com/voidbrain/Blueprints/pull/29) implemented; started by a NERV API job, stewarded; the example's run is F-006-T03 · F-006-T02: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
