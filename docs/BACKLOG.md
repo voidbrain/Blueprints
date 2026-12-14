@@ -4,7 +4,7 @@ Current work ledger, reviewed 13 December 2026 against main `ab6017d`. Health sw
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 37.5 h agent + 3 h owner across 30 open steps of 11 features. Generated from the task files.
+**Remaining effort:** 38.5 h agent + 3 h owner across 31 open steps of 12 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -351,6 +351,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-009-T01: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded · F-009-T02: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="f-012"></a>[✨ F-012](#top)
+
+**First periodic reviews: token, architecture and skills**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-012-T01 — Run the token, architecture and skills reviews and write the dated reports (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | reviews.token, reviews.architecture and reviews.skills are set to 30 days in .harness.json (F-002-T03, #9) and none has run: check:freshness reports all three missing |
+| **Reproduce** | npm run check:freshness lists Review token, architecture and skills as missing |
+| **Check** | docs/reviews/token, docs/reviews/architecture and docs/reviews/skills each hold a dated report; check:freshness no longer lists them |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-012-t01"></a>F-012-T01 — Run the token, architecture and skills reviews and write the dated reports | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #14](https://github.com/voidbrain/Blueprints/pull/14) first periodic reviews |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-012.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-012-T01: [PR #14](https://github.com/voidbrain/Blueprints/pull/14) first periodic reviews. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
