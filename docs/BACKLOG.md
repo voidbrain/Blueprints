@@ -4,7 +4,7 @@ Current work ledger, reviewed 14 December 2026 against main `dfbeb84`. Reconcili
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 43.75 h agent + 3.5 h owner across 40 open steps of 12 features and 1 other record. Generated from the task files.
+**Remaining effort:** 44 h agent + 3.5 h owner across 40 open steps of 12 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -99,7 +99,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 4.25 h agent + 0.25 h owner | — | [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | 🤖 | 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 4.5 h agent + 0.25 h owner | — | [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | 🤖 | 🧑‍🔧 | — |
 
 💻 **→** Next: F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data (Implemented; verification pending).
 
@@ -115,10 +115,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-001-t03"></a>F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-001-T04](#f-001-t04), [F-001-T07](#f-001-t07), [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | designs-and-mcp | 🤖 | [PR #20](https://github.com/voidbrain/Blueprints/pull/20) implemented; awaiting CI |
 | 🟢 Small | <a id="f-001-t05"></a>F-001-T05 — Owner: upload the AOS 5 mounting technical drawing (an image) | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-001-T08](#f-001-t08) | designs-and-mcp | [🧑‍🔧](work/records/F-001.md) | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded |
-| 🟢 Small | <a id="f-001-t04"></a>F-001-T04 — AOS 5 v5.1 as the first blueprint: the agent reads the BOM from 🚁 FPVBuddy's spare-parts warehouse and enters it | 1 h | 0 h | 1 h | Planned | [F-001-T03](#f-001-t03) | [F-001-T08](#f-001-t08) | designs-and-mcp | ⏳ 🤖 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded |
+| 🟢 Small | <a id="f-001-t04"></a>F-001-T04 — AOS 5 v5.1 as the first blueprint: the agent derives the model's BOM by reading 🚁 FPVBuddy's 3 drones and enters it here | 1 h | 0 h | 1 h | Planned | [F-001-T03](#f-001-t03) | [F-001-T08](#f-001-t08) | designs-and-mcp | ⏳ 🤖 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded |
 | 🟢 Small | <a id="f-001-t07"></a>F-001-T07 — Give blueprints-data a format and validation check in CI (JSON schema plus Prettier) | — | 0 h | 1 h | Planned | [F-001-T03](#f-001-t03) | — | designs-and-mcp | ⏳ 🤖 | [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded; [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded |
-| 🟢 Small | <a id="f-001-t08"></a>F-001-T08 — Store the AOS 5 mounting drawing by hash and link it to version 5.1 | 0.25 h | 0 h | 0.25 h | Planned | [F-001-T04](#f-001-t04), [F-001-T05](#f-001-t05) | — | designs-and-mcp | ⏳ 🤖 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded |
-| 🔴 Large | **Total** | 4.75 h (5 of 8 steps) | 0 h (0 of 8 steps recorded) | 4.25 h agent + 0.25 h owner | 3 of 8 completed | | | | | |
+| 🟢 Small | <a id="f-001-t08"></a>F-001-T08 — Store the AOS 5 mounting drawing by hash, link it to version 5.1 and add its screws, standoffs, straps and wires to the BOM | 0.5 h | 0 h | 0.5 h | Planned | [F-001-T04](#f-001-t04), [F-001-T05](#f-001-t05) | — | designs-and-mcp | ⏳ 🤖 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded |
+| 🔴 Large | **Total** | 5 h (5 of 8 steps) | 0 h (0 of 8 steps recorded) | 4.5 h agent + 0.25 h owner | 3 of 8 completed | | | | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -137,7 +137,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-001-T02: [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan · F-001-T03: [PR #20](https://github.com/voidbrain/Blueprints/pull/20) implemented; awaiting CI · F-001-T04: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded · F-001-T05: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded · F-001-T06: [PR #7](https://github.com/voidbrain/Blueprints/pull/7) Harness reconcile to 13.1.1 · F-001-T07: [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded; [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded · F-001-T08: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded. — |
+| PR / evidence | Steps: F-001-T02: [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan · F-001-T03: [PR #20](https://github.com/voidbrain/Blueprints/pull/20) implemented; awaiting CI · F-001-T04: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded · F-001-T05: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded · F-001-T06: [PR #7](https://github.com/voidbrain/Blueprints/pull/7) Harness reconcile to 13.1.1 · F-001-T07: [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded; [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded · F-001-T08: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -171,7 +171,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-003-t01"></a>F-003-T01 — Files by SHA-256, never overwritten; upload and unlink write tools gated by approval; purge only on an owner card | 2 h | 0 h | 2 h | Implemented; verification pending | [F-001-T03](#f-001-t03) | [F-003-T02](#f-003-t02), [F-004-T02](#f-004-t02), [F-004-T04](#f-004-t04) | designs-and-mcp | 🤖 | [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job |
 | 🟡 Medium | <a id="f-003-t02"></a>F-003-T02 — Nightly copy to the off-host folders, checked by hash; restore drill | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-003-T01](#f-003-t01) | [F-003-T03](#f-003-t03), [F-003-T04](#f-003-t04) | designs-and-mcp | 🤖 | [PR #24](https://github.com/voidbrain/Blueprints/pull/24) |
 | 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Write the launchd job for the nightly copy to iCloud Drive (NERV-backups/blueprints), not loaded | 0.25 h | 0 h | 0.25 h | Planned | [F-003-T02](#f-003-t02) | [F-003-T05](#f-003-t05) | designs-and-mcp | ⏳ 🤖 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded |
-| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Owner: turn on iCloud Drive on this Mac if needed, then load the nightly copy | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-003-T04](#f-003-t04) | [F-003-T03](#f-003-t03) | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded |
+| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Owner: turn on iCloud Drive on this Mac if needed, then load the nightly copy | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-003-T04](#f-003-t04) | [F-003-T03](#f-003-t03) | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded |
 | 🟢 Small | <a id="f-003-t03"></a>F-003-T03 — Owner: run the restore drill from the off-host copy | — | 0 h | 0 h agent + 0.5 h owner | Planned | [F-003-T02](#f-003-t02), [F-003-T05](#f-003-t05) | — | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
 | 🟡 Medium | **Total** | 3.75 h (3 of 5 steps) | 0 h (0 of 5 steps recorded) | 3.75 h agent + 0.75 h owner | 0 of 5 completed | | | | | |
 
@@ -182,7 +182,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-003-T01: [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job · F-003-T02: [PR #24](https://github.com/voidbrain/Blueprints/pull/24) · F-003-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-003-T04: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded · F-003-T05: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded. — |
+| PR / evidence | Steps: F-003-T01: [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job · F-003-T02: [PR #24](https://github.com/voidbrain/Blueprints/pull/24) · F-003-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-003-T04: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded · F-003-T05: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
