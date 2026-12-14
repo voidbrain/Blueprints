@@ -60,7 +60,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h agent + 1 h owner | — | [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data (Planned).
+💻 **→** Next: F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -72,7 +72,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-001-t03"></a>F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data | 2 h | 0 h | 2 h | Planned | — | [F-001-T05](#f-001-t05), [F-001-T07](#f-001-t07), [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | designs-and-mcp | 🤖 | — |
+| 🟡 Medium | <a id="f-001-t03"></a>F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-001-T05](#f-001-t05), [F-001-T07](#f-001-t07), [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | designs-and-mcp | 🤖 | [PR #20](https://github.com/voidbrain/Blueprints/pull/20) implemented; awaiting CI |
 | 🟢 Small | <a id="f-001-t05"></a>F-001-T05 — Owner: hand over AOS 5 v5.1's BOM and part files for the first blueprint | — | 0 h | 0 h agent + 1 h owner | Planned | [F-001-T03](#f-001-t03) | [F-001-T04](#f-001-t04) | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
 | 🟢 Small | <a id="f-001-t04"></a>F-001-T04 — AOS 5 v5.1 as the first blueprint: the owner gives the BOM and part files, the agent enters them | 1 h | 0 h | 1 h | Planned | [F-001-T05](#f-001-t05) | — | designs-and-mcp | ⏳ 🤖 | — |
 | 🟢 Small | <a id="f-001-t07"></a>F-001-T07 — Give blueprints-data a format and validation check in CI (JSON schema plus Prettier) | — | 0 h | 1 h | Planned | [F-001-T03](#f-001-t03) | — | designs-and-mcp | ⏳ 🤖 | [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded |
@@ -95,7 +95,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-001-T02: [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan · F-001-T05: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-001-T06: [PR #7](https://github.com/voidbrain/Blueprints/pull/7) Harness reconcile to 13.1.1 · F-001-T07: [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded. — |
+| PR / evidence | Steps: F-001-T02: [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan · F-001-T03: [PR #20](https://github.com/voidbrain/Blueprints/pull/20) implemented; awaiting CI · F-001-T05: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-001-T06: [PR #7](https://github.com/voidbrain/Blueprints/pull/7) Harness reconcile to 13.1.1 · F-001-T07: [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
