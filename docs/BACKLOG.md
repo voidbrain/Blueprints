@@ -4,12 +4,53 @@ Current work ledger, reviewed 14 December 2026 against main `dfbeb84`. Reconcili
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 38 h agent + 4.25 h owner across 31 open steps of 11 features. Generated from the task files.
+**Remaining effort:** 38.5 h agent + 4.25 h owner across 32 open steps of 11 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
+
+### <a id="b-001"></a>[🐞 B-001](#top)
+
+**part_file names a path without the extension the files folder stores**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-001-T01 — part&#95;file returns the stored path with its extension, failing test first (Planned).
+
+| | |
+|---|---|
+| **Issue** | `part_file` (src/store.ts, `partFile`) returns each file's path as `<files-folder>/<sha256 hex>`, but F-003-T01's `src/files.ts` stores a file as `<sha256 hex>.<ext>`. A path from `part_file` names no file once files are uploaded through the store. |
+| **Reproduce** | Upload a part file through `src/files.ts`, then call `part_file` for that part: the returned `path` lacks the `.<ext>` the files folder holds, so it does not exist. |
+| **Check** | `part_file`'s path is the stored file's path, `<files-folder>/<sha256 hex>.<ext>`, with a test across `files.ts` and `part_file`; README's `part_file` line says so. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-001-t01"></a>B-001-T01 — part&#95;file returns the stored path with its extension, failing test first | — | 0 h | 0.5 h | Planned | designs-and-mcp | [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-001.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-001-T01: [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
 
 ### <a id="f-013"></a>[✨ F-013](#top)
 
@@ -75,7 +116,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟡 Medium | <a id="f-001-t03"></a>F-001-T03 — Schemas and a validator for blueprint, version, BOM, parts by revision and files by hash; tests with invented data | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-001-T05](#f-001-t05), [F-001-T07](#f-001-t07), [F-002-T01](#f-002-t01), [F-003-T01](#f-003-t01), [F-004-T01](#f-004-t01), [F-005-T01](#f-005-t01) | designs-and-mcp | 🤖 | [PR #20](https://github.com/voidbrain/Blueprints/pull/20) implemented; awaiting CI |
 | 🟢 Small | <a id="f-001-t05"></a>F-001-T05 — Owner: hand over AOS 5 v5.1's BOM and part files for the first blueprint | — | 0 h | 0 h agent + 1 h owner | Planned | [F-001-T03](#f-001-t03) | [F-001-T04](#f-001-t04) | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
 | 🟢 Small | <a id="f-001-t04"></a>F-001-T04 — AOS 5 v5.1 as the first blueprint: the owner gives the BOM and part files, the agent enters them | 1 h | 0 h | 1 h | Planned | [F-001-T05](#f-001-t05) | — | designs-and-mcp | ⏳ 🤖 | — |
-| 🟢 Small | <a id="f-001-t07"></a>F-001-T07 — Give blueprints-data a format and validation check in CI (JSON schema plus Prettier) | — | 0 h | 1 h | Planned | [F-001-T03](#f-001-t03) | — | designs-and-mcp | ⏳ 🤖 | [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded |
+| 🟢 Small | <a id="f-001-t07"></a>F-001-T07 — Give blueprints-data a format and validation check in CI (JSON schema plus Prettier) | — | 0 h | 1 h | Planned | [F-001-T03](#f-001-t03) | — | designs-and-mcp | ⏳ 🤖 | [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded; [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded |
 | 🟡 Medium | **Total** | 4.5 h (4 of 7 steps) | 0 h (0 of 7 steps recorded) | 4 h agent + 1 h owner | 3 of 7 completed | | | | | |
 
 <details><summary>Done steps (3)</summary>
@@ -95,7 +136,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-001-T02: [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan · F-001-T03: [PR #20](https://github.com/voidbrain/Blueprints/pull/20) implemented; awaiting CI · F-001-T05: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-001-T06: [PR #7](https://github.com/voidbrain/Blueprints/pull/7) Harness reconcile to 13.1.1 · F-001-T07: [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded. — |
+| PR / evidence | Steps: F-001-T02: [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan · F-001-T03: [PR #20](https://github.com/voidbrain/Blueprints/pull/20) implemented; awaiting CI · F-001-T05: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-001-T06: [PR #7](https://github.com/voidbrain/Blueprints/pull/7) Harness reconcile to 13.1.1 · F-001-T07: [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded; [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -171,7 +212,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-002-t01"></a>F-002-T01 — blueprint&#95;lookup and part&#95;file (part, side, position, count, material, profile name) | 2 h | 0 h | 2 h | Implemented; verification pending | [F-001-T03](#f-001-t03) | [F-002-T02](#f-002-t02), [F-005-T02](#f-005-t02) | designs-and-mcp | [PR #21](https://github.com/voidbrain/Blueprints/pull/21) implemented; started by a NERV API job |
-| 🟡 Medium | <a id="f-002-t02"></a>F-002-T02 — bom&#95;check against 🚁 FPVBuddy's list&#95;spares; one inbox item with what is missing | 1.5 h | 0 h | 1.5 h | Planned | [F-002-T01](#f-002-t01) | [F-002-T03](#f-002-t03) | designs-and-mcp | — |
+| 🟡 Medium | <a id="f-002-t02"></a>F-002-T02 — bom&#95;check against 🚁 FPVBuddy's list&#95;spares; one inbox item with what is missing | 1.5 h | 0 h | 1.5 h | Planned | [F-002-T01](#f-002-t01) | [F-002-T03](#f-002-t03) | designs-and-mcp | [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded |
 | 🟡 Medium | <a id="f-002-t03"></a>F-002-T03 — Gauntlet cases for blueprint&#95;lookup and bom&#95;check (blueprints-v1), Italian and English | — | 0 h | 2 h | Planned | [F-002-T02](#f-002-t02) | — | designs-and-mcp | [PR #9](https://github.com/voidbrain/Blueprints/pull/9) 2026-12-13 gap review proposals 10, 12 |
 | 🔴 Large | **Total** | 3.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 5.5 h | 0 of 3 completed | | | | |
 
@@ -182,7 +223,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-002-T01: [PR #21](https://github.com/voidbrain/Blueprints/pull/21) implemented; started by a NERV API job · F-002-T03: [PR #9](https://github.com/voidbrain/Blueprints/pull/9) 2026-12-13 gap review proposals 10, 12. — |
+| PR / evidence | Steps: F-002-T01: [PR #21](https://github.com/voidbrain/Blueprints/pull/21) implemented; started by a NERV API job · F-002-T02: [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded · F-002-T03: [PR #9](https://github.com/voidbrain/Blueprints/pull/9) 2026-12-13 gap review proposals 10, 12. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
