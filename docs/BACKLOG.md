@@ -207,7 +207,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-002-t01"></a>B-002-T01 — Report the false positive to the harness template and reconcile the fixed tool | — | 0 h | 0.5 h | Planned | app | [PR #45](https://github.com/voidbrain/Blueprints/pull/45) recorded; [PR #59](https://github.com/voidbrain/Blueprints/pull/59) fix waits on a harness release carrying B-182 |
+| 🟢 Small | <a id="b-002-t01"></a>B-002-T01 — Report the false positive to the harness template and reconcile the fixed tool | — | 0 h | 0.5 h | Planned | app | [PR #45](https://github.com/voidbrain/Blueprints/pull/45) recorded; [PR #59](https://github.com/voidbrain/Blueprints/pull/59) fix waits on a harness release carrying B-182; [PR #61](https://github.com/voidbrain/Blueprints/pull/61) queue Q3: skipped, waits on a reconcile to Harness v14.6.1 |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -217,7 +217,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-002-T01: [PR #45](https://github.com/voidbrain/Blueprints/pull/45) recorded; [PR #59](https://github.com/voidbrain/Blueprints/pull/59) fix waits on a harness release carrying B-182. — |
+| PR / evidence | Steps: B-002-T01: [PR #45](https://github.com/voidbrain/Blueprints/pull/45) recorded; [PR #59](https://github.com/voidbrain/Blueprints/pull/59) fix waits on a harness release carrying B-182; [PR #61](https://github.com/voidbrain/Blueprints/pull/61) queue Q3: skipped, waits on a reconcile to Harness v14.6.1. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
