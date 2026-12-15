@@ -4,12 +4,53 @@ Current work ledger, reviewed 15 December 2026 against main `ba4ccf7`. Closed F-
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 40 h agent + 3.5 h owner across 37 open steps of 11 features and 2 other records. Generated from the task files.
+**Remaining effort:** 40.25 h agent + 3.5 h owner across 38 open steps of 11 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
+
+### <a id="b-003"></a>[🐞 B-003](#top)
+
+**The nightly-copy launchd job F-003-T04 records as written is not on the Mac**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h | — | [F-003-T05](#f-003-t05) | 🤖 | — | — |
+
+💻 **→** Next: B-003-T01 — Write the nightly-copy plist on the Mac and the files folder it names, with proof in the record (Planned).
+
+| | |
+|---|---|
+| **Issue** | F-003-T04 is `implemented` and [#42](https://github.com/voidbrain/Blueprints/pull/42) states that the agent wrote `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist` and that `plutil -lint` printed OK, but the file is not on the Mac. #42 changed only README.md, F-003 records and `test/backup-job.test.ts`; the plist lives outside the repository, so nothing in Git proves it was written, and the job that ran #42 may have written it in another home folder. The files folder the job names, `~/Library/Application Support/Blueprints/files`, does not exist either (not even `~/Library/Application Support/Blueprints`). The owner's F-003-T05 (step 2 lints that plist, step 3 loads it) and the restore drill F-003-T03 cannot start. |
+| **Reproduce** | On the owner's Mac, 2026-12-15 (found by a restore-drill screen): ```bash ls -la ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist "$HOME/Library/Application Support/Blueprints" ``` Prints `No such file or directory` for both. |
+| **Check** | `plutil -lint ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist` prints `OK` on the owner's Mac, its paths match README.md, "The nightly copy and the restore drill", and the files folder it names exists (or the record says who creates it and when), so F-003-T05 can run as written. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-003-t01"></a>B-003-T01 — Write the nightly-copy plist on the Mac and the files folder it names, with proof in the record | — | 0 h | 0.25 h | Planned | — | [F-003-T05](#f-003-t05) | designs-and-mcp | [PR #60](https://github.com/voidbrain/Blueprints/pull/60) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-003.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-003-T01: [PR #60](https://github.com/voidbrain/Blueprints/pull/60) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
 
 ### <a id="b-001"></a>[🐞 B-001](#top)
 
@@ -426,7 +467,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.75 h agent + 0.75 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.75 h agent + 0.75 h owner | [B-003-T01](#b-003-t01) | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-003-T02 — Nightly copy to the off-host folders, checked by hash; restore drill (Implemented; verification pending).
 
@@ -442,7 +483,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-003-t02"></a>F-003-T02 — Nightly copy to the off-host folders, checked by hash; restore drill | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-003-T03](#f-003-t03), [F-003-T04](#f-003-t04) | designs-and-mcp | 🤖 | [PR #24](https://github.com/voidbrain/Blueprints/pull/24) |
 | 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Write the launchd job for the nightly copy to iCloud Drive (NERV-backups/blueprints), not loaded | 0.25 h | 0 h | 0.25 h | Implemented; verification pending | [F-003-T02](#f-003-t02) | [F-003-T05](#f-003-t05) | designs-and-mcp | 🤖 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #42](https://github.com/voidbrain/Blueprints/pull/42) implemented: job written and linted, not loaded |
-| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Owner: turn on iCloud Drive on this Mac if needed, then load the nightly copy | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-003-T04](#f-003-t04) | [F-003-T03](#f-003-t03) | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded |
+| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Owner: turn on iCloud Drive on this Mac if needed, then load the nightly copy | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-003-T04](#f-003-t04), [B-003-T01](#b-003-t01) | [F-003-T03](#f-003-t03) | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded |
 | 🟢 Small | <a id="f-003-t03"></a>F-003-T03 — Owner: run the restore drill from the off-host copy | — | 0 h | 0 h agent + 0.5 h owner | Planned | [F-003-T02](#f-003-t02), [F-003-T05](#f-003-t05) | — | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
 | 🟡 Medium | **Total** | 3.75 h (3 of 5 steps) | 0 h (0 of 5 steps recorded) | 1.75 h agent + 0.75 h owner | 1 of 5 completed | | | | | |
 
