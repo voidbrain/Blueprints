@@ -289,9 +289,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-020-T01 — Warn on implausible aero inputs: mass against wing loading, CG against the reference chord (Planned).
+💻 **→** Next: F-020-T01 — Warn on implausible aero inputs: mass against wing loading, CG against the reference chord (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -303,7 +303,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-020-t01"></a>F-020-T01 — Warn on implausible aero inputs: mass against wing loading, CG against the reference chord | — | 0 h | 1 h | Planned | cad-and-analysis | [PR #56](https://github.com/voidbrain/Blueprints/pull/56) recorded |
+| 🟢 Small | <a id="f-020-t01"></a>F-020-T01 — Warn on implausible aero inputs: mass against wing loading, CG against the reference chord | — | 0 h | 1 h | Implemented; verification pending | cad-and-analysis | [PR #56](https://github.com/voidbrain/Blueprints/pull/56) recorded; [PR #58](https://github.com/voidbrain/Blueprints/pull/58) implemented |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -313,7 +313,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-020-T01: [PR #56](https://github.com/voidbrain/Blueprints/pull/56) recorded. — |
+| PR / evidence | Steps: F-020-T01: [PR #56](https://github.com/voidbrain/Blueprints/pull/56) recorded; [PR #58](https://github.com/voidbrain/Blueprints/pull/58) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
