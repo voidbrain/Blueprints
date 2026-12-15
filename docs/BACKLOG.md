@@ -551,7 +551,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-005-t01"></a>F-005-T01 — wiring.json and layout.json (stacks, positions m1 to m4); DIYFPV import of the AOS 5 v5.1 build | 2.5 h | 0 h | 2.5 h | Planned | — | [F-005-T02](#f-005-t02), [F-005-T03](#f-005-t03) | app | 🤖 | [PR #23](https://github.com/voidbrain/Blueprints/pull/23) schemas part, aircraft convention; the DIYFPV import is still open |
+| 🟡 Medium | <a id="f-005-t01"></a>F-005-T01 — wiring.json and layout.json (stacks, positions m1 to m4); DIYFPV import of the AOS 5 v5.1 build | 2.5 h | 0 h | 2.5 h | Planned | — | [F-005-T02](#f-005-t02), [F-005-T03](#f-005-t03) | app | 🤖 | [PR #23](https://github.com/voidbrain/Blueprints/pull/23) schemas part, aircraft convention; the DIYFPV import is still open; [PR #48](https://github.com/voidbrain/Blueprints/pull/48) DIYFPV export and terms checked; the import waits on the owner's saved build page |
 | 🟡 Medium | <a id="f-005-t02"></a>F-005-T02 — blueprint&#95;drawing read tool and the wiring and top views on the page | 2 h | 0 h | 2 h | Planned | [F-005-T01](#f-005-t01), [F-004-T01](#f-004-t01) | [F-005-T04](#f-005-t04) | app | ⏳ 🤖 | — |
 | 🟢 Small | <a id="f-005-t03"></a>F-005-T03 — Owner: check the DIYFPV import of the AOS 5 v5.1 build (stacks, positions m1 to m4) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T01](#f-005-t01) | — | app | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
 | 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner: check the wiring and top views on the page | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T02](#f-005-t02) | — | app | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
@@ -564,7 +564,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-005-T01: [PR #23](https://github.com/voidbrain/Blueprints/pull/23) schemas part, aircraft convention; the DIYFPV import is still open · F-005-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-005-T04: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split. — |
+| PR / evidence | Steps: F-005-T01: [PR #23](https://github.com/voidbrain/Blueprints/pull/23) schemas part, aircraft convention; the DIYFPV import is still open; [PR #48](https://github.com/voidbrain/Blueprints/pull/48) DIYFPV export and terms checked; the import waits on the owner's saved build page · F-005-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-005-T04: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -583,7 +583,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-007-T01 — The flying wing as a vortex-lattice model (AVL or XFLR5), planform and airfoils from the blueprint (Planned).
+💻 **→** Next: F-007-T01 — The flying wing as a vortex-lattice model (AVL or XFLR5), planform and airfoils from the blueprint (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -595,7 +595,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-007-t01"></a>F-007-T01 — The flying wing as a vortex-lattice model (AVL or XFLR5), planform and airfoils from the blueprint | — | 0 h | 3 h | Planned | — | [F-007-T02](#f-007-t02) | cad-and-analysis | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: skipped |
+| 🟡 Medium | <a id="f-007-t01"></a>F-007-T01 — The flying wing as a vortex-lattice model (AVL or XFLR5), planform and airfoils from the blueprint | — | 0 h | 3 h | Implemented; verification pending | — | [F-007-T02](#f-007-t02) | cad-and-analysis | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: skipped; [PR #49](https://github.com/voidbrain/Blueprints/pull/49) queue BH: implemented (model in blueprints-data#7) |
 | 🟡 Medium | <a id="f-007-t02"></a>F-007-T02 — Flying wing results: polars, coefficients, neutral point and static margin in the blueprint's notes, rerun per version | — | 0 h | 2 h | Planned | [F-007-T01](#f-007-t01) | — | cad-and-analysis | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | | | |
 
@@ -606,7 +606,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-007-T01: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: skipped · F-007-T02: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded. — |
+| PR / evidence | Steps: F-007-T01: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: skipped; [PR #49](https://github.com/voidbrain/Blueprints/pull/49) queue BH: implemented (model in blueprints-data#7) · F-007-T02: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
