@@ -4,7 +4,7 @@ Current work ledger, reviewed 15 December 2026 against main `9807962`. Closed F-
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 39 h agent + 3.5 h owner across 36 open steps of 10 features and 2 other records. Generated from the task files.
+**Remaining effort:** 40 h agent + 3.5 h owner across 37 open steps of 11 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -324,6 +324,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-020"></a>[✨ F-020](#top)
+
+**Plausible-range warnings for aero inputs (mass, CG)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-020-T01 — Warn on implausible aero inputs: mass against wing loading, CG against the reference chord (Planned).
+
+| | |
+|---|---|
+| **Issue** | Review of #56 (coordinator, 2026-12-15): aero/inputs.json accepts any positive mass and CG, so a typo (365 kg, CG in mm) runs AVL and writes a note without a hint. |
+| **Reproduce** | Set massKg to 365 or cgXm to 167 in a version's aero/inputs.json and run node src/aero-cli.ts: it runs and the validator accepts the result. |
+| **Check** | The validator or the command warns (does not fail) when the mass or the CG is outside a plausible range for the model's reference area and chord |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-020-t01"></a>F-020-T01 — Warn on implausible aero inputs: mass against wing loading, CG against the reference chord | — | 0 h | 1 h | Planned | cad-and-analysis | [PR #56](https://github.com/voidbrain/Blueprints/pull/56) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-020.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-020-T01: [PR #56](https://github.com/voidbrain/Blueprints/pull/56) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
 ### <a id="f-001"></a>[✨ F-001](#top)
 
 **Repository, data store and format: code and data repositories, harness, schemas and validator, AOS 5 v5.1 as the first blueprint**
@@ -582,7 +623,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🔴 Large | 5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-007-T01 — The flying wing as a vortex-lattice model (AVL or XFLR5), planform and airfoils from the blueprint (Implemented; verification pending).
 
@@ -597,7 +638,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-007-t01"></a>F-007-T01 — The flying wing as a vortex-lattice model (AVL or XFLR5), planform and airfoils from the blueprint | — | 0 h | 3 h | Implemented; verification pending | — | [F-007-T02](#f-007-t02) | cad-and-analysis | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: skipped; [PR #49](https://github.com/voidbrain/Blueprints/pull/49) queue BH: implemented (model in blueprints-data#7) |
-| 🟡 Medium | <a id="f-007-t02"></a>F-007-T02 — Flying wing results: polars, coefficients, neutral point and static margin in the blueprint's notes, rerun per version | — | 0 h | 2 h | Planned | [F-007-T01](#f-007-t01) | — | cad-and-analysis | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded |
+| 🟡 Medium | <a id="f-007-t02"></a>F-007-T02 — Flying wing results: polars, coefficients, neutral point and static margin in the blueprint's notes, rerun per version | — | 0 h | 2 h | Implemented; verification pending | [F-007-T01](#f-007-t01) | — | cad-and-analysis | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #56](https://github.com/voidbrain/Blueprints/pull/56) queue BL3: implemented (results in blueprints-data#8) |
 | 🔴 Large | **Total** | — | 0 h (0 of 2 steps recorded) | 5 h | 0 of 2 completed | | | | |
 
 <details>
@@ -607,7 +648,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-007-T01: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: skipped; [PR #49](https://github.com/voidbrain/Blueprints/pull/49) queue BH: implemented (model in blueprints-data#7) · F-007-T02: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded. — |
+| PR / evidence | Steps: F-007-T01: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: skipped; [PR #49](https://github.com/voidbrain/Blueprints/pull/49) queue BH: implemented (model in blueprints-data#7) · F-007-T02: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #56](https://github.com/voidbrain/Blueprints/pull/56) queue BL3: implemented (results in blueprints-data#8). — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
