@@ -1,10 +1,10 @@
 # <a id="top"></a>🏗️ Blueprints backlog
 
-Current work ledger, reviewed 14 December 2026 against main `dfbeb84`. Reconciliation sweep #15: PRs #6–#14 (9) merged on green CI; 5 implemented steps closed, F-010, F-011 and F-012 archived.
+Current work ledger, reviewed 15 December 2026 against main `f1b8149`. Closed F-016 (F-016-T01) on its merged PR #41 and green CI: the 14.2.2 reconcile is on main. Closed in #53, the 14.4.0 reconcile, because `check:overlap` read the two reconcile steps as alike.
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 35 h agent + 3.5 h owner across 35 open steps of 10 features and 2 other records. Generated from the task files.
+**Remaining effort:** 35.25 h agent + 3.5 h owner across 35 open steps of 10 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -283,42 +283,42 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-016"></a>[✨ F-016](#top)
+### <a id="f-017"></a>[✨ F-017](#top)
 
-**Reconcile Harness 14.2.1 -> 14.2.2**
+**Reconcile Harness 14.2.2 -> 14.4.0**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-016-T01 — Copy the changed files from v14.2.2 and move the stamp (Implemented; verification pending).
+💻 **→** Next: F-017-T01 — Copy the changed files from v14.4.0, reconcile AGENTS and move the stamp (Implemented; verification pending).
 
 | | |
 |---|---|
-| **Issue** | Harness v14.2.2 (2026-12-14) is a patch, released at agent speed: the copied tools/merge-when-green.mjs regenerates the archive recap in a merge train (B-177, which broke Bricks train #384) and, in an Angular project, tools/check-conventions.mjs skips files git ignores (B-176). This repository is on 14.2.1 |
+| **Issue** | Harness v14.3.0 and v14.4.0 (2026-12-15) are agent-speed releases: the Claude Code guard refuses an unbriefed agent, a PR update and a manual merge (B-178, B-179); ci-status and check-freshness read optional mainWorkflows (F-146); merge-when-green reads a conflict again before the PR goes back (B-180); new.mjs skips IDs on unmerged pushed branches, about 5x faster (B-181); check-conventions treats a declared public API as used (B-182). This repository is on 14.2.2 |
 | **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
-| **Check** | check-harness --strict matches v14.2.2; checks and CI green |
+| **Check** | check-harness --strict matches v14.4.0; checks and CI green |
 
 **Feature steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-016-t01"></a>F-016-T01 — Copy the changed files from v14.2.2 and move the stamp | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #41](https://github.com/voidbrain/Blueprints/pull/41) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="f-017-t01"></a>F-017-T01 — Copy the changed files from v14.4.0, reconcile AGENTS and move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #53](https://github.com/voidbrain/Blueprints/pull/53) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-016.md)
+[Full notes & evidence](work/records/F-017.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-016-T01: [PR #41](https://github.com/voidbrain/Blueprints/pull/41) recorded. — |
+| PR / evidence | Steps: F-017-T01: [PR #53](https://github.com/voidbrain/Blueprints/pull/53) recorded. — |
 | Components | — |
 | Decisions | — |
-| Opened | 2026-12-14 |
+| Opened | 2026-12-15 |
 | Verification | Pending |
-| Reviewed | 2026-12-14 |
+| Reviewed | 2026-12-15 |
 
 </details>
 
