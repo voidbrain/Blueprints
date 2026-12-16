@@ -1,10 +1,10 @@
 # <a id="top"></a>🏗️ Blueprints backlog
 
-Current work ledger, reviewed 15 December 2026 against main `d058780`. Harness 14.5.2 -> 14.6.1 reconciled (F-022, PR #62), no conflicts; B-002-T01 done on the same branch.
+Current work ledger, reviewed 16 December 2026 against main `e6d8cfe`. Harness 14.6.1 -> 14.8.0 reconciled (F-023, PR #65), no conflicts: lander and new.mjs copied, records-json.md added, CI concurrency block, liveIndex.repo set.
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 44 h agent + 3.75 h owner across 43 open steps of 11 features and 3 other records. Generated from the task files.
+**Remaining effort:** 43.75 h agent + 3.75 h owner across 42 open steps of 11 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -416,43 +416,42 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-022"></a>[✨ F-022](#top)
+### <a id="f-023"></a>[✨ F-023](#top)
 
-**Reconcile Harness 14.5.2 -> 14.6.1**
+**Reconcile Harness 14.6.1 -> 14.8.0**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-022-T01 — Copy the changed files from v14.6.1 and move the stamp (Implemented; verification pending).
+💻 **→** Next: F-023-T01 — Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
 
 | | |
 |---|---|
-| **Issue** | Harness v14.5.3, v14.5.4, v14.6.0 and v14.6.1 (2026-12-15): copied tools read git and gh output over 1 MiB (B-188), record notes and style guide entries are one file each (B-189), parallel-work splits out parallel-work-tasks.md (F-148), and merge-when-green reruns a gate that failed on an unstarted job (B-191). This repository is on 14.5.2, and B-002-T01 needs the check-conventions fix these releases carry. |
+| **Issue** | Harness v14.7.0 and v14.8.0 (2026-12-15/16): a newer push to a PR cancels its older CI run (F-149-T02), new.mjs record takes the number the live index reserves (F-150-T01), the lander reruns a gate with its dependants (B-192), records-json.md split out of records.md (F-148). This repository is on 14.6.1 |
 | **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted files to reconcile by hand |
-| **Check** | check-harness --strict matches v14.6.1; checks and CI green |
+| **Check** | check-harness --strict matches v14.8.0; checks and CI green |
 
 **Feature steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-022-t01"></a>F-022-T01 — Copy the changed files from v14.6.1 and move the stamp | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #62](https://github.com/voidbrain/Blueprints/pull/62) harness 14.6.1 reconcile |
-| 🟢 Small | <a id="f-022-t02"></a>F-022-T02 — Reconcile the adapted files by hand from the v14.5.2..v14.6.1 diff | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #62](https://github.com/voidbrain/Blueprints/pull/62) adapted files reconciled |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | |
+| 🟢 Small | <a id="f-023-t01"></a>F-023-T01 — Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #65](https://github.com/voidbrain/Blueprints/pull/65) harness 14.8.0 reconcile |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-022.md)
+[Full notes & evidence](work/records/F-023.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-022-T01: [PR #62](https://github.com/voidbrain/Blueprints/pull/62) harness 14.6.1 reconcile · F-022-T02: [PR #62](https://github.com/voidbrain/Blueprints/pull/62) adapted files reconciled. — |
+| PR / evidence | Steps: F-023-T01: [PR #65](https://github.com/voidbrain/Blueprints/pull/65) harness 14.8.0 reconcile. — |
 | Components | — |
 | Decisions | — |
-| Opened | 2026-12-15 |
+| Opened | 2026-12-16 |
 | Verification | Pending |
-| Reviewed | 2026-12-15 |
+| Reviewed | 2026-12-16 |
 
 </details>
 
