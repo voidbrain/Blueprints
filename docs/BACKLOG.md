@@ -31,7 +31,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-003-t01"></a>B-003-T01 — Write the nightly-copy plist on the Mac and the files folder it names, with proof in the record | — | 0 h | 0.25 h | Planned | — | [F-003-T05](#f-003-t05) | designs-and-mcp | [PR #60](https://github.com/voidbrain/Blueprints/pull/60) recorded |
+| 🟢 Small | <a id="b-003-t01"></a>B-003-T01 — Write the nightly-copy plist on the Mac and the files folder it names, with proof in the record | — | 0 h | 0.25 h | Planned | — | [F-003-T05](#f-003-t05) | designs-and-mcp | [PR #60](https://github.com/voidbrain/Blueprints/pull/60) recorded; [PR #71](https://github.com/voidbrain/Blueprints/pull/71) recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | | | |
 
 <details>
@@ -41,7 +41,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-003-T01: [PR #60](https://github.com/voidbrain/Blueprints/pull/60) recorded. — |
+| PR / evidence | Steps: B-003-T01: [PR #60](https://github.com/voidbrain/Blueprints/pull/60) recorded; [PR #71](https://github.com/voidbrain/Blueprints/pull/71) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
