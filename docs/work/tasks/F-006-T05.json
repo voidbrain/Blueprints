@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-006-T05",
+  "parent": "F-006",
+  "title": "Evaluate cadgen against OCP CAD Viewer by rebuilding gps-buzzer-fin as a parametric build123d model",
+  "goal": "Evaluate cadgen against OCP CAD Viewer by rebuilding gps-buzzer-fin as a parametric build123d model",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-18 in the NERV chat ('ok'): rebuild the GPS buzzer fin (blueprints-data parts/gps-buzzer-fin, revision 2 = revision 1's mesh plus a 0.6 mm sloped TPU bed under the GPS, built by mesh edits) as a build123d model with named parameters (GPS pocket, bed height, width and slope, cable cuts, zip windows, screw square, fin). Run it once with cadgen (model decorators, STEP/STL/3MF export, build cache, headless snapshots, viewer face references) and once with build123d + OCP CAD Viewer. An evaluation note compares: STEP and mesh output against revision 2 (sections at the same heights, volume within 2 %), time to change one parameter, snapshots usable as review evidence, the owner's face selections reaching the agent, install and pinning cost, licence. Ends with a recommendation for F-006's parts; nothing adopted in this step"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 4
+  },
+  "category": "evaluation",
+  "prs": [],
+  "areas": [
+    "cad-and-analysis"
+  ]
+}
