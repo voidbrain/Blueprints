@@ -30,7 +30,12 @@
     "agentHours": 4
   },
   "category": "evaluation",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 72,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "cad-and-analysis"
   ]
