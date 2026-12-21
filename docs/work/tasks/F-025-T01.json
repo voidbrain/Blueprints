@@ -34,6 +34,10 @@
     {
       "pr": 73,
       "note": "recorded; implemented on the job branch queue/q2-b132 (failing test commit, then the fix), its PR number follows; the AOS 5 aliases are data in blueprints-data"
+    },
+    {
+      "pr": 78,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
