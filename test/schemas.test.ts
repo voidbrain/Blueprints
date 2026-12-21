@@ -261,7 +261,10 @@ test("a part's optional aliases are short lowercase words with no repeat (F-025-
   assert.equal(parsePart(part(['piede', 'piedino', 'feet', 'arm'])).ok, true);
   assert.equal(parsePart(part([])).ok, true);
   for (const bad of ['piede', [''], ['Piede'], ['two words'], ['a'.repeat(21)], [3], ['feet', 'feet']]) {
-    assert.ok(problemsOf(parsePart(part(bad))).some((p) => p.startsWith('aliases')), JSON.stringify(bad));
+    assert.ok(
+      problemsOf(parsePart(part(bad))).some((p) => p.startsWith('aliases')),
+      JSON.stringify(bad),
+    );
   }
 });
 

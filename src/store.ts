@@ -4,7 +4,16 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { extOf } from './files.ts';
-import { parseBlueprint, parseBom, parsePart, parseVersion, splitPartRef, type Part, type Result } from './schemas.ts';
+import {
+  aliasClashes,
+  parseBlueprint,
+  parseBom,
+  parsePart,
+  parseVersion,
+  splitPartRef,
+  type Part,
+  type Result,
+} from './schemas.ts';
 
 export class ToolError extends Error {}
 
@@ -19,6 +28,7 @@ export type PartInfo = {
   qty: number;
   positions: string[];
   material?: string;
+  aliases?: string[];
 };
 export type BlueprintInfo = {
   blueprint: string;
@@ -112,6 +122,8 @@ export function load(root: string, blueprintId: string | undefined, versionId: s
   const bom = readJson(join(base, `v${version}`, 'bom.json'), parseBom);
   const refs = bom.rows.flatMap((row) => (row.kind === 'printed' ? [splitPartRef(row.part)] : []));
   const parts = loadParts(root, [...new Set(refs.map((ref) => ref.id))]);
+  const clashes = aliasClashes([...parts.values()]);
+  if (clashes.length > 0) throw new ToolError(`blueprint "${blueprintId}": ${clashes.join('; ')}`);
   return { blueprint, meta, bom, parts, version };
 }
 
@@ -127,6 +139,7 @@ function infoOf(parts: Map<string, Part>, ref: string, qty: number, positions: s
     qty,
     positions: positions ?? [],
     ...(rev.material ? { material: rev.material } : {}),
+    ...(part.aliases?.length ? { aliases: part.aliases } : {}),
   };
 }
 
@@ -186,7 +199,7 @@ export function partFile(root: string, filesRoot: string, input: unknown): PartF
   const matches = bom.rows.flatMap((row) => {
     if (row.kind !== 'printed') return [];
     const info = infoOf(parts, row.part, row.qty, row.positions);
-    const named = !query || [info.part, info.name.toLowerCase()].includes(query.toLowerCase());
+    const named = !query || [info.part, info.name.toLowerCase(), ...(info.aliases ?? [])].includes(query.toLowerCase());
     return named && (!position || info.positions.includes(position)) ? [info] : [];
   });
   const [match, ...others] = matches;

@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { checkAero } from './aero.ts';
 
 import {
+  aliasClashes,
   parseBlueprint,
   parseBom,
   parseLayout,
@@ -144,7 +145,14 @@ export function validateFolder(root: string): Problems {
       if (value?.versions && version.value && !value.versions.includes(version.value.id)) {
         problems.push(`${label}: versions does not list "${version.value.id}"`);
       }
-      if (bom.value) checkBomParts(bom.value, parts, bomLabel, problems);
+      if (bom.value) {
+        checkBomParts(bom.value, parts, bomLabel, problems);
+        const used = bom.value.rows.flatMap((row) => {
+          const part = row.kind === 'printed' ? parts.get(splitPartRef(row.part).id) : undefined;
+          return part ? [part] : [];
+        });
+        for (const clash of aliasClashes([...new Set(used)])) problems.push(`${bomLabel}: ${clash}`);
+      }
       // A row's positions are the version's motor positions (m1…m4).
       bom.value?.rows.forEach((row, i) => {
         if (row.kind !== 'printed' || !row.positions) return;
