@@ -235,9 +235,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-007-T01 — unlinkFile re-reads the part after the approval, failing test first (Planned).
+💻 **→** Next: B-007-T01 — unlinkFile re-reads the part after the approval, failing test first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -249,7 +249,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-007-t01"></a>B-007-T01 — unlinkFile re-reads the part after the approval, failing test first | — | 0 h | 0.5 h | Planned | designs-and-mcp | [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded |
+| 🟢 Small | <a id="b-007-t01"></a>B-007-T01 — unlinkFile re-reads the part after the approval, failing test first | — | 0 h | 0.5 h | Implemented; verification pending | designs-and-mcp | [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #77](https://github.com/voidbrain/Blueprints/pull/77) opened by NERV |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -259,7 +259,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-007-T01: [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded. — |
+| PR / evidence | Steps: B-007-T01: [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #77](https://github.com/voidbrain/Blueprints/pull/77) opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
