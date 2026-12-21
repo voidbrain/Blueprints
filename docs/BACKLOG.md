@@ -194,9 +194,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-006-T01 — storedName ignores temporary files, failing test first (Planned).
+💻 **→** Next: B-006-T01 — storedName ignores temporary files, failing test first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -208,7 +208,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-006-t01"></a>B-006-T01 — storedName ignores temporary files, failing test first | — | 0 h | 1 h | Planned | designs-and-mcp | [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded |
+| 🟢 Small | <a id="b-006-t01"></a>B-006-T01 — storedName ignores temporary files, failing test first | — | 0 h | 1 h | Implemented; verification pending | designs-and-mcp | [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #76](https://github.com/voidbrain/Blueprints/pull/76) opened by NERV |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
@@ -218,7 +218,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-006-T01: [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded. — |
+| PR / evidence | Steps: B-006-T01: [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #76](https://github.com/voidbrain/Blueprints/pull/76) opened by NERV. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-20 |
