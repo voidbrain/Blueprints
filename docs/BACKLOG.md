@@ -569,7 +569,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🔴 Large | 7.25 h agent + 0.25 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-026-T01 — The DIYFPV import keeps the diagram: each pad's side, position in its part and connector order; wiring schema and parseWiring extended (Ready).
+💻 **→** Next: F-026-T01 — The DIYFPV import keeps the diagram: each pad's side, position in its part and connector order; wiring schema and parseWiring extended (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -581,7 +581,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-026-t01"></a>F-026-T01 — The DIYFPV import keeps the diagram: each pad's side, position in its part and connector order; wiring schema and parseWiring extended | 3 h | 0 h | 3 h | Ready | — | [F-026-T02](#f-026-t02) | app | 🤖 | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) dependsOn: F-005-T01 dropped; [PR #88](https://github.com/voidbrain/Blueprints/pull/88) ready |
+| 🟡 Medium | <a id="f-026-t01"></a>F-026-T01 — The DIYFPV import keeps the diagram: each pad's side, position in its part and connector order; wiring schema and parseWiring extended | 3 h | 0 h | 3 h | Implemented; verification pending | — | [F-026-T02](#f-026-t02) | app | 🤖 | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) dependsOn: F-005-T01 dropped; [PR #88](https://github.com/voidbrain/Blueprints/pull/88) ready; [PR #92](https://github.com/voidbrain/Blueprints/pull/92) diagram kept; #83 review fixes |
 | 🟢 Small | <a id="f-026-t05"></a>F-026-T05 — Store the iFlight Blitz Mini F7 wiring diagram by hash and record the FC and ESC pad groups and their order it shows, for the wiring answers | 0.75 h | 0 h | 0.75 h | Ready | — | — | designs-and-mcp | 🤖 | [PR #89](https://github.com/voidbrain/Blueprints/pull/89) recorded; [PR #91](https://github.com/voidbrain/Blueprints/pull/91) implemented in blueprints-data, recorded |
 | 🟡 Medium | <a id="f-026-t02"></a>F-026-T02 — wiring&#95;lookup MCP tool: connections between two parts, and a connector's pads left to right | 2.5 h | 0 h | 2.5 h | Planned | [F-026-T01](#f-026-t01) | [F-026-T03](#f-026-t03), [F-026-T04](#f-026-t04) | app | ⏳ 🤖 | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded |
 | 🟢 Small | <a id="f-026-t03"></a>F-026-T03 — Gauntlet cases for wiring&#95;lookup in Italian and English, with the owner's two questions word for word | 1 h | 0 h | 1 h | Planned | [F-026-T02](#f-026-t02) | — | app | ⏳ 🤖 | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded |
@@ -595,7 +595,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-026-T01: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) dependsOn: F-005-T01 dropped; [PR #88](https://github.com/voidbrain/Blueprints/pull/88) ready · F-026-T02: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded · F-026-T03: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded · F-026-T04: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) left-to-right assumption to confirm · F-026-T05: [PR #89](https://github.com/voidbrain/Blueprints/pull/89) recorded; [PR #91](https://github.com/voidbrain/Blueprints/pull/91) implemented in blueprints-data, recorded. — |
+| PR / evidence | Steps: F-026-T01: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) dependsOn: F-005-T01 dropped; [PR #88](https://github.com/voidbrain/Blueprints/pull/88) ready; [PR #92](https://github.com/voidbrain/Blueprints/pull/92) diagram kept; #83 review fixes · F-026-T02: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded · F-026-T03: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded · F-026-T04: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) left-to-right assumption to confirm · F-026-T05: [PR #89](https://github.com/voidbrain/Blueprints/pull/89) recorded; [PR #91](https://github.com/voidbrain/Blueprints/pull/91) implemented in blueprints-data, recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-21 |
