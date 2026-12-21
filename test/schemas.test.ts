@@ -250,6 +250,21 @@ test("a part's side and a printed revision's print profile (F-002-T04)", () => {
   );
 });
 
+test("a part's optional aliases are short lowercase words with no repeat (F-025-T01)", () => {
+  const part = (aliases: unknown) => ({
+    schema: 1,
+    id: 'foot',
+    name: 'Foot',
+    aliases,
+    revisions: [{ revision: 1, files: [] }],
+  });
+  assert.equal(parsePart(part(['piede', 'piedino', 'feet', 'arm'])).ok, true);
+  assert.equal(parsePart(part([])).ok, true);
+  for (const bad of ['piede', [''], ['Piede'], ['two words'], ['a'.repeat(21)], [3], ['feet', 'feet']]) {
+    assert.ok(problemsOf(parsePart(part(bad))).some((p) => p.startsWith('aliases')), JSON.stringify(bad));
+  }
+});
+
 test('a milled part names its cut file by hash; a printed part has none', () => {
   const files = [{ sha256: HASH, name: 'plate.step' }];
   const cutFile = { sha256: HASH, name: 'plate.dxf' };

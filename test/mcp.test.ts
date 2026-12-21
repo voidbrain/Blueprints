@@ -183,6 +183,34 @@ test('part_file returns the side and print profile, none and null when the data 
   });
 });
 
+test("a part's aliases come back from blueprint_lookup and match in part_file like its name (F-025-T01)", async () => {
+  const withAliases = (root: string, id: string, name: string, aliases: string[]) =>
+    write(root, `parts/${id}/part.json`, {
+      schema: 1,
+      id,
+      name,
+      aliases,
+      revisions: [{ revision: 1, files: [{ sha256: `sha256:${HEX}`, name: 'p.stl' }] }],
+    });
+  await withData(async (root) => {
+    withAliases(root, 'wing-rib', 'Wing rib', ['costola', 'rib']);
+    const lookup = (await call(root, 'blueprint_lookup', { blueprint: 'toy-glider' })).structuredContent;
+    assert.deepEqual(lookup.printed[0].aliases, ['costola', 'rib']);
+    assert.equal('aliases' in lookup.printed[1], false, 'a part without aliases carries none');
+    const byAlias = (await call(root, 'part_file', { blueprint: 'toy-glider', part: 'Costola' })).structuredContent;
+    assert.equal(byAlias.part, 'wing-rib');
+    assert.equal((await call(root, 'part_file', { blueprint: 'toy-glider', part: 'nope' })).isError, true);
+  });
+  await withData(async (root) => {
+    // A clash: one alias on two parts of the same blueprint is an error, never a silent pick.
+    withAliases(root, 'wing-rib', 'Wing rib', ['rib']);
+    withAliases(root, 'tail-fin', 'Tail fin', ['rib']);
+    const reply = await call(root, 'part_file', { blueprint: 'toy-glider', part: 'rib' });
+    assert.equal(reply.isError, true);
+    assert.match(reply.content[0].text, /alias "rib"/);
+  });
+});
+
 test("part_file returns one file's bytes as base64 when asked, capped in size (F-002-T04)", async () => {
   await withData(async (root) => {
     const filesRoot = mkdtempSync(join(tmpdir(), 'blueprints-bytes-'));
