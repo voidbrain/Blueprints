@@ -75,7 +75,7 @@ async function call(root: string, name: string, args: unknown) {
   };
 }
 
-test('tools/list offers the four read tools (wiring_lookup: F-026-T02) and the four write tools (F-003-T06); initialize answers; a notification gets no reply', async () => {
+test('tools/list offers the five read tools (wiring_lookup: F-026-T02; blueprint_drawing: F-005-T07) and the four write tools (F-003-T06); initialize answers; a notification gets no reply', async () => {
   const list = await handleMessage('/x', '/y', '{"jsonrpc":"2.0","id":1,"method":"tools/list"}');
   assert.deepEqual(
     (list?.result as { tools: { name: string }[] }).tools.map((t) => t.name),
@@ -84,6 +84,7 @@ test('tools/list offers the four read tools (wiring_lookup: F-026-T02) and the f
       'bom_check',
       'part_file',
       'wiring_lookup',
+      'blueprint_drawing',
       'upload_file',
       'unlink_file',
       'purge_file',

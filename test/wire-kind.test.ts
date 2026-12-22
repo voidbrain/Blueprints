@@ -1,0 +1,126 @@
+// Invented data only: toy parts with pad names any flight controller, ESC or GPS prints (F-005-T07).
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+import { wireKind } from '../src/drawing.ts';
+import { handleMessage } from '../src/mcp.ts';
+import { parseWiring } from '../src/schemas.ts';
+
+const kindOf = (a: string, b: string): string => {
+  const end = (text: string) => {
+    const [part, label] = text.split(' ', 2) as [string, string];
+    return { part, label };
+  };
+  return wireKind(end(a), end(b));
+};
+
+test('a wire’s kind is read when the names of both ends say the same', () => {
+  for (const [a, b, kind] of [
+    ['fc 5V', 'gps VCC', 'plus'],
+    ['esc +', 'connector VBAT', 'plus'],
+    ['fc gnd', 'gps GND', 'ground'],
+    ['connector GND', 'esc -', 'ground'],
+    ['fc TX2', 'gps RX', 'signal'],
+    ['fc R4', 'gps TX', 'signal'],
+    ['buzzer BZ-', 'fc BUZ', 'signal'],
+    ['motor-3 A', 'esc M3C', 'motor'],
+    ['esc M1B', 'motor B', 'motor'],
+  ] as const) {
+    assert.equal(kindOf(a, b), kind, `${a} to ${b}`);
+    assert.equal(kindOf(b, a), kind, `${b} to ${a}`);
+  }
+});
+
+test('a short name with several meanings is read only when the other end is certain', () => {
+  assert.equal(kindOf('fc BAT', 'esc V'), 'plus');
+  assert.equal(kindOf('camera V', 'fc V'), 'unsure');
+  assert.equal(kindOf('fc GND', 'gps G'), 'ground');
+  assert.equal(kindOf('fc CUR', 'esc C'), 'signal');
+  assert.equal(kindOf('fc SDA', 'gps DA'), 'signal');
+  assert.equal(kindOf('fc M2', 'esc 2'), 'signal');
+  assert.equal(kindOf('esc M2', 'servo 2'), 'unsure');
+});
+
+test('ends that disagree, or a name nobody knows, are not sure', () => {
+  assert.equal(kindOf('fc 5V', 'gps GND'), 'unsure');
+  assert.equal(kindOf('fc GND', 'motor A'), 'unsure');
+  assert.equal(kindOf('fc 5V', 'gps BOOT'), 'unsure');
+  assert.equal(kindOf('fc BOOT', 'gps BOOT'), 'unsure');
+});
+
+const WIRING = {
+  schema: 1,
+  parts: [
+    { id: 'fc', name: 'Toy FC', pads: ['5V', 'GND', 'BOOT'].map((label) => ({ id: label.toLowerCase(), label })) },
+    { id: 'gps', name: 'Toy GPS', pads: ['VCC', 'GND', 'PPS'].map((label) => ({ id: label.toLowerCase(), label })) },
+  ],
+  wires: [
+    { from: 'fc.5v', to: 'gps.vcc' },
+    { from: 'fc.gnd', to: 'gps.gnd' },
+    { from: 'fc.boot', to: 'gps.pps', kind: 'signal' },
+  ],
+};
+const LAYOUT = {
+  schema: 1,
+  positions: [
+    { id: 'm1', x: -80, y: 80 },
+    { id: 'm2', x: 80, y: 80 },
+    { id: 'm3', x: -80, y: -80 },
+    { id: 'm4', x: 80, y: -80 },
+  ],
+  stacks: [],
+};
+
+test('wiring.json takes an optional kind on a wire, one of the four that can be known', () => {
+  assert.equal(parseWiring(WIRING).ok, true);
+  const wires = [{ from: 'fc.5v', to: 'gps.vcc', kind: 'unsure' }];
+  const result = parseWiring({ ...WIRING, wires });
+  assert.deepEqual(result.ok ? [] : result.problems, ['wires[0].kind: must be "plus", "ground", "signal" or "motor"']);
+});
+
+async function drawing(files: Record<string, unknown>, args: unknown) {
+  const root = mkdtempSync(join(tmpdir(), 'blueprints-drawing-'));
+  try {
+    const all = { ...files, '../blueprint.json': { schema: 1, id: 'toy-quad', name: 'Toy quad' } };
+    const folder = join(root, 'blueprints/toy-quad/v1.0');
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'version.json'), JSON.stringify({ schema: 1, id: '1.0', status: 'draft' }));
+    for (const [name, value] of Object.entries(all)) writeFileSync(join(folder, name), JSON.stringify(value));
+    const params = { name: 'blueprint_drawing', arguments: args };
+    const line = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params });
+    const reply = await handleMessage(root, '/files', line);
+    return reply?.result as { isError?: boolean; structuredContent: unknown; content: { text: string }[] };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('blueprint_drawing returns the wiring, each wire with its kind (a stored one wins), and the layout', async () => {
+  const files = { 'wiring.json': WIRING, 'layout.json': LAYOUT };
+  const out = await drawing(files, { blueprint: 'toy-quad' });
+  assert.deepEqual(out.structuredContent, {
+    blueprint: 'toy-quad',
+    version: '1.0',
+    wiring: {
+      ...WIRING,
+      wires: [
+        { ...WIRING.wires[0], kind: 'plus' },
+        { ...WIRING.wires[1], kind: 'ground' },
+        { ...WIRING.wires[2], kind: 'signal' },
+      ],
+    },
+    layout: LAYOUT,
+  });
+});
+
+test('blueprint_drawing: a version without a layout gives the wiring alone; without a wiring it is an error', async () => {
+  const wiringOnly = (await drawing({ 'wiring.json': WIRING }, { blueprint: 'toy-quad' })).structuredContent;
+  assert.deepEqual(Object.keys(wiringOnly as object), ['blueprint', 'version', 'wiring']);
+  const none = await drawing({}, { blueprint: 'toy-quad' });
+  assert.equal(none.isError, true);
+  assert.equal(none.content[0]!.text, 'toy-quad 1.0 has no wiring.json');
+  assert.match((await drawing({}, {})).content[0]!.text, /^blueprint: required/);
+});
