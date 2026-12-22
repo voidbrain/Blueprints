@@ -14,6 +14,7 @@
     "coverage": "npm run test:coverage && node tools/coverage-table.mjs --write",
     "validate": "node src/cli.ts",
     "page": "node src/page-server.ts",
+    "app": "node src/app-cli.ts",
     "backup": "node src/backup-cli.ts",
     "typecheck": "tsc --noEmit",
     "check:gauntlet": "gauntlet validate --pack=evals/gauntlet/blueprints-v1.json",

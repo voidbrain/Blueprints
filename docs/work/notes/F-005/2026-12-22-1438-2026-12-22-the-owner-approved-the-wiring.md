@@ -1,0 +1,1 @@
+2026-12-22: the owner approved the wiring and top view drawing (chat, "yes", passed on by the coordinating session); the pictures are in docs/design/wiring/, an invented toy build. F-005-T07 (wire kinds and blueprint_drawing) is split off and implemented; F-005-T02 keeps the page and waits for a Bricks release with bricks:F-090.

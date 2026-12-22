@@ -1,0 +1,1023 @@
+{
+ "version": 1,
+ "kind": "page",
+ "id": "wiring-and-top-view",
+ "title": "Blueprint: Toy quad R1, wiring and top view",
+ "description": "Where the two drawings stand on the blueprint page (F-005-T02). Invented data only.",
+ "parts": [
+  {
+   "id": "header",
+   "part": "bx-status-row",
+   "inputs": {
+    "label": "Toy quad R1",
+    "status": "Draft, version 1",
+    "tone": "info",
+    "detail": "12 parts, 3 files, saved 22 Dec 2026, 15:10"
+   }
+  },
+  {
+   "id": "bom",
+   "part": "bx-card",
+   "inputs": {
+    "heading": "Bill of materials",
+    "headingLevel": 2
+   },
+   "text": "The parts table, as built."
+  },
+  {
+   "id": "wiring",
+   "part": "bx-wiring-board",
+   "inputs": {
+    "board": {
+     "title": "Wiring",
+     "readOnly": true,
+     "items": [
+      {
+       "id": "fc",
+       "kind": "box",
+       "x": 52,
+       "y": 0,
+       "w": 104,
+       "h": 656,
+       "label": "Flight controller",
+       "pads": [
+        {
+         "id": "p1",
+         "label": "5V",
+         "side": "e"
+        },
+        {
+         "id": "p2",
+         "label": "GND",
+         "side": "e"
+        },
+        {
+         "id": "p3",
+         "label": "R1",
+         "side": "e"
+        },
+        {
+         "id": "p4",
+         "label": "T1",
+         "side": "e"
+        },
+        {
+         "id": "p5",
+         "label": "5V",
+         "side": "e"
+        },
+        {
+         "id": "p6",
+         "label": "GND",
+         "side": "e"
+        },
+        {
+         "id": "p7",
+         "label": "R2",
+         "side": "e"
+        },
+        {
+         "id": "p8",
+         "label": "T2",
+         "side": "e"
+        },
+        {
+         "id": "p9",
+         "label": "SDA",
+         "side": "e"
+        },
+        {
+         "id": "p10",
+         "label": "SCL",
+         "side": "e"
+        },
+        {
+         "id": "p11",
+         "label": "9V",
+         "side": "e"
+        },
+        {
+         "id": "p12",
+         "label": "GND",
+         "side": "e"
+        },
+        {
+         "id": "p13",
+         "label": "T3",
+         "side": "e"
+        },
+        {
+         "id": "p14",
+         "label": "R3",
+         "side": "e"
+        },
+        {
+         "id": "p15",
+         "label": "5V",
+         "side": "e"
+        },
+        {
+         "id": "p16",
+         "label": "GND",
+         "side": "e"
+        },
+        {
+         "id": "p17",
+         "label": "CAM",
+         "side": "e"
+        },
+        {
+         "id": "p18",
+         "label": "BZ+",
+         "side": "e"
+        },
+        {
+         "id": "p19",
+         "label": "BZ-",
+         "side": "e"
+        },
+        {
+         "id": "p20",
+         "label": "BAT",
+         "side": "w"
+        },
+        {
+         "id": "p21",
+         "label": "GND",
+         "side": "w"
+        },
+        {
+         "id": "p22",
+         "label": "M1",
+         "side": "w"
+        },
+        {
+         "id": "p23",
+         "label": "M2",
+         "side": "w"
+        },
+        {
+         "id": "p24",
+         "label": "M3",
+         "side": "w"
+        },
+        {
+         "id": "p25",
+         "label": "M4",
+         "side": "w"
+        },
+        {
+         "id": "p26",
+         "label": "CUR",
+         "side": "w"
+        },
+        {
+         "id": "p27",
+         "label": "TLM",
+         "side": "w"
+        }
+       ]
+      },
+      {
+       "id": "rx",
+       "kind": "box",
+       "x": 206,
+       "y": 0,
+       "w": 114,
+       "h": 110,
+       "label": "Receiver",
+       "pads": [
+        {
+         "id": "p1",
+         "label": "5V",
+         "side": "w"
+        },
+        {
+         "id": "p2",
+         "label": "GND",
+         "side": "w"
+        },
+        {
+         "id": "p3",
+         "label": "TX",
+         "side": "w"
+        },
+        {
+         "id": "p4",
+         "label": "RX",
+         "side": "w"
+        }
+       ]
+      },
+      {
+       "id": "gps",
+       "kind": "box",
+       "x": 206,
+       "y": 142,
+       "w": 114,
+       "h": 154,
+       "label": "GPS",
+       "pads": [
+        {
+         "id": "p1",
+         "label": "5V",
+         "side": "w"
+        },
+        {
+         "id": "p2",
+         "label": "GND",
+         "side": "w"
+        },
+        {
+         "id": "p3",
+         "label": "TX",
+         "side": "w"
+        },
+        {
+         "id": "p4",
+         "label": "RX",
+         "side": "w"
+        },
+        {
+         "id": "p5",
+         "label": "SDA",
+         "side": "w"
+        },
+        {
+         "id": "p6",
+         "label": "SCL",
+         "side": "w"
+        }
+       ]
+      },
+      {
+       "id": "vtx",
+       "kind": "box",
+       "x": 206,
+       "y": 328,
+       "w": 114,
+       "h": 110,
+       "label": "Video sender",
+       "pads": [
+        {
+         "id": "p1",
+         "label": "9V",
+         "side": "w"
+        },
+        {
+         "id": "p2",
+         "label": "GND",
+         "side": "w"
+        },
+        {
+         "id": "p3",
+         "label": "RX",
+         "side": "w"
+        },
+        {
+         "id": "p4",
+         "label": "TX",
+         "side": "w"
+        }
+       ]
+      },
+      {
+       "id": "cam",
+       "kind": "box",
+       "x": 206,
+       "y": 470,
+       "w": 114,
+       "h": 88,
+       "label": "Camera",
+       "pads": [
+        {
+         "id": "p1",
+         "label": "5V",
+         "side": "w"
+        },
+        {
+         "id": "p2",
+         "label": "GND",
+         "side": "w"
+        },
+        {
+         "id": "p3",
+         "label": "VID",
+         "side": "w"
+        }
+       ]
+      },
+      {
+       "id": "buz",
+       "kind": "box",
+       "x": 206,
+       "y": 590,
+       "w": 114,
+       "h": 66,
+       "label": "Buzzer",
+       "pads": [
+        {
+         "id": "p1",
+         "label": "+",
+         "side": "w"
+        },
+        {
+         "id": "p2",
+         "label": "-",
+         "side": "w"
+        }
+       ]
+      },
+      {
+       "id": "esc",
+       "kind": "box",
+       "x": 52,
+       "y": 696,
+       "w": 104,
+       "h": 546,
+       "label": "4-in-1 ESC",
+       "pads": [
+        {
+         "id": "p11",
+         "label": "M4A",
+         "side": "e"
+        },
+        {
+         "id": "p12",
+         "label": "M4B",
+         "side": "e"
+        },
+        {
+         "id": "p13",
+         "label": "M4C",
+         "side": "e"
+        },
+        {
+         "id": "p14",
+         "label": "M2A",
+         "side": "e"
+        },
+        {
+         "id": "p15",
+         "label": "M2B",
+         "side": "e"
+        },
+        {
+         "id": "p16",
+         "label": "M2C",
+         "side": "e"
+        },
+        {
+         "id": "p17",
+         "label": "M3A",
+         "side": "e"
+        },
+        {
+         "id": "p18",
+         "label": "M3B",
+         "side": "e"
+        },
+        {
+         "id": "p19",
+         "label": "M3C",
+         "side": "e"
+        },
+        {
+         "id": "p20",
+         "label": "M1A",
+         "side": "e"
+        },
+        {
+         "id": "p21",
+         "label": "M1B",
+         "side": "e"
+        },
+        {
+         "id": "p22",
+         "label": "M1C",
+         "side": "e"
+        },
+        {
+         "id": "p9",
+         "label": "B+",
+         "side": "e"
+        },
+        {
+         "id": "p10",
+         "label": "B-",
+         "side": "e"
+        },
+        {
+         "id": "p8",
+         "label": "TLM",
+         "side": "w"
+        },
+        {
+         "id": "p7",
+         "label": "CUR",
+         "side": "w"
+        },
+        {
+         "id": "p6",
+         "label": "M4",
+         "side": "w"
+        },
+        {
+         "id": "p5",
+         "label": "M3",
+         "side": "w"
+        },
+        {
+         "id": "p4",
+         "label": "M2",
+         "side": "w"
+        },
+        {
+         "id": "p3",
+         "label": "M1",
+         "side": "w"
+        },
+        {
+         "id": "p2",
+         "label": "GND",
+         "side": "w"
+        },
+        {
+         "id": "p1",
+         "label": "BAT",
+         "side": "w"
+        }
+       ]
+      },
+      {
+       "id": "m4",
+       "kind": "box",
+       "x": 206,
+       "y": 696,
+       "w": 114,
+       "h": 88,
+       "label": "Motor M4",
+       "pads": [
+        {
+         "id": "p1",
+         "label": "a",
+         "side": "w"
+        },
+        {
+         "id": "p2",
+         "label": "b",
+         "side": "w"
+        },
+        {
+         "id": "p3",
+         "label": "c",
+         "side": "w"
+        }
+       ]
+      },
+      {
+       "id": "m2",
+       "kind": "box",
+       "x": 206,
+       "y": 816,
+       "w": 114,
+       "h": 88,
+       "label": "Motor M2",
+       "pads": [
+        {
+         "id": "p1",
+         "label": "a",
+         "side": "w"
+        },
+        {
+         "id": "p2",
+         "label": "b",
+         "side": "w"
+        },
+        {
+         "id": "p3",
+         "label": "c",
+         "side": "w"
+        }
+       ]
+      },
+      {
+       "id": "m3",
+       "kind": "box",
+       "x": 206,
+       "y": 936,
+       "w": 114,
+       "h": 88,
+       "label": "Motor M3",
+       "pads": [
+        {
+         "id": "p1",
+         "label": "a",
+         "side": "w"
+        },
+        {
+         "id": "p2",
+         "label": "b",
+         "side": "w"
+        },
+        {
+         "id": "p3",
+         "label": "c",
+         "side": "w"
+        }
+       ]
+      },
+      {
+       "id": "m1",
+       "kind": "box",
+       "x": 206,
+       "y": 1056,
+       "w": 114,
+       "h": 88,
+       "label": "Motor M1",
+       "pads": [
+        {
+         "id": "p1",
+         "label": "a",
+         "side": "w"
+        },
+        {
+         "id": "p2",
+         "label": "b",
+         "side": "w"
+        },
+        {
+         "id": "p3",
+         "label": "c",
+         "side": "w"
+        }
+       ]
+      },
+      {
+       "id": "bat",
+       "kind": "box",
+       "x": 206,
+       "y": 1176,
+       "w": 114,
+       "h": 66,
+       "label": "Battery lead",
+       "pads": [
+        {
+         "id": "p1",
+         "label": "+",
+         "side": "w"
+        },
+        {
+         "id": "p2",
+         "label": "-",
+         "side": "w"
+        }
+       ]
+      }
+     ],
+     "links": [
+      {
+       "id": "w1",
+       "from": "rx",
+       "to": "fc",
+       "fromPad": "p1",
+       "toPad": "p1"
+      },
+      {
+       "id": "w2",
+       "from": "rx",
+       "to": "fc",
+       "fromPad": "p2",
+       "toPad": "p2"
+      },
+      {
+       "id": "w3",
+       "from": "rx",
+       "to": "fc",
+       "fromPad": "p3",
+       "toPad": "p3"
+      },
+      {
+       "id": "w4",
+       "from": "rx",
+       "to": "fc",
+       "fromPad": "p4",
+       "toPad": "p4"
+      },
+      {
+       "id": "w5",
+       "from": "gps",
+       "to": "fc",
+       "fromPad": "p1",
+       "toPad": "p5"
+      },
+      {
+       "id": "w6",
+       "from": "gps",
+       "to": "fc",
+       "fromPad": "p2",
+       "toPad": "p6"
+      },
+      {
+       "id": "w7",
+       "from": "gps",
+       "to": "fc",
+       "fromPad": "p3",
+       "toPad": "p7"
+      },
+      {
+       "id": "w8",
+       "from": "gps",
+       "to": "fc",
+       "fromPad": "p4",
+       "toPad": "p8"
+      },
+      {
+       "id": "w9",
+       "from": "gps",
+       "to": "fc",
+       "fromPad": "p5",
+       "toPad": "p9"
+      },
+      {
+       "id": "w10",
+       "from": "gps",
+       "to": "fc",
+       "fromPad": "p6",
+       "toPad": "p10"
+      },
+      {
+       "id": "w11",
+       "from": "vtx",
+       "to": "fc",
+       "fromPad": "p1",
+       "toPad": "p11"
+      },
+      {
+       "id": "w12",
+       "from": "vtx",
+       "to": "fc",
+       "fromPad": "p2",
+       "toPad": "p12"
+      },
+      {
+       "id": "w13",
+       "from": "vtx",
+       "to": "fc",
+       "fromPad": "p3",
+       "toPad": "p13"
+      },
+      {
+       "id": "w14",
+       "from": "vtx",
+       "to": "fc",
+       "fromPad": "p4",
+       "toPad": "p14"
+      },
+      {
+       "id": "w15",
+       "from": "cam",
+       "to": "fc",
+       "fromPad": "p1",
+       "toPad": "p15"
+      },
+      {
+       "id": "w16",
+       "from": "cam",
+       "to": "fc",
+       "fromPad": "p2",
+       "toPad": "p16"
+      },
+      {
+       "id": "w17",
+       "from": "cam",
+       "to": "fc",
+       "fromPad": "p3",
+       "toPad": "p17"
+      },
+      {
+       "id": "w18",
+       "from": "buz",
+       "to": "fc",
+       "fromPad": "p1",
+       "toPad": "p18"
+      },
+      {
+       "id": "w19",
+       "from": "buz",
+       "to": "fc",
+       "fromPad": "p2",
+       "toPad": "p19"
+      },
+      {
+       "id": "w20",
+       "from": "fc",
+       "to": "esc",
+       "fromPad": "p20",
+       "toPad": "p1"
+      },
+      {
+       "id": "w21",
+       "from": "fc",
+       "to": "esc",
+       "fromPad": "p21",
+       "toPad": "p2"
+      },
+      {
+       "id": "w22",
+       "from": "fc",
+       "to": "esc",
+       "fromPad": "p22",
+       "toPad": "p3"
+      },
+      {
+       "id": "w23",
+       "from": "fc",
+       "to": "esc",
+       "fromPad": "p23",
+       "toPad": "p4"
+      },
+      {
+       "id": "w24",
+       "from": "fc",
+       "to": "esc",
+       "fromPad": "p24",
+       "toPad": "p5"
+      },
+      {
+       "id": "w25",
+       "from": "fc",
+       "to": "esc",
+       "fromPad": "p25",
+       "toPad": "p6"
+      },
+      {
+       "id": "w26",
+       "from": "fc",
+       "to": "esc",
+       "fromPad": "p26",
+       "toPad": "p7"
+      },
+      {
+       "id": "w27",
+       "from": "fc",
+       "to": "esc",
+       "fromPad": "p27",
+       "toPad": "p8"
+      },
+      {
+       "id": "w28",
+       "from": "esc",
+       "to": "bat",
+       "fromPad": "p9",
+       "toPad": "p1"
+      },
+      {
+       "id": "w29",
+       "from": "esc",
+       "to": "bat",
+       "fromPad": "p10",
+       "toPad": "p2"
+      },
+      {
+       "id": "w30",
+       "from": "esc",
+       "to": "m4",
+       "fromPad": "p11",
+       "toPad": "p1"
+      },
+      {
+       "id": "w31",
+       "from": "esc",
+       "to": "m4",
+       "fromPad": "p12",
+       "toPad": "p2"
+      },
+      {
+       "id": "w32",
+       "from": "esc",
+       "to": "m4",
+       "fromPad": "p13",
+       "toPad": "p3"
+      },
+      {
+       "id": "w33",
+       "from": "esc",
+       "to": "m2",
+       "fromPad": "p14",
+       "toPad": "p1"
+      },
+      {
+       "id": "w34",
+       "from": "esc",
+       "to": "m2",
+       "fromPad": "p15",
+       "toPad": "p2"
+      },
+      {
+       "id": "w35",
+       "from": "esc",
+       "to": "m2",
+       "fromPad": "p16",
+       "toPad": "p3"
+      },
+      {
+       "id": "w36",
+       "from": "esc",
+       "to": "m3",
+       "fromPad": "p17",
+       "toPad": "p1"
+      },
+      {
+       "id": "w37",
+       "from": "esc",
+       "to": "m3",
+       "fromPad": "p18",
+       "toPad": "p2"
+      },
+      {
+       "id": "w38",
+       "from": "esc",
+       "to": "m3",
+       "fromPad": "p19",
+       "toPad": "p3"
+      },
+      {
+       "id": "w39",
+       "from": "esc",
+       "to": "m1",
+       "fromPad": "p20",
+       "toPad": "p1"
+      },
+      {
+       "id": "w40",
+       "from": "esc",
+       "to": "m1",
+       "fromPad": "p21",
+       "toPad": "p2"
+      },
+      {
+       "id": "w41",
+       "from": "esc",
+       "to": "m1",
+       "fromPad": "p22",
+       "toPad": "p3"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "top",
+   "part": "bx-board-card",
+   "inputs": {
+    "surface": {
+     "version": 2,
+     "component": "nerv-board-card",
+     "props": {
+      "title": "Top view",
+      "readOnly": true,
+      "items": [
+       {
+        "id": "arm-m4",
+        "kind": "line",
+        "x": 130,
+        "y": 177,
+        "w": -51,
+        "h": -72,
+        "label": ""
+       },
+       {
+        "id": "arm-m2",
+        "kind": "line",
+        "x": 190,
+        "y": 177,
+        "w": 51,
+        "h": -72,
+        "label": ""
+       },
+       {
+        "id": "arm-m3",
+        "kind": "line",
+        "x": 130,
+        "y": 237,
+        "w": -51,
+        "h": 72,
+        "label": ""
+       },
+       {
+        "id": "arm-m1",
+        "kind": "line",
+        "x": 190,
+        "y": 237,
+        "w": 51,
+        "h": 72,
+        "label": ""
+       },
+       {
+        "id": "m4",
+        "kind": "ellipse",
+        "x": 24,
+        "y": 50,
+        "w": 64,
+        "h": 64,
+        "label": "M4"
+       },
+       {
+        "id": "m4-place",
+        "kind": "text",
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 50,
+        "label": "80 mm forward, 90 mm left"
+       },
+       {
+        "id": "m2",
+        "kind": "ellipse",
+        "x": 232,
+        "y": 50,
+        "w": 64,
+        "h": 64,
+        "label": "M2"
+       },
+       {
+        "id": "m2-place",
+        "kind": "text",
+        "x": 208,
+        "y": 0,
+        "w": 112,
+        "h": 50,
+        "label": "80 mm forward, 90 mm right"
+       },
+       {
+        "id": "m3",
+        "kind": "ellipse",
+        "x": 24,
+        "y": 300,
+        "w": 64,
+        "h": 64,
+        "label": "M3"
+       },
+       {
+        "id": "m3-place",
+        "kind": "text",
+        "x": 0,
+        "y": 366,
+        "w": 112,
+        "h": 50,
+        "label": "80 mm back, 90 mm left"
+       },
+       {
+        "id": "m1",
+        "kind": "ellipse",
+        "x": 232,
+        "y": 300,
+        "w": 64,
+        "h": 64,
+        "label": "M1"
+       },
+       {
+        "id": "m1-place",
+        "kind": "text",
+        "x": 208,
+        "y": 366,
+        "w": 112,
+        "h": 50,
+        "label": "80 mm back, 90 mm right"
+       },
+       {
+        "id": "stack",
+        "kind": "box",
+        "x": 98,
+        "y": 163,
+        "w": 124,
+        "h": 88,
+        "label": "Stack, top first: Flight controller, 4-in-1 ESC"
+       },
+       {
+        "id": "front",
+        "kind": "text",
+        "x": 126,
+        "y": 0,
+        "w": 68,
+        "h": 32,
+        "label": "Front ↑"
+       }
+      ],
+      "links": []
+     }
+    }
+   }
+  },
+  {
+   "id": "notes",
+   "part": "bx-card",
+   "inputs": {
+    "heading": "Notes",
+    "headingLevel": 2
+   },
+   "text": "The notes, as built. Files and the Clay board follow, as in the approved mock."
+  }
+ ]
+}
