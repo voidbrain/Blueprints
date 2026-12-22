@@ -60,7 +60,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-025-T01 — Failing test first: part.json aliases, validated, matched by blueprint&#95;lookup (Planned).
+💻 **→** Next: F-025-T01 — Failing test first: part.json aliases, validated, matched by blueprint&#95;lookup (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -72,7 +72,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-025-t01"></a>F-025-T01 — Failing test first: part.json aliases, validated, matched by blueprint&#95;lookup | — | 0 h | 1.5 h | Planned | — | [F-025-T02](#f-025-t02) | designs-and-mcp | [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded |
+| 🟡 Medium | <a id="f-025-t01"></a>F-025-T01 — Failing test first: part.json aliases, validated, matched by blueprint&#95;lookup | — | 0 h | 1.5 h | Implemented; verification pending | — | [F-025-T02](#f-025-t02) | designs-and-mcp | [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded; implemented on the job branch queue/q2-b132 (failing test commit, then the fix), its PR number follows; the AOS 5 aliases are data in blueprints-data; [PR #78](https://github.com/voidbrain/Blueprints/pull/78) opened by NERV |
 | 🟢 Small | <a id="f-025-t02"></a>F-025-T02 — AOS 5 back bumper and GPS buzzer fin carry their aliases | — | 0 h | 0.5 h | Planned | [F-025-T01](#f-025-t01) | — | designs-and-mcp | [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | | |
 
@@ -83,7 +83,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-025-T01: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded · F-025-T02: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded. — |
+| PR / evidence | Steps: F-025-T01: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded; implemented on the job branch queue/q2-b132 (failing test commit, then the fix), its PR number follows; the AOS 5 aliases are data in blueprints-data; [PR #78](https://github.com/voidbrain/Blueprints/pull/78) opened by NERV · F-025-T02: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |

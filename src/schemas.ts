@@ -46,6 +46,8 @@ export type Part = {
   name: string;
   process?: PartProcess;
   side?: PartSide;
+  // Nicknames a caller may use for the part (F-025-T01): short lowercase words, none shared with another part.
+  aliases?: string[];
   revisions: PartRevision[];
 };
 // Milling profiles (F-008-T01), data in blueprints-data: machines/<id>/machine.json,
@@ -79,6 +81,8 @@ export type AeroInputs = {
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // The designer's version id (`5.1`); its folder is `v<id>` (`v5.1`), as the evaluation's worked example shows.
 const VERSION_ID = /^\d+(?:\.\d+)*$/;
+// A part's nickname: one lowercase word (F-025-T01).
+const ALIAS = /^\p{Ll}{1,20}$/u;
 // A file's plain name: no folder, no `..`.
 const FILE_NAME = /^(?!\.\.?$)[^/\\]+$/;
 const SHA256 = /^sha256:[0-9a-f]{64}$/;
@@ -276,10 +280,23 @@ function checkModel(rev: Obj, path: string, milled: boolean, problems: Problems)
 export function parsePart(input: unknown): Result<Part> {
   if (!isObject(input)) return { ok: false, problems: ['part.json: must be an object'] };
   const problems: Problems = [];
-  checkKeys(input, '', ['schema', 'id', 'name', 'revisions'], ['process', 'side'], problems);
+  checkKeys(input, '', ['schema', 'id', 'name', 'revisions'], ['process', 'side', 'aliases'], problems);
   checkSchemaVersion(input, '', problems);
   checkString(input, 'id', '', problems, SLUG);
   checkString(input, 'name', '', problems);
+  if ('aliases' in input) {
+    const aliases = input.aliases;
+    if (!Array.isArray(aliases)) {
+      problems.push('aliases: must be an array');
+    } else {
+      aliases.forEach((alias: unknown, i: number) => {
+        if (typeof alias !== 'string' || !ALIAS.test(alias)) {
+          problems.push(`aliases[${i}]: must be a lowercase word of 1 to 20 letters`);
+        }
+      });
+      if (new Set(aliases).size !== aliases.length) problems.push('aliases: the same alias twice');
+    }
+  }
   if ('process' in input && input.process !== 'printed' && input.process !== 'milled') {
     problems.push('process: must be "printed" or "milled"');
   }
