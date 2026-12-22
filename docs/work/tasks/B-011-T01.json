@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "B-011-T01",
+  "parent": "B-011",
+  "title": "Failing test first: a left and a right part may share a nickname",
+  "goal": "Failing test first: a left and a right part may share a nickname",
+  "status": "implemented",
+  "acceptance": [
+    "A test committed failing first: a left and a right part may share an alias, any other two parts may not, a third part with it is refused beside both; part_file by a shared nickname names both parts and asks for the part or a position; README.md says it.",
+    "2026-12-22 (clay-agent): done, test failing first. On a scratch copy of the private data the foot's nicknames, singular and plural, pass the folder check on both feet"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/validate.ts",
+    "test/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}
