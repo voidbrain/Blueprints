@@ -222,7 +222,7 @@ test("a part's aliases come back from blueprint_lookup and match in part_file li
   });
 });
 
-test("an alias that is another part's id or name is refused, by the folder check and by part_file (F-025-T03)", async () => {
+test("an alias that is another part's id or name fails the folder check, and a read warns (F-025-T03)", async () => {
   const part = (root: string, id: string, name: string, aliases: string[] = []) =>
     write(root, `parts/${id}/part.json`, {
       schema: 1,
@@ -234,8 +234,18 @@ test("an alias that is another part's id or name is refused, by the folder check
   const clash = async (root: string, said: RegExp) => {
     // once for each of the two versions that use the parts
     assert.equal(validateFolder(root).filter((problem) => said.test(problem)).length, 2, String(validateFolder(root)));
-    const reply = await call(root, 'part_file', { blueprint: 'toy-glider', part: 'wing-rib' });
+    // the version still opens, and every other word still finds its part
+    const lookup = (await call(root, 'blueprint_lookup', { blueprint: 'toy-glider' })).structuredContent;
+    assert.equal(lookup.printed.length, 2);
+    assert.match(lookup.warnings.join(), said);
+    for (const query of [{ part: 'wing-rib' }, { position: 'm1' }]) {
+      const reply = await call(root, 'part_file', { blueprint: 'toy-glider', ...query });
+      assert.equal(reply.structuredContent?.part, 'wing-rib');
+      assert.match(reply.structuredContent.warnings.join(), said);
+    }
+    const reply = await call(root, 'part_file', { blueprint: 'toy-glider', part: 'fin' });
     assert.equal(reply.isError, true);
+    assert.match(reply.content[0].text, /^ambiguous: wing-rib, tail-fin/);
     assert.match(reply.content[0].text, said);
   };
   await withData(async (root) => {
@@ -253,6 +263,12 @@ test("an alias that is another part's id or name is refused, by the folder check
       validateFolder(root).filter((problem) => problem.includes('alias')),
       [],
     );
+    const clean = (await call(root, 'blueprint_lookup', { blueprint: 'toy-glider' })).structuredContent;
+    assert.equal('warnings' in clean, false);
+    // one alias on two parts warns in the same way
+    part(root, 'wing-rib', 'Wing rib', ['fin']);
+    part(root, 'tail-fin', 'Tail fin', ['fin']);
+    await clash(root, /alias "fin" is on both wing-rib and tail-fin/);
   });
   const one = (id: string, name: string, aliases?: string[]): Part => ({
     ...{ schema: 1, id, name, revisions: [] },
