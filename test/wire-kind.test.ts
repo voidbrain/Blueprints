@@ -226,3 +226,30 @@ test('no guess: names that boards print with a second meaning', () => {
     assert.equal(kindOf(b, a), kind, `${b} to ${a}`);
   }
 });
+
+test('plus to ground between two different batteries is a possible series joint; on one battery it is a short circuit', async () => {
+  const joined = async (one: string, two: string) => {
+    const pads = [
+      { id: 'plus', label: '+' },
+      { id: 'minus', label: '-' },
+    ];
+    const parts = [...new Set([one, two])].map((id) => ({ id, name: 'Toy part', pads }));
+    const wires = [{ from: `${one}.minus`, to: `${two}.plus` }];
+    const out = await drawing({ 'wiring.json': { schema: 1, parts, wires } }, { blueprint: 'toy-quad' });
+    return (out.structuredContent as { wiring: { wires: { plusToGround?: string }[] } }).wiring.wires[0]!.plusToGround;
+  };
+  for (const [one, two] of [
+    ['battery-1', 'battery-2'],
+    ['battery-a', 'battery-b'],
+    ['lipo-1', 'lipo-2'],
+    ['pack-1', 'pack-2'],
+    ['cell-3', 'cell-4'],
+    ['battery-pack-1', 'battery-pack-2'],
+    ['battery', 'lipo'],
+  ] as const) {
+    assert.equal(await joined(one, two), 'possible', `${one} to ${two}`);
+    assert.equal(await joined(one, one), 'certain', `${one} to itself`);
+  }
+  assert.equal(await joined('battery', 'esc'), 'certain');
+  assert.equal(await joined('battery-connector', 'battery'), 'certain');
+});
