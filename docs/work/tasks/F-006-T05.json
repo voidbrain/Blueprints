@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-006-T05",
+  "parent": "F-006",
+  "title": "Evaluate cadgen against OCP CAD Viewer by rebuilding one private printed part as a parametric build123d model",
+  "goal": "Evaluate cadgen against OCP CAD Viewer by rebuilding one private printed part as a parametric build123d model",
+  "status": "planned",
+  "acceptance": [
+    "Owner 2026-12-18 in the NERV chat ('ok'): rebuild one small printed part that today exists only as an edited mesh (voidbrain/blueprints-data, private: part gps-buzzer-fin, revision 2) as a build123d model with named parameters; its shape and dimensions are read there and are not repeated here",
+    "The rebuilt model, its exports and snapshots, and the evaluation note stay in voidbrain/blueprints-data; this public repository gets only the general result (tools, versions, licence, recommendation) with no dimension, picture or file of the part",
+    "Run it once with cadgen (model decorators, STEP/STL/3MF export, build cache, headless snapshots, viewer face references) and once with build123d + OCP CAD Viewer",
+    "cadgen is https://github.com/earthtojake/text-to-cad (MIT): 0.7.25 is the version the installed cad skill pins; on 2026-12-22 PyPI's newest is 0.11.30, where cadgen is a deprecated alias of the library cad. The note names the version it ran and what the rename costs. OCP CAD Viewer is https://github.com/bernhard-42/vscode-ocp-cad-viewer (Apache-2.0; ocp-vscode 4.4.0 on 2026-12-22)",
+    "The note compares: STEP and mesh output against revision 2 (sections at the same heights, volume within 2 %), time to change one parameter, snapshots usable as review evidence, install and pinning cost, licence. The owner's face selections reaching the agent are F-006-T06: both viewers are left ready for it, with exact commands",
+    "Ends with a recommendation for F-006's parts, provisional until F-006-T06; nothing adopted in this step"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/F-006.md",
+    "examples/bracket.py",
+    "examples/check_bracket.py"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "This repository is public and blueprints-data is private: no dimension, picture, model or file of the owner's part here; no secrets, tokens or personal data in Git.",
+  "validation": [
+    "The data repo's CI for the model and the note; the comparison's numbers quoted in the note",
+    "For the general result here: the checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-18 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-18",
+    "agentHours": 4
+  },
+  "category": "evaluation",
+  "prs": [
+    {
+      "pr": 72,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "cad-and-analysis"
+  ]
+}
