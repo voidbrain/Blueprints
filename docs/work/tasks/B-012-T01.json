@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-012-T01",
+  "parent": "B-012",
+  "title": "The browser tests leave no copy of Chrome, also when killed",
+  "goal": "The browser tests leave no copy of Chrome, also when killed",
+  "status": "planned",
+  "acceptance": [
+    "The same count after a killed run: no copy more. The tests still pass.",
+    "Choose between Playwright's own Chromium, which makes no copy, where nothing needs the installed Chrome, and `--disable-features=MacAppCodeSignClone`. Check first whether that option replaces the list Playwright already passes under the same name: then add it to that list instead of sending a second one"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "web/e2e/axe.test.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
