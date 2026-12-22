@@ -7,8 +7,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { uploadFile } from '../src/files.ts';
-import { handleMessage } from '../src/mcp.ts';
+import { handleMessage, TOOLS } from '../src/mcp.ts';
+import type { Part } from '../src/schemas.ts';
 import { MAX_FILE_BYTES, type BlueprintInfo, type PartFileInfo } from '../src/store.ts';
+import { aliasClashes, validateFolder } from '../src/validate.ts';
 
 const HEX = 'c'.repeat(64);
 const HEX2 = 'd'.repeat(64);
@@ -218,6 +220,48 @@ test("a part's aliases come back from blueprint_lookup and match in part_file li
     assert.equal(reply.isError, true);
     assert.match(reply.content[0].text, /alias "rib"/);
   });
+});
+
+test("an alias that is another part's id or name is refused, by the folder check and by part_file (F-025-T03)", async () => {
+  const part = (root: string, id: string, name: string, aliases: string[] = []) =>
+    write(root, `parts/${id}/part.json`, {
+      schema: 1,
+      id,
+      name,
+      ...(aliases.length && { aliases }),
+      revisions: [1, 2].map((revision) => ({ revision, files: [{ sha256: `sha256:${HEX}`, name: 'p.stl' }] })),
+    });
+  const clash = async (root: string, said: RegExp) => {
+    assert.equal(validateFolder(root).filter((problem) => said.test(problem)).length, 1, String(validateFolder(root)));
+    const reply = await call(root, 'part_file', { blueprint: 'toy-glider', part: 'wing-rib' });
+    assert.equal(reply.isError, true);
+    assert.match(reply.content[0].text, said);
+  };
+  await withData(async (root) => {
+    // whichever part comes first in the parts list
+    part(root, 'wing-rib', 'Rib', ['fin']);
+    part(root, 'tail-fin', 'Fin');
+    await clash(root, /alias "fin" of wing-rib is the name of tail-fin/);
+    part(root, 'wing-rib', 'Fin');
+    part(root, 'tail-fin', 'Tail fin', ['fin']);
+    await clash(root, /alias "fin" of tail-fin is the name of wing-rib/);
+    // its own name is fine
+    part(root, 'wing-rib', 'Wing rib');
+    part(root, 'tail-fin', 'Fin', ['fin']);
+    assert.deepEqual(
+      validateFolder(root).filter((problem) => problem.includes('alias')),
+      [],
+    );
+  });
+  const one = (id: string, name: string, aliases?: string[]): Part => ({
+    ...{ schema: 1, id, name, revisions: [] },
+    ...(aliases && { aliases }),
+  });
+  assert.deepEqual(aliasClashes([one('rib', 'Wing rib'), one('fin', 'Tail fin', ['rib'])]), [
+    'alias "rib" of fin is the id of rib',
+  ]);
+  const tool = TOOLS.find(({ name }) => name === 'part_file');
+  assert.match(tool?.description ?? '', /by part id, name or alias/);
 });
 
 test("part_file returns one file's bytes as base64 when asked, capped in size (F-002-T04)", async () => {
