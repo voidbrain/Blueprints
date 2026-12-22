@@ -28,10 +28,19 @@ export type AppOptions = {
 
 const pathsOf = (home: string) => {
   const base = join(home, '.blueprints');
-  return { base, first: join(base, 'app'), versions: join(base, 'versions'), agent: join(base, 'agent.plist') };
+  return {
+    base,
+    first: join(base, 'app'),
+    versions: join(base, 'versions'),
+    // What launchd starts: it only ever names a version that has answered, so a killed install changes nothing.
+    agent: join(base, 'agent.plist'),
+    // The version an install is trying.
+    trial: join(base, 'agent.trial.plist'),
+  };
 };
 
-const OURS = new Set(['app', 'versions', 'agent.plist', 'logs']);
+// A killed install may leave its trial file or a half-written launchd file.
+const isOurs = (name: string) => ['app', 'versions', 'logs'].includes(name) || /^agent\..*(?:plist|tmp)$/.test(name);
 
 // Homebrew removes Cellar/node/<version> at an upgrade; its opt/node link moves to the new one.
 function stableNode(node: string): string {
@@ -137,9 +146,13 @@ export async function stop(options: AppOptions): Promise<void> {
 }
 
 export async function start(options: AppOptions): Promise<void> {
-  const { agent, base } = pathsOf(options.home);
   const version = currentVersion(options.home);
   if (!version) throw new Error('Blueprints is not installed');
+  await startFrom(options, pathsOf(options.home).agent, version);
+}
+
+async function startFrom(options: AppOptions, agent: string, version: string): Promise<void> {
+  const { base } = pathsOf(options.home);
   // An app that ended by itself stays loaded without a process.
   if (!(await answers(options.port, appFile(version).version))) await stop(options);
   if (!isLoaded(options)) options.run('launchctl', ['bootstrap', `gui/${process.getuid!()}`, agent]);
@@ -151,7 +164,7 @@ async function check(options: AppOptions): Promise<string> {
   const { repo, home, data, port, run } = options;
   const { base } = pathsOf(home);
   if (!existsSync(join(data, 'blueprints'))) throw new Error(`no blueprints folder in ${data}`);
-  if (existsSync(base) && readdirSync(base).some((name) => !OURS.has(name)))
+  if (existsSync(base) && readdirSync(base).some((name) => !isOurs(name)))
     throw new Error(`${base} exists and is not this app's: look at it first`);
   // The copy names its commit, so it is made from that commit only.
   if (run('git', ['status', '--porcelain'], repo).stdout.trim() !== '')
@@ -176,10 +189,15 @@ export async function install(options: AppOptions): Promise<{ version: string; r
   const wasRunning = isLoaded(options);
   try {
     await stop(options);
-    writeAtomic(paths.agent, agentOf(options, next));
-    await start(options);
+    writeAtomic(paths.trial, agentOf(options, next));
+    await startFrom(options, paths.trial, next);
+    renameSync(paths.trial, paths.agent);
+    // Once more if it stays on, so that launchd has it from the file that stays.
+    await stop(options);
+    if (!old || wasRunning) await start(options);
   } catch (error) {
     await stop(options);
+    rmSync(paths.trial, { force: true });
     if (oldAgent) writeAtomic(paths.agent, oldAgent);
     else rmSync(paths.agent, { force: true });
     if (!same) rmSync(next, { recursive: true, force: true });
@@ -191,7 +209,6 @@ export async function install(options: AppOptions): Promise<{ version: string; r
         : 'The version before is installed again, and off as it was';
     throw new Error(`${(error as Error).message}. ${now}.`, { cause: error });
   }
-  if (old && !wasRunning) await stop(options);
   // The version before stays beside the new one; older ones go.
   if (!same)
     for (const folder of [paths.first, ...versionFolders(paths.versions)])
@@ -206,6 +223,7 @@ const versionFolders = (versions: string) =>
 export async function uninstall(options: AppOptions): Promise<void> {
   const { base } = pathsOf(options.home);
   await stop(options);
-  for (const name of OURS) rmSync(join(base, name), { recursive: true, force: true });
-  if (existsSync(base) && readdirSync(base).length === 0) rmSync(base, { recursive: true });
+  if (!existsSync(base)) return;
+  for (const name of readdirSync(base).filter(isOurs)) rmSync(join(base, name), { recursive: true, force: true });
+  if (readdirSync(base).length === 0) rmSync(base, { recursive: true });
 }
