@@ -10,7 +10,6 @@ import { join } from 'node:path';
 import { checkAero } from './aero.ts';
 
 import {
-  aliasClashes,
   parseBlueprint,
   parseBom,
   parseLayout,
@@ -80,6 +79,21 @@ function checkBomParts(bom: Bom, parts: Map<string, Part>, label: string, proble
       problems.push(`${label}: rows[${i}].part: part "${id}" is milled, not printed`);
     }
   });
+}
+
+// One problem per alias that two parts of a blueprint share (F-025-T01): a nickname names one part.
+export function aliasClashes(parts: Part[]): string[] {
+  const owner = new Map<string, string>();
+  const problems: string[] = [];
+  for (const part of parts) {
+    for (const alias of part.aliases ?? []) {
+      const other = owner.get(alias);
+      if (other !== undefined && other !== part.id)
+        problems.push(`alias "${alias}" is on both ${other} and ${part.id}`);
+      owner.set(alias, part.id);
+    }
+  }
+  return problems;
 }
 
 // Returns every problem found under `root`; an empty list means the folder is valid.

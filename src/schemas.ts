@@ -81,8 +81,9 @@ export type AeroInputs = {
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // The designer's version id (`5.1`); its folder is `v<id>` (`v5.1`), as the evaluation's worked example shows.
 const VERSION_ID = /^\d+(?:\.\d+)*$/;
-// A file's plain name: no folder, no `..`.
+// A part's nickname: one lowercase word (F-025-T01).
 const ALIAS = /^\p{Ll}{1,20}$/u;
+// A file's plain name: no folder, no `..`.
 const FILE_NAME = /^(?!\.\.?$)[^/\\]+$/;
 const SHA256 = /^sha256:[0-9a-f]{64}$/;
 // A milled part's cut file is a DXF or an SVG.
@@ -274,21 +275,6 @@ function checkModel(rev: Obj, path: string, milled: boolean, problems: Problems)
   for (const ext of MODEL_EXPORTS) {
     if (!exts.includes(ext)) problems.push(`${path}files: a model revision needs a .${ext} export`);
   }
-}
-
-// One problem per alias that two parts of a blueprint share (F-025-T01): a nickname names one part.
-export function aliasClashes(parts: Part[]): string[] {
-  const owner = new Map<string, string>();
-  const problems: string[] = [];
-  for (const part of parts) {
-    for (const alias of part.aliases ?? []) {
-      const other = owner.get(alias);
-      if (other !== undefined && other !== part.id)
-        problems.push(`alias "${alias}" is on both ${other} and ${part.id}`);
-      owner.set(alias, part.id);
-    }
-  }
-  return problems;
 }
 
 export function parsePart(input: unknown): Result<Part> {

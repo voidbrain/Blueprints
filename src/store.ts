@@ -4,16 +4,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { extOf } from './files.ts';
-import {
-  aliasClashes,
-  parseBlueprint,
-  parseBom,
-  parsePart,
-  parseVersion,
-  splitPartRef,
-  type Part,
-  type Result,
-} from './schemas.ts';
+import { parseBlueprint, parseBom, parsePart, parseVersion, splitPartRef, type Part, type Result } from './schemas.ts';
+import { aliasClashes } from './validate.ts';
 
 export class ToolError extends Error {}
 
