@@ -10,7 +10,8 @@
     "A wire's kind (plus, ground, signal, motor) is read from its pad and part names; it is unsure when the two ends disagree or neither is certain. A short name that means more than one thing counts only beside a certain one",
     "wiring.json takes an optional kind on a wire, validated; a stored kind wins over the names",
     "`blueprint_drawing {blueprint, version?}` returns wiring.json, each wire with its kind, and layout.json when there is one",
-    "2026-12-22 (clay-agent): done, tests failing first in test/wire-kind.test.ts on an invented build. A local run on the owner's saved page leaves 0 of its 39 wires unsure (13 with the drawing's first word list); only the count is written here"
+    "2026-12-22 (clay-agent): done, tests failing first in test/wire-kind.test.ts on an invented build. A local run on the owner's saved page leaves 0 of its 39 wires unsure (13 with the drawing's first word list); only the count is written here",
+    "2026-12-22: every certain name is tested against every other (test/wire-kind.test.ts): different kinds, two short names, or a name nobody knows stay unsure; README.md lists the rules"
   ],
   "dependsOn": [
     "F-002-T01"

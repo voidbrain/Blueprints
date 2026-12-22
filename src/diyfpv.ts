@@ -6,7 +6,8 @@
 // definition `{id, name, category, pads: [{id, label, …}]}`; each wire joins
 // `{placementId, padId}` to another. The diagram is kept (F-026-T01): each pad's side, position,
 // wire colour and gauge, and each connector (a definition's `ribbons`) with its pads left to right.
-import type { Layout, Wiring, WiringConnector, WiringPad, WiringPart } from './schemas.ts';
+import { wireKind } from './drawing.ts';
+import type { Layout, WireKind, Wiring, WiringConnector, WiringPad, WiringPart } from './schemas.ts';
 
 type Pad = { id: string; label: string; side?: unknown; x?: unknown; y?: unknown; wireColor?: unknown; awg?: unknown };
 type Ribbon = { style?: unknown; side?: unknown; padIds?: unknown };
@@ -70,12 +71,25 @@ function hasPosition(pad: Pad): pad is Pad & { x: number; y: number } {
   return Number.isFinite(pad.x) && Number.isFinite(pad.y);
 }
 
+// The page's `wireColor` holds what a pad does, not the colour of its wire (B-010); `unknown` says nothing.
+const FUNCTIONS = new Map<string, WireKind | undefined>([
+  ['power', 'plus'],
+  ['ground', 'ground'],
+  ['motor', 'motor'],
+  ...['signal', 'uart-rx', 'uart-tx', 'i2c', 'spi', 'video', 'sense', 'led'].map((f): [string, WireKind] => [
+    f,
+    'signal',
+  ]),
+  ['unknown', undefined],
+]);
+const COLOUR = /^(?:#[0-9a-f]{3,8}|black|white|red|green|blue|yellow|orange|purple|violet|brown|gr[ae]y|pink)$/i;
+
 // A pad with the diagram fields the page gives in the form wiring.json takes.
 function wiringPad(pad: Pad): WiringPad {
   const out: WiringPad = { id: pad.id, label: pad.label };
   if (isSide(pad.side)) out.side = pad.side;
   if (hasPosition(pad)) Object.assign(out, { x: pad.x, y: pad.y });
-  if (typeof pad.wireColor === 'string' && pad.wireColor.trim() !== '') out.wireColor = pad.wireColor;
+  if (typeof pad.wireColor === 'string' && COLOUR.test(pad.wireColor)) out.wireColor = pad.wireColor;
   if (Number.isInteger(pad.awg) && (pad.awg as number) > 0) out.awg = pad.awg as number;
   return out;
 }
@@ -145,12 +159,26 @@ export function importDiyfpv(html: string): DiyfpvImport {
     const id = counts.get(category)! > 1 ? `${category}-${n}` : category;
     partIds.set(placement.id, id);
     const part: WiringPart = { id, name: definition.name, pads: definition.pads.map(wiringPad) };
+    for (const pad of definition.pads) {
+      const word = pad.wireColor;
+      if (typeof word === 'string' && word.trim() !== '' && !COLOUR.test(word) && !FUNCTIONS.has(word)) {
+        skipped.push(`${id} pad ${pad.id}: "${word}" is neither a colour nor a known function, left out`);
+      }
+    }
     const found = connectors(definition, id, skipped);
     if (found.length > 0) part.connectors = found;
     return part;
   });
 
-  const pads = new Set(parts.flatMap((part) => part.pads.map((pad) => `${part.id}.${pad.id}`)));
+  // What each pad is called and does, by its `<part id>.<pad id>`.
+  const pads = new Map(
+    placed.flatMap(({ definition }, i) =>
+      definition.pads.map((pad): [string, { part: string; label: string; does?: WireKind }] => {
+        const part = parts[i]!.id;
+        return [`${part}.${pad.id}`, { part, label: pad.label, does: FUNCTIONS.get(String(pad.wireColor)) }];
+      }),
+    ),
+  );
   const wires: Wiring['wires'] = [];
   build.wires.forEach((wire, i) => {
     const ends = [isObject(wire) ? wire.from : undefined, isObject(wire) ? wire.to : undefined].map((end) =>
@@ -159,8 +187,17 @@ export function importDiyfpv(html: string): DiyfpvImport {
     const problems = ends.flatMap((end) =>
       'problem' in end ? [end.problem] : pads.has(end.ref) ? [] : [`unknown pad ${end.ref}`],
     );
-    if (problems.length > 0) skipped.push(`wire ${i + 1}: ${problems.join(', ')}`);
-    else wires.push({ from: (ends[0] as { ref: string }).ref, to: (ends[1] as { ref: string }).ref });
+    if (problems.length > 0) {
+      skipped.push(`wire ${i + 1}: ${problems.join(', ')}`);
+      return;
+    }
+    const [from, to] = ends.map((end) => (end as { ref: string }).ref) as [string, string];
+    const [a, b] = [pads.get(from)!, pads.get(to)!];
+    const names = wireKind(a, b);
+    const kind = a.does === b.does ? a.does : undefined;
+    const clash = kind !== undefined && names !== 'unsure' && names !== kind;
+    if (clash) skipped.push(`wire ${i + 1}: the page says ${kind}, the pad names say ${names}; no kind written`);
+    wires.push(kind && !clash ? { from, to, kind } : { from, to });
   });
   return { wiring: { schema: 1, parts, wires }, skipped };
 }

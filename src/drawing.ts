@@ -26,10 +26,11 @@ const SHORT: [RegExp, WireKind[]][] = [
 ];
 
 function meaning({ part, label }: End): { certain?: WireKind; can: WireKind[] } {
-  // Part ids are categories (`motor-1`, `fc`). A motor has only phases; a flight controller drives no phase itself.
+  // Part ids are categories (`motor-1`, `fc`): a lone letter or digit on a motor is a phase, and M1 on a flight
+  // controller is the signal to motor 1, for it drives no phase itself.
   const category = part.replace(/-\d+$/, '');
-  if (category === 'motor') return { certain: 'motor', can: ['motor'] };
   const name = label.trim().toUpperCase();
+  if (category === 'motor' && /^[ABCUVW123]$/.test(name)) return { certain: 'motor', can: ['motor'] };
   const certain = category === 'fc' && /^[MS]\d$/.test(name) ? 'signal' : CERTAIN.find(([re]) => re.test(name))?.[1];
   if (certain) return { certain, can: [certain] };
   return { can: SHORT.find(([re]) => re.test(name))?.[1] ?? [] };

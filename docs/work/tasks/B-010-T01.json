@@ -4,13 +4,17 @@
   "parent": "B-010",
   "title": "The DIYFPV import reads a pad's function as the wire's kind, never as its colour",
   "goal": "The DIYFPV import reads a pad's function as the wire's kind, never as its colour",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A test with an invented page, committed failing first: a function word is no longer stored or answered as a colour, a real colour still is; where both ends give the same function, the import writes the wire's kind (F-005-T07: plus, ground, signal or motor); README.md says what the field holds. No wiring.json is in voidbrain/blueprints-data yet, so no stored data needs changing."
+    "A test with an invented page, committed failing first: a function word is no longer stored or answered as a colour, a real colour still is; where both ends give the same function, the import writes the wire's kind (F-005-T07: plus, ground, signal or motor); README.md says what the field holds. No wiring.json is in voidbrain/blueprints-data yet, so no stored data needs changing.",
+    "2026-12-22 (clay-agent): done with F-005-T07, tests failing first (f62cd10). A function word is never stored as a colour, a word nobody knows is named in the import's skipped list, and a wire gets its kind only when both ends do the same and the names do not say otherwise. The same tests found one guess in F-005-T07's rules (any pad of a motor counted as a phase, also GND) and it is fixed. On the owner's saved page the page's own functions and the names agree on 39 of 39 wires; only the count is written here"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "src/diyfpv.ts",
+    "src/drawing.ts",
+    "test/**",
+    "README.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -27,7 +31,7 @@
     "estimate": "0.75 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.75
+    "agentHours": 0
   },
   "category": "code",
   "prs": [],
