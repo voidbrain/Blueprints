@@ -1,13 +1,23 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { handleMessage } from '../src/mcp.ts';
+import { wiringLookup } from '../src/wiring.ts';
 
 type Case = { id: string; split: string; messages: { content: string }[]; expected: { kind: string; value: unknown } };
 const read = (path: string): unknown => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const pack = read('evals/gauntlet/blueprints-v1.json') as { id: string; cases: Case[] };
+
+type Call = { tool: string; arguments: Record<string, unknown> };
+// The calls a case expects, in order: one (`use-tool`), several (`use-tools`) or none (`ask`).
+const callsOf = (c: Case): Call[] => {
+  const v = c.expected.value as Partial<Call> & { calls?: Call[] };
+  return v.calls ?? (v.tool ? [v as Call] : []);
+};
 
 const toolOf = (c: Case): string | undefined => {
   const v = c.expected.value as { tool?: string; expected?: { tool?: string } };
@@ -54,12 +64,44 @@ test('every expected tool call names a tool and arguments of the snapshot', () =
     read('evals/gauntlet/tools.json') as { tools: { name: string; inputSchema: { properties: object } }[] }
   ).tools;
   for (const c of pack.cases) {
-    const v = c.expected.value as { tool?: string; arguments?: object };
-    if (!v.tool) continue;
-    const tool = tools.find((t) => t.name === v.tool);
-    assert.ok(tool, `${c.id}: unknown tool ${v.tool}`);
-    for (const arg of Object.keys(v.arguments ?? {})) {
-      assert.ok(arg in tool.inputSchema.properties, `${c.id}: ${v.tool} has no argument ${arg}`);
+    for (const call of callsOf(c)) {
+      const tool = tools.find((t) => t.name === call.tool);
+      assert.ok(tool, `${c.id}: unknown tool ${call.tool}`);
+      for (const arg of Object.keys(call.arguments ?? {})) {
+        assert.ok(arg in tool.inputSchema.properties, `${c.id}: ${call.tool} has no argument ${arg}`);
+      }
     }
+  }
+});
+
+test('wiring_lookup: the owner’s two questions word for word, another pair of parts and the back side (F-026-T03)', () => {
+  const wiring = pack.cases.filter((c) => callsOf(c).some((call) => call.tool === 'wiring_lookup'));
+  const asked = (question: string) => wiring.filter((c) => c.messages.at(-1)!.content.includes(` ${question} `));
+  assert.deepEqual(asked('mostrami le connessioni tra fc e gps').map(callsOf), [
+    [{ tool: 'wiring_lookup', arguments: { blueprint: 'aquila-5', between: ['fc', 'gps'] } }],
+  ]);
+  assert.deepEqual(asked("l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer?").map(callsOf), [
+    [
+      { tool: 'wiring_lookup', arguments: { blueprint: 'aquila-5', connectorsOf: 'fc' } },
+      { tool: 'wiring_lookup', arguments: { blueprint: 'aquila-5', connectorsOf: 'buzzer' } },
+    ],
+  ]);
+  const args = wiring.flatMap(callsOf).map((call) => call.arguments);
+  assert.ok(args.some((a) => Array.isArray(a.between) && !a.between.includes('gps')));
+  assert.ok(args.some((a) => a.side === 'back'));
+});
+
+// An expected call the tool itself refuses (both questions at once, a side without connectorsOf) would fail a model
+// that is right: each one must get past the input checks, to the missing blueprint of an empty folder.
+test('wiring_lookup accepts the arguments of every expected call', () => {
+  const root = mkdtempSync(join(tmpdir(), 'blueprints-pack-'));
+  try {
+    for (const c of pack.cases) {
+      for (const call of callsOf(c).filter((x) => x.tool === 'wiring_lookup')) {
+        assert.throws(() => wiringLookup(root, call.arguments), /unknown blueprint/, c.id);
+      }
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
