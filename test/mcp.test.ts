@@ -278,6 +278,21 @@ test("an alias that is another part's id or name fails the folder check, and a r
   assert.deepEqual(aliasClashes([one('rib', 'Wing rib'), one('fin', 'Tail fin', ['rib'])]), [
     'alias "rib" of fin is the id of rib',
   ]);
+  // B-011: the left and the right one of a pair share their nicknames; nothing else does.
+  const sided = (id: string, side: 'left' | 'right') => ({ ...one(id, id, ['piede', 'piedini']), side });
+  const pair = [sided('foot-left', 'left'), sided('foot-right', 'right')];
+  assert.deepEqual(aliasClashes(pair), []);
+  const third = one('stand', 'Stand', ['piede']);
+  const both = ['alias "piede" is on both foot-left and stand', 'alias "piede" is on both foot-right and stand'];
+  assert.deepEqual(aliasClashes([...pair, third]), both);
+  assert.deepEqual(
+    aliasClashes([third, ...pair]),
+    both.map((clash) => clash.replace(/(foot-\w+) and stand/, 'stand and $1')),
+  );
+  assert.deepEqual(aliasClashes([...pair, sided('old-foot-left', 'left')]), [
+    'alias "piede" is on both foot-left and old-foot-left',
+    'alias "piedini" is on both foot-left and old-foot-left',
+  ]);
   const tool = TOOLS.find(({ name }) => name === 'part_file');
   assert.match(tool?.description ?? '', /by part id, name or alias/);
 });
