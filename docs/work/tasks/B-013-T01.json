@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "B-013-T01",
+  "parent": "B-013",
+  "title": "README says what is built and which nightly step is still open",
+  "goal": "README says what is built and which nightly step is still open",
+  "status": "implemented",
+  "acceptance": [
+    "The status names what is built and links the backlog for the rest; the nightly paragraph names B-003-T01.",
+    "2026-12-23, implemented: checked against src/mcp.ts (5 read tools), src/mcp-writes.ts (4 write tools), web/ and the steps."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "README.md",
+    "docs/work/records/B-013.json",
+    "docs/work/records/B-013.md",
+    "docs/work/tasks/B-013-T01.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed: review and landing remain. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}
