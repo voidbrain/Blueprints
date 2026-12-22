@@ -41,6 +41,7 @@ test('a short name with several meanings is read only when the other end is cert
   assert.equal(kindOf('fc CUR', 'esc C'), 'signal');
   assert.equal(kindOf('fc SDA', 'gps DA'), 'signal');
   assert.equal(kindOf('fc M2', 'esc 2'), 'signal');
+  assert.equal(kindOf('gps T', 'fc R'), 'unsure');
   assert.equal(kindOf('esc M2', 'servo 2'), 'unsure');
 });
 

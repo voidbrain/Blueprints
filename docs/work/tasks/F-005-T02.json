@@ -2,19 +2,22 @@
   "version": 1,
   "id": "F-005-T02",
   "parent": "F-005",
-  "title": "blueprint_drawing read tool and the wiring and top views on the page",
-  "goal": "FPVBuddy's drone view and the page draw the blueprint",
+  "title": "The wiring and top views on the blueprint page",
+  "goal": "The page draws the blueprint's wiring and top view as the approved drawing shows",
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
-    "`blueprint_drawing(id, version)` returns wiring.json and layout.json",
-    "The wiring and top views on the page from 🧱 Bricks' board surface (pads on a box, wires pad to pad, a tone per item)",
+    "`blueprint_drawing` returns wiring.json and layout.json: moved to F-005-T07",
+    "The wiring and top views on the page from 🧱 Bricks' boards (pads on a box, wires pad to pad, a kind per wire), beside the approved drawing at 1440 and 390 px, light and dark",
+    "Drawing approved by the owner 2026-12-22 in chat, \"yes\" (passed on by the coordinating session): docs/design/wiring/wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png, an invented toy build. The kind words were still a sketch there: this page takes them from F-005-T07",
+    "Waits for a 🧱 Bricks release with F-090-T01 to F-090-T03 (names above parts and the drawing's own height, wire kinds with a legend, lanes and picking a wire): an upstream release, named here in words until those steps are on Bricks' main",
     "The owner checks the AOS 5 v5.1 views"
   ],
   "dependsOn": [
     "F-005-T01",
     "F-002-T01",
-    "F-004-T01"
+    "F-004-T01",
+    "F-005-T07"
   ],
   "resources": [
     "src/**",
