@@ -24,13 +24,14 @@ describe('App shell', () => {
     expect(element.querySelector('main bx-empty-state')).not.toBeNull();
   });
 
-  it('tells the service each minute that a visible page is in use, and says when it has stopped', async () => {
+  it('tells the service at once and each minute that a visible page is in use, and says when it has stopped', async () => {
     vi.useFakeTimers();
     const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
     try {
       const fixture = TestBed.createComponent(App);
       const http = TestBed.inject(HttpTestingController);
       const alert = () => (fixture.nativeElement as HTMLElement).querySelector('bx-alert')?.textContent;
+      http.expectOne({ method: 'POST', url: '/app/ping' }).flush({});
       vi.advanceTimersByTime(60_000);
       http.expectOne({ method: 'POST', url: '/app/ping' }).flush({});
 

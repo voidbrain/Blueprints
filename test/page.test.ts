@@ -400,13 +400,17 @@ test('the health answer says the app, its version and the last use, and holds no
   assert.equal(answer.headers.get('cache-control'), 'no-store');
   assert.equal(answer.headers.get('access-control-allow-origin'), null);
 
-  // The health question is no use; an open page's ping, a read and a page are.
-  assert.equal((await ask('/app/ping', { method: 'POST' })).status, 200);
+  // Only the open page's own ping is a use: it carries this address as its Origin.
+  const ping = (origin?: string) => ask('/app/ping', { method: 'POST', ...(origin && { headers: { origin } }) });
+  assert.equal((await ping()).status, 200);
+  assert.equal((await health()).lastUse, at(0));
+  assert.equal((await ping(`http://127.0.0.1:${port}`)).status, 200);
   assert.equal((await health()).lastUse, at(5));
   t.mock.timers.setTime(Date.parse(at(9)));
-  await ask('/api/blueprints');
-  assert.equal((await health()).lastUse, at(9));
+  for (const path of ['/', '/x.png', '/api/blueprints']) await ask(path);
   assert.equal((await ask('/app/ping')).status, 405);
+  assert.equal((await ping('http://127.0.0.1:4320')).status, 403);
+  assert.equal((await health()).lastUse, at(5));
 
   // Another site's page neither reads the data nor counts as use.
   t.mock.timers.setTime(Date.parse(at(12)));
@@ -414,12 +418,11 @@ test('the health answer says the app, its version and the last use, and holds no
     assert.equal((await ask('/api/blueprints', { headers: { 'sec-fetch-site': site } })).status, 403, site);
     assert.equal((await ask('/app/ping', { method: 'POST', headers: { 'sec-fetch-site': site } })).status, 403, site);
   }
-  assert.equal((await health()).lastUse, at(9));
-  // NERV's own page, on another port, may open the page by a link; the opened page then counts by itself.
+  // NERV's own page, on another port, may open the page by a link; the opened page then pings by itself.
   const opened = await ask('/', { headers: { 'sec-fetch-site': 'same-site' } });
   assert.notEqual(opened.status, 403);
   await ask('/x.png', { headers: { 'sec-fetch-site': 'cross-site' } });
-  assert.equal((await health()).lastUse, at(9));
+  assert.equal((await health()).lastUse, at(5));
   // A hidden frame would ping as the page itself, so no page may frame it.
   assert.equal(opened.headers.get('content-security-policy'), "frame-ancestors 'none'");
 });
