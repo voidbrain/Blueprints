@@ -179,6 +179,57 @@ test('an update that does not answer leaves the version before running', async (
   assert.deepEqual(contents(data), before);
 });
 
+// What is on the disk when an install is killed: the launchd file may only name a version that has answered.
+test('an install killed at any point leaves the version before in place, and it starts', async (t) => {
+  const { mac, options, get, base, plist } = await scratch(t);
+  await install(options);
+  const [old, agent] = [(await health(get)).version, plist()];
+  mac.commit = SECOND;
+  class Killed extends Error {}
+  const seen: string[] = [];
+  // Stops the install at its nth launchctl call that changes something, as a kill would: nothing after it runs.
+  const killedAt = async (n: number) => {
+    let changes = 0;
+    const run: AppOptions['run'] = (command, args, cwd) => {
+      if (changes >= n) throw new Killed();
+      if (command === 'launchctl' && args[0] !== 'print' && ++changes === n) {
+        options.run(command, args, cwd);
+        throw new Killed();
+      }
+      return options.run(command, args, cwd);
+    };
+    await assert.rejects(install({ ...options, run }), Killed);
+    seen.push(/versions\/2+\//.test(plist()) ? 'new' : 'old');
+    await start(options);
+    const now = (await health(get)).version;
+    assert.equal(now === old, seen.at(-1) === 'old', `killed at change ${n}`);
+    if (seen.at(-1) === 'old') assert.equal(plist(), agent);
+  };
+  await killedAt(1); // the old version is stopped
+  await killedAt(2); // the new one is started, and has not answered yet
+  assert.deepEqual(seen, ['old', 'old']);
+  await killedAt(3); // it has answered and is stopped, to start again from the launchd file that stays
+  await install(options);
+  assert.notEqual((await health(get)).version, old);
+  assert.deepEqual(readdirSync(base).sort(), ['agent.plist', 'app', 'logs', 'versions']);
+});
+
+test('a first install killed before it answers can be made again', async (t) => {
+  const { mac, options, get, base } = await scratch(t);
+  const run: AppOptions['run'] = (command, args, cwd) => {
+    if (command === 'launchctl' && args[0] === 'bootstrap') throw new Error('killed');
+    return options.run(command, args, cwd);
+  };
+  await assert.rejects(install({ ...options, run }));
+  assert.equal(existsSync(join(base, 'agent.plist')), false);
+  writeFileSync(join(base, 'agent.plist.123.tmp'), 'half');
+  await install(options);
+  assert.equal((await health(get)).app, 'blueprints');
+  await uninstall(options);
+  assert.equal(existsSync(base), false);
+  assert.equal(mac.child, undefined);
+});
+
 test('a first install that does not answer leaves nothing behind but its log', async (t) => {
   const { repo, mac, options, base } = await scratch(t);
   writeFileSync(join(repo, 'src/page-server.ts'), 'process.exit(1);');
