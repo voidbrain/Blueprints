@@ -67,15 +67,18 @@ export function isPhase(end: End, beside: End): boolean {
   return categoryOf(end.part) === 'motor' || meaning(end, beside).certain === 'motor';
 }
 
+// A battery's part id: `battery` or `battery-1` from the import (its category), or a name a person gives one.
+const BATTERY = /^(?:battery|lipo|pack|cell|battery-pack)(?:-(?:\d+|[a-z]))?$/;
+
 // Plus on one end and ground on the other: `certain` when both names say so, a short circuit; `possible` when one is
-// a short name that can mean it (5V to G), or for two batteries, whose - to + is a right joint in series.
+// a short name that can mean it (5V to G), or for two different batteries, whose - to + is a right joint in series.
 function plusToGround(a: End, b: End): 'certain' | 'possible' | undefined {
   const [x, y] = [meaning(a, b), meaning(b, a)];
   const joins = (one: typeof x, two: typeof x): boolean =>
     (one.certain === 'plus' && two.can.includes('ground')) || (one.certain === 'ground' && two.can.includes('plus'));
   if (!joins(x, y) && !joins(y, x)) return undefined;
-  const batteries = [a, b].every((end) => categoryOf(end.part) === 'battery');
-  return x.certain && y.certain && !batteries ? 'certain' : 'possible';
+  const inSeries = a.part !== b.part && BATTERY.test(a.part) && BATTERY.test(b.part);
+  return x.certain && y.certain && !inSeries ? 'certain' : 'possible';
 }
 
 type Drawing = {
