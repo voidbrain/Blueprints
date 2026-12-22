@@ -119,6 +119,22 @@ describe('BlueprintPage', () => {
     expect(element.querySelector('.page-errors')?.textContent).toContain('Qty, row 1: not a number');
   });
 
+  it('says after a save which renamed part FPVBuddy no longer counts, until the next save', async () => {
+    const fixture = await open(PAGE);
+    const element: HTMLElement = fixture.nativeElement;
+    const notice = 'Gear motr is now Gear motor. FPVBuddy no longer counts it.';
+    button(element, 'Save')?.click();
+    http.expectOne(URL).flush({ ...PAGE, notices: [notice] });
+    await fixture.whenStable();
+    type(element.querySelector('[aria-label="Qty, row 1"]')!, '6');
+    await fixture.whenStable();
+    expect(element.querySelector('[role=status].page-notices')?.textContent).toContain(notice);
+    button(element, 'Save')?.click();
+    http.expectOne(URL).flush(PAGE);
+    await fixture.whenStable();
+    expect(element.querySelector('.page-notices')?.textContent).not.toContain(notice);
+  });
+
   it('asks before it saves an emptied parts list', async () => {
     const fixture = await open(PAGE);
     const element: HTMLElement = fixture.nativeElement;

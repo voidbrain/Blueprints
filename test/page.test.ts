@@ -259,6 +259,22 @@ test('a part renamed in its row leaves what belonged to the old one', (t) => {
   assert.deepEqual(read('bom.json').rows, [{ kind: 'bought', model: 'Toothed belt', qty: 4, owned: 4 }]);
 });
 
+test('a save names the renamed parts FPVBuddy no longer counts', (t) => {
+  const { root } = dataFolder(t);
+  const page = openPage(root, 'trail-rover');
+  const motor = page.rows[3] as PageRow;
+  const save = (base: string, rows: PageRow[]) =>
+    savePage(root, 'trail-rover', { version: '2', base, notes: '', rows });
+  const same = save(page.base, [{ ...motor, part: 'GEAR motor' }]);
+  assert.equal(same.notices, undefined);
+  const renamed = save(same.base, [{ ...(same.rows[0] as PageRow), part: 'Toothed belt' }]);
+  assert.deepEqual(renamed.notices, [
+    'GEAR motor is now Toothed belt. FPVBuddy no longer counts it: set its category again in bom.json and reload this page, or fill in Owned.',
+  ]);
+  // said once: the row has no category to lose any more
+  assert.equal(save(renamed.base, [{ ...(renamed.rows[0] as PageRow), part: 'Belt' }]).notices, undefined);
+});
+
 test('a read-only folder is named in plain words, and nothing changes', (t) => {
   const { root, read } = dataFolder(t);
   const page = openPage(root, 'trail-rover');
