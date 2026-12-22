@@ -1,0 +1,114 @@
+// The blueprint page's local service (F-004-T01): the built page (web/) and its data over HTTP, for this Mac only. It
+// listens on the loopback address, answers only a loopback Host (a DNS-rebinding page comes under its own name), and
+// takes a save only from its own page.
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { extname, join, resolve, sep } from 'node:path';
+
+import { listBlueprints, openPage, savePage } from './page.ts';
+import { ToolError } from './store.ts';
+
+const HOST = /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
+const MAX_BODY = 1024 * 1024;
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+};
+const API = '/api/blueprints';
+
+class Refused extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function bodyOf(request: IncomingMessage): Promise<unknown> {
+  if (!/^application\/json\b/.test(request.headers['content-type'] ?? '')) throw new Refused(415, 'send JSON');
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of request as AsyncIterable<Buffer>) {
+    size += chunk.length;
+    // Read to the end, so the sender gets the answer, but keep nothing past the limit.
+    if (size <= MAX_BODY) chunks.push(chunk);
+  }
+  if (size > MAX_BODY) throw new Refused(413, 'more than 1 MB');
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    throw new Refused(400, 'not valid JSON');
+  }
+}
+
+async function answer(root: string, request: IncomingMessage, path: string): Promise<unknown> {
+  const { method } = request;
+  if (path === API && method === 'GET') return listBlueprints(root);
+  const id = path.startsWith(`${API}/`) ? path.slice(API.length + 1) : undefined;
+  if (id === undefined && path !== API) throw new Refused(404, 'not found');
+  if (id !== undefined && method === 'GET') return openPage(root, id);
+  if (id !== undefined && method === 'PUT') return savePage(root, id, await bodyOf(request));
+  throw new Refused(405, 'not allowed');
+}
+
+// A file of the built page; any other path is a route of the page, so it gets index.html.
+function pageFile(web: string, path: string): string {
+  let file = web;
+  try {
+    file = resolve(join(web, decodeURIComponent(path)));
+  } catch {
+    // a badly encoded path is no file
+  }
+  return file.startsWith(web + sep) && existsSync(file) && statSync(file).isFile() ? file : join(web, 'index.html');
+}
+
+/** The service over the data folder `root` and the built page's folder `webFolder`; the caller listens and closes. */
+export function pageServer(root: string, webFolder: string): Server {
+  const web = resolve(webFolder);
+  return createServer((request, response) => {
+    const send = (status: number, type: string, body: string | Buffer) => {
+      response.writeHead(status, {
+        'content-type': type,
+        'x-content-type-options': 'nosniff',
+        'cache-control': 'no-store',
+      });
+      response.end(body);
+    };
+    const json = (status: number, value: unknown) =>
+      send(status, 'application/json; charset=utf-8', JSON.stringify(value));
+    void (async () => {
+      const { host = '', origin } = request.headers;
+      if (!HOST.test(host) || (origin !== undefined && origin !== `http://${host}`)) {
+        throw new Refused(403, 'only the page on this Mac may ask');
+      }
+      const path = (request.url ?? '/').split('?')[0]!;
+      if (path.startsWith('/api/')) return json(200, await answer(root, request, path));
+      if (request.method !== 'GET') throw new Refused(405, 'not allowed');
+      const file = pageFile(web, path);
+      send(200, TYPES[extname(file)] ?? 'application/octet-stream', readFileSync(file));
+    })().catch((error: unknown) => {
+      if (error instanceof Refused) return json(error.status, { error: error.message });
+      // A data problem is the reader's to fix; its text never names the machine's folders.
+      if (error instanceof ToolError) return json(400, { error: error.message.replaceAll(`${root}${sep}`, '') });
+      process.stderr.write(`${String(error)}\n`);
+      json(500, { error: 'The blueprint service failed. Its terminal says why.' });
+    });
+  });
+}
+
+if (import.meta.main) {
+  const [root, port = '4320'] = process.argv.slice(2);
+  const web = join(import.meta.dirname, '../dist/web/browser');
+  if (!root || !existsSync(join(root, 'blueprints')) || !/^\d+$/.test(port)) {
+    process.stderr.write('usage: npm run page -- <data-folder> [<port>]\n');
+    process.exit(2);
+  }
+  if (!existsSync(join(web, 'index.html'))) {
+    process.stderr.write('The page is not built: run npm run build:web first.\n');
+    process.exit(2);
+  }
+  pageServer(root, web).listen(Number(port), '127.0.0.1', () => {
+    process.stdout.write(`Blueprints on http://localhost:${port}\n`);
+  });
+}

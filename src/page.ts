@@ -1,0 +1,162 @@
+// The blueprint page's data (F-004-T01): a version's parts list and notes as the page edits them, and a save back into
+// bom.json and version.json. A save keeps what the page does not show (positions, category) and writes nothing when
+// any row is wrong or a file cannot be written.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { writeAtomic } from './atomic.ts';
+import type { BlueprintLink, PageData, PageRow } from './page-types.ts';
+import { isHttpLink, PART_REF } from './refs.ts';
+import { parseBlueprint, parseBom, parsePart, splitPartRef, type BomRow, type Part } from './schemas.ts';
+import { checkInput, checkText, load, readJson, SLUG, ToolError, VERSION_ID } from './store.ts';
+import { aliasClashes, printedPartProblem, sha256Of } from './validate.ts';
+
+export type { PageRow };
+
+const PRINTED = 'Printed';
+const ROW_KEYS = ['row', 'part', 'quantity', 'supplier', 'link', 'owned'];
+
+export function listBlueprints(root: string): BlueprintLink[] {
+  const base = join(root, 'blueprints');
+  if (!existsSync(base)) return [];
+  return readdirSync(base, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(base, entry.name, 'blueprint.json')))
+    .map(({ name: folder }) => ({
+      blueprint: folder,
+      name: readJson(join(base, folder, 'blueprint.json'), parseBlueprint).name,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// The version's two files as they are on disk now.
+function filesOf(root: string, blueprint: string, version: string) {
+  const dir = join(root, 'blueprints', blueprint, `v${version}`);
+  const [bom, meta] = [join(dir, 'bom.json'), join(dir, 'version.json')];
+  const base = sha256Of(Buffer.concat([readFileSync(bom), readFileSync(meta)]));
+  const saved = new Date(Math.max(statSync(bom).mtimeMs, statSync(meta).mtimeMs)).toISOString();
+  return { bom, meta, base, saved };
+}
+
+export function openPage(root: string, id: string, wanted?: string): PageData {
+  const blueprintId = checkText({ blueprint: id }, 'blueprint', SLUG);
+  const { blueprint, meta, bom, parts, version } = load(root, blueprintId, wanted);
+  const { base, saved } = filesOf(root, blueprint.id, version);
+  const hashes = bom.rows.flatMap((row) => {
+    if (row.kind !== 'printed') return [];
+    const { id: part, revision } = splitPartRef(row.part);
+    return parts.get(part)?.revisions[revision - 1]?.files.map((file) => file.sha256) ?? [];
+  });
+  const rows = bom.rows.map((row, i): PageRow => ({
+    row: i,
+    part: row.kind === 'printed' ? row.part : row.model,
+    quantity: row.qty,
+    supplier: row.kind === 'printed' ? PRINTED : (row.supplier ?? ''),
+    link: row.kind === 'printed' ? '' : (row.link ?? ''),
+    owned: row.owned ?? null,
+  }));
+  return {
+    blueprint: blueprint.id,
+    name: blueprint.name,
+    version,
+    status: meta.status,
+    parts: rows.length,
+    files: new Set(hashes).size,
+    saved,
+    base,
+    notes: meta.notes ?? '',
+    rows,
+  };
+}
+
+// One page row, its fields of the right types and its `row` a saved row no other row names; undefined when it is not.
+function rowOf(input: unknown, saved: BomRow[], used: Set<number>): PageRow | undefined {
+  if (typeof input !== 'object' || input === null || Object.keys(input).some((key) => !ROW_KEYS.includes(key))) return;
+  const { row = null, part, quantity, supplier, link, owned } = input as Record<string, unknown>;
+  if (row !== null && (typeof row !== 'number' || !saved[row] || used.has(row))) return;
+  if (quantity !== null && typeof quantity !== 'number') return;
+  if (typeof part !== 'string' || typeof supplier !== 'string' || typeof link !== 'string') return;
+  if (owned !== null && typeof owned !== 'number') return;
+  if (row !== null) used.add(row);
+  return { row, part: part.trim(), quantity, supplier: supplier.trim(), link: link.trim(), owned };
+}
+
+export function savePage(root: string, id: string, input: unknown): PageData {
+  const args = checkInput(input, ['version', 'base', 'notes', 'rows']);
+  const blueprintId = checkText({ blueprint: id }, 'blueprint', SLUG);
+  const wanted = checkText(args, 'version', VERSION_ID);
+  if (!wanted) throw new ToolError('version: required');
+  if (typeof args.notes !== 'string') throw new ToolError('notes: must be text');
+  if (!Array.isArray(args.rows)) throw new ToolError('rows: must be a list');
+  const { blueprint, meta, bom, version } = load(root, blueprintId, wanted);
+  if (meta.status === 'frozen') throw new ToolError(`version ${version} is frozen: its parts list and notes stay`);
+  const files = filesOf(root, blueprint.id, version);
+  if (args.base !== files.base) {
+    throw new ToolError('This version changed since you opened it. Copy what you need, then reload the page.');
+  }
+
+  const problems: string[] = [];
+  const parts = new Map<string, Part>();
+  const used = new Set<number>();
+  const rows = args.rows.flatMap((value: unknown, i: number): BomRow[] => {
+    const bad = (column: string, why: string) => problems.push(`Row ${i + 1}, ${column}: ${why}`);
+    const row = rowOf(value, bom.rows, used);
+    if (!row) {
+      problems.push(`Row ${i + 1}: not a row of this page`);
+      return [];
+    }
+    const old = row.row == null ? undefined : bom.rows[row.row];
+    if (row.part === '') bad('Part', 'write a part');
+    const qty = row.quantity ?? 0;
+    if (!Number.isInteger(qty) || qty < 1) bad('Qty', 'write a whole number, 1 or more');
+    const owned = row.owned === null ? {} : { owned: row.owned };
+    if (row.owned !== null && (!Number.isInteger(row.owned) || row.owned < 0)) {
+      bad('Owned', 'write a whole number, 0 or more');
+    }
+    if (PART_REF.test(row.part)) {
+      const partId = row.part.slice(0, row.part.indexOf('@'));
+      const file = join(root, 'parts', partId, 'part.json');
+      if (existsSync(file) && !parts.has(partId)) parts.set(partId, readJson(file, parsePart));
+      const why = printedPartProblem(row.part, parts);
+      if (why) bad('Part', why);
+      if (row.supplier !== '' && row.supplier !== PRINTED) bad('Supplier', 'a printed part has none');
+      if (row.link !== '') bad('Link', 'a printed part has none');
+      const positions = old?.kind === 'printed' && old.positions ? { positions: old.positions } : {};
+      return [{ kind: 'printed', part: row.part, qty, ...positions, ...owned }];
+    }
+    if (row.link !== '' && !isHttpLink(row.link)) bad('Link', 'write an http or https link');
+    const category = old?.kind === 'bought' && old.category ? { category: old.category } : {};
+    if (row.owned !== null && (category.category === 'fpv' || category.category === 'rc')) {
+      bad('Owned', 'FPVBuddy counts this part');
+    }
+    return [
+      {
+        kind: 'bought',
+        model: row.part,
+        qty,
+        ...category,
+        ...owned,
+        ...(row.supplier && { supplier: row.supplier }),
+        ...(row.link && { link: row.link }),
+      },
+    ];
+  });
+  problems.push(...aliasClashes([...parts.values()]));
+  if (problems.length > 0) throw new ToolError(problems.join('\n'));
+
+  // The format's own check last, so the page never writes a file the validator refuses.
+  const next = parseBom({ schema: 1, rows });
+  if (!next.ok) throw new ToolError(next.problems.join('\n'));
+  const { notes: _old, ...rest } = meta;
+  const text = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
+  const before = readFileSync(files.bom);
+  try {
+    writeAtomic(files.bom, text(next.value));
+    writeAtomic(files.meta, text(args.notes.trim() === '' ? rest : { ...rest, notes: args.notes }));
+  } catch (error) {
+    // Both files or neither: the old parts list goes back, so the same save works when the cause is gone.
+    writeAtomic(files.bom, before);
+    process.stderr.write(`${String(error)}\n`);
+    throw new ToolError('The files could not be written, so nothing was saved. Try again.');
+  }
+  return openPage(root, blueprint.id, version);
+}

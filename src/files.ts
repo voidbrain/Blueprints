@@ -10,13 +10,13 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
-  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { writeAtomic } from './atomic.ts';
 import { parsePart, type Part, type PartFile } from './schemas.ts';
 
 // What the owner sees before a write runs. `refers` lists what still points at the file (a purge card).
@@ -41,17 +41,6 @@ function partFile(store: Store, id: string): string {
   // The id is checked before it becomes a path: no `..`, no separator.
   if (!SLUG.test(id)) throw new Error(`not a part id: "${id}"`);
   return join(store.dataRoot, 'parts', id, 'part.json');
-}
-
-// Writes next to the target and renames, so a crash never leaves a partial file under the final name.
-function writeAtomic(file: string, data: string | Buffer, flag?: 'wx'): void {
-  const temp = `${file}.${process.pid}.tmp`;
-  writeFileSync(temp, data);
-  if (flag === 'wx' && existsSync(file)) {
-    rmSync(temp);
-    throw new Error(`${file} already exists`);
-  }
-  renameSync(temp, file);
 }
 
 function sha256Of(bytes: Buffer): string {

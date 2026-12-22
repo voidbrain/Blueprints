@@ -18,21 +18,23 @@ npm run validate -- <data-folder>  # check a blueprint data folder (the private 
 npm run check:fast  # format, lint, type check and the backlog and harness checks
 ```
 
-The page (`web/`, Angular on 🧱 Bricks; one empty blueprint page so far):
+The page (`web/`, Angular on 🧱 Bricks): a blueprint's parts list, edited row by row or pasted from a spreadsheet, and its notes in Markdown.
 
 ```bash
-npx ng serve        # the page on http://localhost:4200
 npm run build:web   # production build in dist/web
+npm run page -- <data-folder> [<port>]  # the page and its data on http://localhost:4320
 npm run test:web    # Vitest specs
-npm run test:axe    # axe on every main route of the build (needs build:web first and Chrome installed)
+npm run test:axe    # axe on every main route of the build, and a save through it (needs build:web first and Chrome installed)
 ```
+
+The page's service (`src/page-server.ts`) answers this Mac only (loopback address and Host, saves only from its own page). **Save** writes the newest version's `bom.json` and `version.json` in the data folder; committing them there stays yours. It keeps what the page does not show (`positions`, `category`), writes nothing when any row is wrong and names the row and column, and refuses a version that changed since the page was opened. The Owned box stands for the `owned` count beside it: it is ticked when the count covers the quantity. A paste may have Italian headings and words, and a number for Owned is kept as the count. A blueprint whose `id` differs from its folder is refused. An MCP server still running older code refuses a blueprint with the new fields (`supplier`, `link`, a printed row's `owned`): update and restart it before the first Save. A frozen version is shown, not edited.
 
 ## The folder format
 
 Under a data folder's root: `blueprints/<id>/blueprint.json`, `blueprints/<id>/v<version>/version.json` and `bom.json`, and one `parts/<id>/part.json` library for every blueprint. Schemas: `src/schemas.ts`; folder checks: `src/validate.ts`. A data folder needs at least one of `parts/` and `blueprints/`, so a wrong path fails.
 
 - `blueprint.json` may list its `versions` (the designer's ids, such as `5.1`); `version.json`'s `id` is that id, and its folder is `v<id>`. A version may name its motor `positions` (`m1`…`m4`).
-- A BOM row is `{kind: "printed", part: "<id>@<revision>", qty, positions?}` or `{kind: "bought", model, qty, category?, owned?}` (`category` is `fpv`, `rc` or `other`; `owned` is a count of 0 or more, not allowed on an `fpv` or `rc` row: owner 2026-12-10, Q3); a printed row must name a part and revision that exist, and its positions must be the version's.
+- A BOM row is `{kind: "printed", part: "<id>@<revision>", qty, positions?, owned?}` or `{kind: "bought", model, qty, category?, owned?, supplier?, link?}` (`category` is `fpv`, `rc` or `other`; `owned` is a count of 0 or more, not allowed on an `fpv` or `rc` row: owner 2026-12-10, Q3; `supplier` is a name and `link` an http or https address, F-004-T01); a printed row must name a part and revision that exist, and its positions must be the version's.
 - A part may name its `side`, `left` or `right` (absent: no side; F-002-T04), and its `aliases`: nicknames, each a lowercase word of 1 to 20 letters, none twice in the list and none shared by two parts of one blueprint (F-025-T01). A part's `revisions` count up from 1 with no gap; each may name its `material`, a printed part's revision its `printProfile` (the slicer profile's name), and lists `files` as `{sha256: "sha256:<64 hex>", name}`, `name` a plain file name, no hash twice.
 - A part's `process` is `printed` (the default when absent) or `milled`. Every revision of a milled part names its `cutFile` (`{sha256, name}`, `name` ending `.dxf` or `.svg`); a printed part has none. The cut file's bytes live in the files folder, named by hash like any other. An upload to a milled part must be a DXF or SVG and becomes the new revision's cut file; unlink never removes a cut file, and a purge card lists the revisions whose cut file it is. A BOM row of kind `printed` must name a printed part; the folder check refuses one that names a milled part.
 - A parametric part (F-006-T01) is written as code: a revision may carry `model` `{source: {sha256, name}, parameters: {<name>: <number>}}`, `source` a build123d model (`name` ending `.py`, bytes in the files folder), `parameters` its named dimensions in millimetres (names like Python variables: lowercase, digits, `_`; at least one). The revision's `files` must then include an STL, a 3MF and a STEP export. A milled part's model (a code-CAD carbon plate, F-008-T03) exports its cut file instead: its `files` hold the DXF or SVG that is also its `cutFile`. Any revision may carry `notes`, free text such as a plate's drills and end mill. `examples/bracket.py` is an invented model that reads its parameters and writes the three exports (run with build123d 0.14.0 in F-006-T03; `examples/check_bracket.py` checks its exports). `examples/plate.py` is an invented milled plate that writes its DXF and prints its milling notes; `examples/check_plate.py` checks the outline, that every hole is a drill of the milling workflow (2 or 3 mm) and every window corner at least the 3 mm end mill's radius, and that parameters the workflow cannot cut are refused (both run in CI's `cad` job).
@@ -113,6 +115,7 @@ The restore drill is the owner's step (F-003-T03): restore into an empty folder,
 ```
 src/         the format's schemas and validator, the store and the MCP server
 src/mcp.ts   the MCP server (stdio); src/store.ts the read tools it calls
+src/page-server.ts  the page's local service; src/page.ts what the page shows and saves
 web/         the page: an Angular app on Bricks (web/src), its axe pass (web/e2e)
 test/        node --test tests, with invented data only
 docs/        backlog, rules, style guide, agent procedures, audits, archive

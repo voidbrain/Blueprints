@@ -1,6 +1,8 @@
 // Schemas of the blueprint folder format (F-001-T03): each `parse*` checks one parsed JSON value
 // and returns the typed value or the list of problems, each prefixed with its JSON path.
 
+import { isHttpLink, PART_REF } from './refs.ts';
+
 export type Problems = string[];
 export type Result<T> = { ok: true; value: T } | { ok: false; problems: Problems };
 
@@ -17,8 +19,17 @@ export type Version = {
 // Q3: an `fpv` or `rc` row is checked against FPVBuddy's spares; any other row carries its own `owned` count.
 export type BoughtCategory = 'fpv' | 'rc' | 'other';
 export type BomRow =
-  | { kind: 'printed'; part: string; qty: number; positions?: string[] }
-  | { kind: 'bought'; model: string; qty: number; category?: BoughtCategory; owned?: number };
+  | { kind: 'printed'; part: string; qty: number; positions?: string[]; owned?: number }
+  | {
+      kind: 'bought';
+      model: string;
+      qty: number;
+      category?: BoughtCategory;
+      owned?: number;
+      // Where the owner buys it, and the page it is sold on (F-004-T01).
+      supplier?: string;
+      link?: string;
+    };
 export type Bom = { schema: 1; rows: BomRow[] };
 export type PartFile = { sha256: string; name: string };
 export type PartProcess = 'printed' | 'milled';
@@ -93,7 +104,6 @@ const MODEL_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.py$/i;
 const PARAMETER_NAME = /^[a-z][a-z0-9_]*$/;
 const AVL_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.avl$/;
 const MODEL_EXPORTS = ['stl', '3mf', 'step'];
-const PART_REF = /^([a-z0-9]+(?:-[a-z0-9]+)*)@([1-9]\d*)$/;
 
 type Obj = Record<string, unknown>;
 
@@ -135,6 +145,12 @@ function checkQty(value: Obj, path: string, problems: Problems): void {
   if (!('qty' in value)) return;
   if (!Number.isInteger(value.qty) || (value.qty as number) < 1) {
     problems.push(`${path}qty: must be an integer of 1 or more`);
+  }
+}
+
+function checkOwned(value: Obj, path: string, problems: Problems): void {
+  if ('owned' in value && (!Number.isInteger(value.owned) || (value.owned as number) < 0)) {
+    problems.push(`${path}owned: must be an integer of 0 or more`);
   }
 }
 
@@ -200,23 +216,25 @@ export function parseBom(input: unknown): Result<Bom> {
         if (!isObject(row)) {
           problems.push(`rows[${i}]: must be an object`);
         } else if (row.kind === 'printed') {
-          checkKeys(row, path, ['kind', 'part', 'qty'], ['positions'], problems);
+          checkKeys(row, path, ['kind', 'part', 'qty'], ['positions', 'owned'], problems);
           checkString(row, 'part', path, problems, PART_REF);
           checkQty(row, path, problems);
           checkList(row, 'positions', path, problems);
+          checkOwned(row, path, problems);
         } else if (row.kind === 'bought') {
-          checkKeys(row, path, ['kind', 'model', 'qty'], ['category', 'owned'], problems);
+          checkKeys(row, path, ['kind', 'model', 'qty'], ['category', 'owned', 'supplier', 'link'], problems);
           checkString(row, 'model', path, problems);
           checkQty(row, path, problems);
           if ('category' in row && !['fpv', 'rc', 'other'].includes(row.category as string)) {
             problems.push(`${path}category: must be "fpv", "rc" or "other"`);
           }
-          if ('owned' in row) {
-            if (!Number.isInteger(row.owned) || (row.owned as number) < 0) {
-              problems.push(`${path}owned: must be an integer of 0 or more`);
-            } else if (row.category === 'fpv' || row.category === 'rc') {
-              problems.push(`${path}owned: only a row that is not "fpv" or "rc" has one`);
-            }
+          checkOwned(row, path, problems);
+          if ('owned' in row && (row.category === 'fpv' || row.category === 'rc')) {
+            problems.push(`${path}owned: only a row that is not "fpv" or "rc" has one`);
+          }
+          checkString(row, 'supplier', path, problems);
+          if ('link' in row && !(typeof row.link === 'string' && isHttpLink(row.link))) {
+            problems.push(`${path}link: must be an http or https link`);
           }
         } else {
           problems.push(`${path}kind: must be "printed" or "bought"`);
