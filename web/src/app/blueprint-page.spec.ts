@@ -119,6 +119,37 @@ describe('BlueprintPage', () => {
     expect(element.querySelector('.page-errors')?.textContent).toContain('Qty, row 1: not a number');
   });
 
+  it('says after a save which renamed part FPVBuddy no longer counts, until the next save', async () => {
+    const fixture = await open(PAGE);
+    const element: HTMLElement = fixture.nativeElement;
+    const notice = 'Gear motr is now Gear motor. FPVBuddy no longer counts it.';
+    button(element, 'Save')?.click();
+    http.expectOne(URL).flush({ ...PAGE, notices: [notice] });
+    await fixture.whenStable();
+    type(element.querySelector('[aria-label="Qty, row 1"]')!, '6');
+    await fixture.whenStable();
+    expect(element.querySelector('[role=status].page-notices')?.textContent).toContain(notice);
+    button(element, 'Save')?.click();
+    http.expectOne(URL).flush(PAGE);
+    await fixture.whenStable();
+    expect(element.querySelector('.page-notices')?.textContent).not.toContain(notice);
+  });
+
+  it('asks before it saves an emptied parts list', async () => {
+    const fixture = await open(PAGE);
+    const element: HTMLElement = fixture.nativeElement;
+    // jsdom has no showModal
+    for (const dialog of element.querySelectorAll('dialog')) dialog.showModal = () => dialog.setAttribute('open', '');
+    button(element, 'Remove')?.click();
+    await fixture.whenStable();
+    button(element, 'Save')?.click();
+    await fixture.whenStable();
+    http.expectNone(URL);
+    expect(element.querySelector('dialog[open]')?.textContent).toContain('Save an empty parts list?');
+    button(element, 'Save it empty')?.click();
+    expect(http.expectOne(URL).request.body.rows).toEqual([]);
+  });
+
   it('shows a frozen version without anything to edit', async () => {
     const fixture = await open({ ...PAGE, status: 'frozen' });
     const element: HTMLElement = fixture.nativeElement;

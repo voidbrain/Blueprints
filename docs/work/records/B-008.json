@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-008",
+  "kind": "bug",
+  "title": "The blueprint page: a renamed part, an emptied list and a read-only folder",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

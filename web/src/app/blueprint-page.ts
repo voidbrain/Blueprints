@@ -43,6 +43,11 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         }
       </bx-status-row>
       <p class="page-note" role="status">{{ note() }}</p>
+      <div role="status" class="page-notices">
+        @for (notice of notices(); track $index) {
+          <p>{{ notice }}</p>
+        }
+      </div>
       <div role="alert">
         @if (errors().length) {
           <ul class="page-errors">
@@ -76,6 +81,11 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         What you changed since the last save is lost.
         <bx-button bx-dialog-actions (pressed)="answer(false)">Stay</bx-button>
         <bx-button bx-dialog-actions variant="primary" (pressed)="answer(true)">Leave</bx-button>
+      </bx-dialog>
+      <bx-dialog heading="Save an empty parts list?" [(open)]="askingEmpty">
+        Every part of this version is removed from its file.
+        <bx-button bx-dialog-actions (pressed)="askingEmpty.set(false)">Go back</bx-button>
+        <bx-button bx-dialog-actions variant="primary" (pressed)="send()">Save it empty</bx-button>
       </bx-dialog>
     } @else {
       <h1 class="page-title">Blueprint</h1>
@@ -111,6 +121,9 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     .page-note {
       min-block-size: 1lh;
     }
+    .page-notices p {
+      margin: 0 0 var(--bx-space-3);
+    }
     .page-errors {
       margin: 0 0 var(--bx-space-3);
       padding-inline-start: var(--bx-space-5);
@@ -136,8 +149,10 @@ export class BlueprintPage {
   protected readonly rows = signal<readonly PartsRow[]>([]);
   protected readonly notes = signal('');
   protected readonly errors = signal<string[]>([]);
+  protected readonly notices = signal<string[]>([]);
   protected readonly saving = signal(false);
   protected readonly asking = signal(false);
+  protected readonly askingEmpty = signal(false);
   private readonly saved = signal(false);
   private readonly opened = signal<readonly PartsRow[]>([]);
   // Cells whose text is not in the rows: a half-typed number, a wrong link.
@@ -206,6 +221,7 @@ export class BlueprintPage {
 
   private show(page: PageData): void {
     this.page.set(page);
+    this.notices.set(page.notices ?? []);
     const rows = fromSaved(page.rows);
     this.opened.set(rows);
     this.rows.set(rows);
@@ -248,6 +264,14 @@ export class BlueprintPage {
       this.errors.set(unread);
       return;
     }
+    if (page.rows.length > 0 && this.rows().length === 0) this.askingEmpty.set(true);
+    else this.send();
+  }
+
+  protected send(): void {
+    const page = this.page();
+    if (!page) return;
+    this.askingEmpty.set(false);
     const rows = toSave(this.rows(), page.rows);
     const body: PageSave = { version: page.version, base: page.base, notes: this.notes(), rows };
     this.saving.set(true);
