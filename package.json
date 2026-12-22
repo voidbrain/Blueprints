@@ -13,6 +13,7 @@
     "test:coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include='src/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/*.test.ts && node tools/lcov-summary.mjs",
     "coverage": "npm run test:coverage && node tools/coverage-table.mjs --write",
     "validate": "node src/cli.ts",
+    "page": "node src/page-server.ts",
     "backup": "node src/backup-cli.ts",
     "typecheck": "tsc --noEmit",
     "check:gauntlet": "gauntlet validate --pack=evals/gauntlet/blueprints-v1.json",
@@ -88,7 +89,7 @@
     "@angular/core": "22.3.2",
     "@angular/platform-browser": "22.3.2",
     "@angular/router": "22.3.2",
-    "@voidbrain/bricks": "0.33.0",
+    "@voidbrain/bricks": "0.40.0",
     "rxjs": "7.8.2",
     "tslib": "2.9.1"
   }
