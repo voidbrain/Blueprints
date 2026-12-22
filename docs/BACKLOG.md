@@ -4,7 +4,7 @@ Current work ledger, reviewed 22 December 2026 against main `9f6524a`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 25.5 h agent + 4.75 h owner across 42 open steps of 12 features and 3 other records. Generated from the task files.
+**Remaining effort:** 26 h agent + 4.75 h owner across 43 open steps of 12 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -414,6 +414,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="b-012"></a>[🐞 B-012](#top)
+
+**A killed browser test leaves a copy of Chrome in the temporary folder on a Mac**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-012-T01 — The browser tests leave no copy of Chrome, also when killed (Planned).
+
+| | |
+|---|---|
+| **Issue** | At each start the installed Chrome on a Mac copies itself into the temporary folder, about 1,350 files, and removes the copy only when it closes by itself. The accessibility tests (web/e2e/axe.test.mjs) start it through Playwright (`channel: 'chrome'`). When the test ends normally the copy goes; when the browser is killed, for example a run stopped halfway, it stays. Most of the 16,604 copies found on the owner's Mac on 2026-12-22 more likely come from another repository's tests, which ended Chrome with a signal each time (nerv:B-559). |
+| **Reproduce** | On a Mac, count the folders in `$(getconf DARWIN_USER_TEMP_DIR)../X/com.google.Chrome.code_sign_clone`, start Chrome through Playwright with `channel: 'chrome'`, kill it, count again: one more. Closed normally: none. Tried 2026-12-22 with Playwright 1.65.1, three normal ends and two kills. |
+| **Check** | The same count after a killed run: no copy more. The tests still pass. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-012-t01"></a>B-012-T01 — The browser tests leave no copy of Chrome, also when killed | — | 0 h | 0.5 h | Planned | maintenance | [PR #108](https://github.com/voidbrain/Blueprints/pull/108) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-012.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-012-T01: [PR #108](https://github.com/voidbrain/Blueprints/pull/108) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
