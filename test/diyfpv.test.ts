@@ -246,58 +246,111 @@ test('a connector pad without a position is left out of the connector and named'
 });
 
 // B-010: the page's `wireColor` can hold what a pad does (power, ground, uart-tx) instead of a colour.
-test('a pad’s function is never stored as a colour; the wire gets its kind when both ends give the same', () => {
-  const toy = (id: string, category: string, pads: [string, string, string][]) => ({
+type ToyPad = [label: string, word: string];
+// A page of one part of each category, joined pad by pad: wire 1 is pad p1 to p1, and so on.
+function toyImport([one, two]: [string, string], wires: [ToyPad, ToyPad][]) {
+  const toy = (id: string, category: string, end: 0 | 1) => ({
     id,
     name: `Toy ${id}`,
     category,
-    pads: pads.map(([padId, label, wireColor]) => ({ ...pad(padId, label), wireColor })),
+    pads: wires.map((wire, i) => ({ ...pad(`p${i + 1}`, wire[end][0]), wireColor: wire[end][1] })),
   });
-  const one = toy('one', 'fc', [
-    ['a', 'J1', 'power'],
-    ['b', 'J2', 'uart-tx'],
-    ['c', 'J3', 'ground'],
-    ['d', 'J4', 'unknown'],
-    ['e', 'GND', 'power'],
-    ['f', 'J6', '#FF8800'],
-    ['g', 'J7', 'sideways'],
-  ]);
-  const two = toy('two', 'gps', [
-    ['a', 'K1', 'power'],
-    ['b', 'K2', 'uart-rx'],
-    ['c', 'K3', 'signal'],
-    ['d', 'K4', 'unknown'],
-    ['e', 'GND', 'power'],
-    ['f', 'K6', 'Red'],
-    ['g', 'K7', 'power'],
-  ]);
   const build = {
     placements: [
       { id: 'u1', partId: 'one' },
       { id: 'u2', partId: 'two' },
     ],
-    wires: [...'abcdefg'].map((padId) => ({
-      from: { placementId: 'u1', padId },
-      to: { placementId: 'u2', padId },
+    wires: wires.map((_, i) => ({
+      from: { placementId: 'u1', padId: `p${i + 1}` },
+      to: { placementId: 'u2', padId: `p${i + 1}` },
     })),
   };
-  const html = `<script>self.__next_f.push(${JSON.stringify([1, `1:${JSON.stringify([build, one, two])}\n`])})</script>`;
-  const { wiring, skipped } = importDiyfpv(html);
-  assert.deepEqual(
-    wiring.parts.map((part) => part.pads.map((p) => p.wireColor)),
-    [
-      [undefined, undefined, undefined, undefined, undefined, '#FF8800', undefined],
-      [undefined, undefined, undefined, undefined, undefined, 'Red', undefined],
-    ],
-  );
-  // c: the ends differ; d: the page does not know; e: the page says power, the names say ground; g: one end only.
-  assert.deepEqual(
-    wiring.wires.map((w) => w.kind),
-    ['plus', 'signal', undefined, undefined, undefined, undefined, undefined],
-  );
-  assert.deepEqual(skipped, [
-    'fc pad g: "sideways" is neither a colour nor a known function, left out',
-    'wire 5: the page says plus, the pad names say ground; no kind written',
-  ]);
+  const row = JSON.stringify([build, toy('one', one, 0), toy('two', two, 1)]);
+  const { wiring, skipped } = importDiyfpv(`<script>self.__next_f.push(${JSON.stringify([1, `1:${row}\n`])})</script>`);
   assert.equal(parseWiring(wiring).ok, true);
+  const colours = wiring.parts.map((part) => part.pads.map((p) => p.wireColor));
+  return { kinds: wiring.wires.map((w) => w.kind), colours, skipped };
+}
+
+test('a pad’s function is never stored as a colour; the wire gets its kind when both ends give the same', () => {
+  const wires: [ToyPad, ToyPad][] = [
+    [
+      ['J1', 'power'],
+      ['K1', ' Power '],
+    ],
+    [
+      ['J2', 'uart-tx'],
+      ['K2', 'uart-rx'],
+    ],
+    [
+      ['J3', 'ground'],
+      ['K3', 'signal'],
+    ],
+    [
+      ['J4', 'unknown'],
+      ['K4', 'unknown'],
+    ],
+    [
+      ['J5', '#FF8800'],
+      ['K5', ' Light Blue '],
+    ],
+    [
+      ['J6', 'sideways'],
+      ['K6', 'cyan'],
+    ],
+  ];
+  const out = toyImport(['fc', 'gps'], wires);
+  assert.deepEqual(out.kinds, ['plus', 'signal', undefined, undefined, undefined, undefined]);
+  const none = Array<undefined>(4).fill(undefined);
+  assert.deepEqual(out.colours, [
+    [...none, '#FF8800', undefined],
+    [...none, 'Light Blue', 'cyan'],
+  ]);
+  assert.deepEqual(out.skipped, ['fc pad p6: "sideways" is neither a colour nor a known function, left out']);
+});
+
+test('the page’s kind is left out, and said, when the pad names say otherwise or contradict each other', () => {
+  const wires: [ToyPad, ToyPad][] = [
+    [
+      ['GND', 'power'],
+      ['GND', 'power'],
+    ],
+    [
+      ['5V', 'power'],
+      ['GND', 'power'],
+    ],
+    [
+      ['BZ-', 'ground'],
+      ['-', 'ground'],
+    ],
+  ];
+  const out = toyImport(['fc', 'buzzer'], wires);
+  assert.deepEqual(out.kinds, [undefined, undefined, undefined]);
+  assert.deepEqual(out.skipped, [
+    'wire 1: kind left out: the page says plus, the pad names say ground',
+    'wire 2: kind left out: the page says plus, the pad names contradict each other',
+    'wire 3: kind left out: the page says ground, the pad names contradict each other',
+  ]);
+});
+
+test('the page’s "motor" is a motor phase only on a wire with a motor or a phase pad', () => {
+  const kinds = (one: string, a: string, b: string) => {
+    const out = toyImport(
+      [one, 'esc'],
+      [
+        [
+          [a, 'motor'],
+          [b, 'motor'],
+        ],
+      ],
+    );
+    assert.deepEqual(out.skipped, []);
+    return out.kinds;
+  };
+  for (const category of ['fc', 'aio', 'Flight Controller']) {
+    assert.deepEqual(kinds(category, 'M1', 'SIG1'), [undefined], category);
+    assert.deepEqual(kinds(category, 'M1', 'M1'), [undefined], category);
+  }
+  assert.deepEqual(kinds('motor', 'J1', 'J2'), ['motor']);
+  assert.deepEqual(kinds('wago', 'J1', 'M1A'), ['motor']);
 });

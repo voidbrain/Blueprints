@@ -117,6 +117,22 @@ test('blueprint_drawing returns the wiring, each wire with its kind (a stored on
   });
 });
 
+test('blueprint_drawing warns of plus joined to ground, also when a kind is stored', async () => {
+  const wires = [
+    { from: 'fc.5v', to: 'gps.gnd' },
+    { from: 'gps.vcc', to: 'fc.gnd', kind: 'plus' },
+    { from: 'fc.5v', to: 'gps.vcc' },
+    { from: 'fc.gnd', to: 'gps.pps' },
+  ];
+  const out = await drawing({ 'wiring.json': { ...WIRING, wires } }, { blueprint: 'toy-quad' });
+  assert.deepEqual((out.structuredContent as { wiring: { wires: unknown } }).wiring.wires, [
+    { ...wires[0], kind: 'unsure', plusToGround: true },
+    { ...wires[1], kind: 'plus', plusToGround: true },
+    { ...wires[2], kind: 'plus' },
+    { ...wires[3], kind: 'unsure' },
+  ]);
+});
+
 test('blueprint_drawing: a version without a layout gives the wiring alone; without a wiring it is an error', async () => {
   const wiringOnly = (await drawing({ 'wiring.json': WIRING }, { blueprint: 'toy-quad' })).structuredContent;
   assert.deepEqual(Object.keys(wiringOnly as object), ['blueprint', 'version', 'wiring']);
@@ -128,15 +144,15 @@ test('blueprint_drawing: a version without a layout gives the wiring alone; with
 
 // Every name the rules call certain, by kind: a new certain name joins this list.
 const CERTAIN: Record<string, string[]> = {
-  plus: ['+', 'B+', 'V+', '5V', '+5V', '3.3V', '3V3', 'BAT', 'BAT+', 'VBAT', 'VCC', 'VIN', 'VDD'],
-  ground: ['-', 'B-', 'GND', 'GND2', 'GROUND'],
+  plus: ['+', 'B+', 'V+', '5V', '+5V', '3.3V', '3V3', 'BAT', 'BAT+', 'VBAT', 'VCC', 'VDD'],
+  ground: ['-', 'B-', 'GND', 'GND2', 'GROUND', '0V'],
   signal: [
     ...['RX', 'TX', 'RX1', 'TX1', 'R4', 'T4', 'SDA', 'SCL', 'CUR', 'CURR', 'CURRENT', 'TLM', 'TELEM', 'SBUS'],
-    ...['BZ-', 'BUZ', 'BUZ-', 'BUZZ', 'BUZZ-', 'LED', 'RSSI'],
+    ...['BZ-', 'BUZ', 'BUZ-', 'BUZZ', 'BUZZ-', 'LED', 'RSSI', 'VID', 'VIDEO', 'SIG', 'SIG1'],
   ],
   motor: ['M1A', 'M2B', 'M4C'],
 };
-const SHORT = ['V', 'G', 'DA', 'CL', 'R', 'T', 'A', 'B', 'C', '1', 'M1', 'S1'];
+const SHORT = ['V', 'VIN', 'U', 'W', 'G', 'DA', 'CL', 'R', 'T', 'A', 'B', 'C', '1', 'M1', 'S1'];
 
 test('no guess: two certain names of different kinds are never settled, whichever end comes first', () => {
   const names = Object.entries(CERTAIN).flatMap(([kind, labels]) => labels.map((label) => ({ kind, label })));
@@ -168,4 +184,29 @@ test('no guess: a motor’s pad is a phase only by a phase’s name', () => {
   assert.equal(kindOf('motor-1 GND', 'esc GND'), 'ground');
   assert.equal(kindOf('motor-1 J9', 'esc M1A'), 'unsure');
   assert.equal(kindOf('motor-1 2', 'esc A'), 'motor');
+});
+
+// The review's cases (2026-12-22), each a kind the rules once guessed or a name they read wrong.
+test('no guess: names that boards print with a second meaning', () => {
+  for (const [a, b, kind] of [
+    ['psu 0V', 'fc 0V', 'ground'],
+    ['esc V', 'psu 0V', 'unsure'],
+    ['psu 0.0V', 'fc 5V', 'unsure'],
+    ['fc 10V', 'vtx VCC', 'plus'],
+    ['buzzer -', 'fc B-', 'unsure'],
+    ['buzzer GND', 'fc B-', 'unsure'],
+    ['connector B-', 'esc -', 'ground'],
+    ['buzzer -', 'fc BZ-', 'unsure'],
+    ['camera V', 'fc VIN', 'unsure'],
+    ['fc 9V', 'camera VIN', 'plus'],
+    ['camera VID', 'fc VIN', 'signal'],
+    ['motor-1 V', 'esc V', 'motor'],
+    ['fc M1', 'esc SIG1', 'signal'],
+    ['flight-controller M1', 'esc M1', 'signal'],
+    ['aio M1', 'esc M1', 'signal'],
+    ['aio M1', 'motor-1 A', 'unsure'],
+  ] as const) {
+    assert.equal(kindOf(a, b), kind, `${a} to ${b}`);
+    assert.equal(kindOf(b, a), kind, `${b} to ${a}`);
+  }
 });
