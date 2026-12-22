@@ -5,6 +5,8 @@
 # Node
 node_modules
 dist/
+# Angular's build cache: a build in a worktree can write it into the primary checkout.
+.angular/
 
 # Optional local friction measurements; never automatic telemetry.
 .harness/friction.jsonl

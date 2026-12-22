@@ -24,6 +24,8 @@ export type PageData = {
   base: string;
   notes: string;
   rows: PageRow[];
+  // After a save: what the owner has to do because of it, one sentence each.
+  notices?: string[];
 };
 export type PageSave = Pick<PageData, 'version' | 'base' | 'notes' | 'rows'>;
 export type BlueprintLink = { blueprint: string; name: string };

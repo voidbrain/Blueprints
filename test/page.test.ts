@@ -1,7 +1,7 @@
 // The blueprint page's data and its local service (F-004-T01), with invented data only: what the page shows, what a save
 // writes, and what is refused. The join is tested over HTTP: the page's JSON in, bom.json and version.json out.
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -233,6 +233,59 @@ test('a save whose notes cannot be written changes nothing, and the same save wo
   rmSync(blocked, { recursive: true });
   assert.equal(savePage(root, 'trail-rover', body).notes, 'Mine');
   assert.equal(read('bom.json').rows.length, 1);
+});
+
+test('a part renamed in its row leaves what belonged to the old one', (t) => {
+  const { root, read } = dataFolder(t);
+  const page = openPage(root, 'trail-rover');
+  const [frame, , , motor] = page.rows as [PageRow, PageRow, PageRow, PageRow];
+  const rows = [
+    // the same part, written with other capitals: still FPVBuddy's to count
+    { ...motor, part: 'GEAR motor' },
+    { ...frame, part: 'M3 screw', supplier: '', owned: 1 },
+  ];
+  savePage(root, 'trail-rover', { version: '2', base: page.base, notes: '', rows });
+  assert.deepEqual(read('bom.json').rows, [
+    { kind: 'bought', model: 'GEAR motor', qty: 4, category: 'fpv' },
+    { kind: 'bought', model: 'M3 screw', qty: 2, owned: 1 },
+  ]);
+  const again = openPage(root, 'trail-rover');
+  savePage(root, 'trail-rover', {
+    version: '2',
+    base: again.base,
+    notes: '',
+    rows: [{ ...(again.rows[0] as PageRow), part: 'Toothed belt', owned: 4 }],
+  });
+  assert.deepEqual(read('bom.json').rows, [{ kind: 'bought', model: 'Toothed belt', qty: 4, owned: 4 }]);
+});
+
+test('a save names the renamed parts FPVBuddy no longer counts', (t) => {
+  const { root } = dataFolder(t);
+  const page = openPage(root, 'trail-rover');
+  const motor = page.rows[3] as PageRow;
+  const save = (base: string, rows: PageRow[]) =>
+    savePage(root, 'trail-rover', { version: '2', base, notes: '', rows });
+  const same = save(page.base, [{ ...motor, part: 'GEAR motor' }]);
+  assert.equal(same.notices, undefined);
+  const renamed = save(same.base, [{ ...(same.rows[0] as PageRow), part: 'Toothed belt' }]);
+  assert.deepEqual(renamed.notices, [
+    'GEAR motor is now Toothed belt. FPVBuddy no longer counts it: set its category again in bom.json and reload this page, or fill in Owned.',
+  ]);
+  // said once: the row has no category to lose any more
+  assert.equal(save(renamed.base, [{ ...(renamed.rows[0] as PageRow), part: 'Belt' }]).notices, undefined);
+});
+
+test('a read-only folder is named in plain words, and nothing changes', (t) => {
+  const { root, read } = dataFolder(t);
+  const page = openPage(root, 'trail-rover');
+  const folder = join(root, 'blueprints/trail-rover/v2');
+  const body = { version: '2', base: page.base, notes: 'Mine', rows: [] };
+  chmodSync(folder, 0o555);
+  assert.throws(() => savePage(root, 'trail-rover', body), {
+    message: 'Nothing was saved: the folder of version 2 is read-only. Make it writable, then save again.',
+  });
+  chmodSync(folder, 0o755);
+  assert.deepEqual(read('bom.json'), BOM);
 });
 
 test('the service answers this Mac only: the page, its data and its saves', async (t) => {
