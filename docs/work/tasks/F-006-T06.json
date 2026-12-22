@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-006-T06",
+  "parent": "F-006",
+  "title": "Owner: select faces of the rebuilt part in both viewers and see whether the agent gets them",
+  "goal": "Know which viewer's face selections reach the agent",
+  "status": "planned",
+  "acceptance": [
+    "With the commands F-006-T05 leaves in the private note, the owner selects the same three faces in cadgen's viewer and in OCP CAD Viewer and asks the agent to name each one",
+    "Expected: the agent names the selected face each time; the result per viewer goes into the private note and makes F-006-T05's recommendation final or changes it"
+  ],
+  "dependsOn": [
+    "F-006-T05"
+  ],
+  "resources": [
+    "docs/work/records/F-006.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "This repository is public and blueprints-data is private: no dimension, picture, model or file of the owner's part here; no secrets, tokens or personal data in Git.",
+  "validation": [
+    "The owner's result per viewer, quoted in the private note"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Agent estimate of 2026-12-22 for six selections, not confirmed by the owner. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 72,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "cad-and-analysis"
+  ]
+}
