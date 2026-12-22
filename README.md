@@ -22,12 +22,22 @@ The page (`web/`, Angular on 🧱 Bricks): a blueprint's parts list, edited row 
 
 ```bash
 npm run build:web   # production build in dist/web
-npm run page -- <data-folder> [<port>]  # the page and its data on http://localhost:4320
+npm run page -- <data-folder> [<port>]  # the page and its data on http://127.0.0.1:4340, until Ctrl-C
+npm run app -- install <data-folder>    # the same page as an installed app, without a terminal (below)
 npm run test:web    # Vitest specs
 npm run test:axe    # axe on every main route of the build, and a save through it (needs build:web first and Chrome installed)
 ```
 
 The page's service (`src/page-server.ts`) answers this Mac only (loopback address and Host, saves only from its own page). **Save** writes the newest version's `bom.json` and `version.json` in the data folder; committing them there stays yours. It keeps what the page does not show (`positions`, `category`) unless the part is renamed, and then names each part FPVBuddy no longer counts. It writes nothing when any row is wrong and names the row and column, and refuses a version that changed since the page was opened. The Owned box stands for the `owned` count beside it: it is ticked when the count covers the quantity. A paste may have Italian headings and words, and a number for Owned is kept as the count. A blueprint whose `id` differs from its folder is refused. An MCP server still running older code refuses a blueprint with the new fields (`supplier`, `link`, a printed row's `owned`): update and restart it before the first Save. A frozen version is shown, not edited.
+
+### The page as an installed app
+
+`npm run app -- install <data-folder>` (F-028-T01, macOS) builds the page and puts a copy in `~/.blueprints`, which launchd starts under the label `com.voidbrain.blueprints` on http://127.0.0.1:4340. The copy needs no terminal, npm or checkout. It serves the data folder where it is and never moves or copies it. It does not start at login, nor again after a crash.
+
+- `npm run app -- start`, `stop` and `uninstall`; without npm, `launchctl bootstrap gui/$(id -u) ~/.blueprints/agent.plist` and `launchctl bootout gui/$(id -u)/com.voidbrain.blueprints`. An uninstall removes `~/.blueprints` and leaves the data. The log is `~/.blueprints/logs/page.log`.
+- Installing again updates it to this checkout's commit, in a folder beside the version before. If the new version does not answer, it is removed and the version before is put back, running if it ran. An install is refused with changes not committed, with a port another program uses, or when `~/.blueprints` holds something else.
+- `GET /app/health` answers `{app, version, lastUse, busy}` and nothing of the data. The health question is no use; a request of the page is, and an open page asks once a minute while its tab is visible. `busy` is true while a save comes in; a stop waits for that save. Edits not saved yet stay in the open tab, which says when the app has stopped and goes on once it runs again.
+- The port is 4340, not 4320: NERV listens on 4320 on its tailnet address (ports are listed in NERV's app contract, nerv:F-265-T02). While the app runs, give `npm run page` another port.
 
 ## The folder format
 
@@ -117,6 +127,7 @@ The restore drill is the owner's step (F-003-T03): restore into an empty folder,
 src/         the format's schemas and validator, the store and the MCP server
 src/mcp.ts   the MCP server (stdio); src/store.ts the read tools it calls
 src/page-server.ts  the page's local service; src/page.ts what the page shows and saves
+src/app-install.ts  the page as an installed app: install, start, stop, uninstall
 web/         the page: an Angular app on Bricks (web/src), its axe pass (web/e2e)
 test/        node --test tests, with invented data only
 docs/        backlog, rules, style guide, agent procedures, audits, archive

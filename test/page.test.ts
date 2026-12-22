@@ -1,8 +1,10 @@
 // The blueprint page's data and its local service (F-004-T01), with invented data only: what the page shows, what a save
 // writes, and what is refused. The join is tested over HTTP: the page's JSON in, bom.json and version.json out.
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { request } from 'node:http';
+import { request, type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -389,7 +391,7 @@ test('the health answer says the app, its version and the last use, and holds no
   t.after(() => server.close());
   const { port } = server.address() as AddressInfo;
   const ask = (path: string, init?: RequestInit) => fetch(`http://127.0.0.1:${port}${path}`, init);
-  const health = async () => (await ask('/app/health')).json();
+  const health = async () => (await (await ask('/app/health')).json()) as { lastUse: string };
   const at = (minute: number) => new Date(Date.UTC(2026, 11, 22, 14, minute)).toISOString();
 
   t.mock.timers.setTime(Date.parse(at(5)));
