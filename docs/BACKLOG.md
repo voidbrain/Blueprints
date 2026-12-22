@@ -4,7 +4,7 @@ Current work ledger, reviewed 22 December 2026 against main `9f6524a`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 26.25 h agent + 4.25 h owner across 36 open steps of 11 features and 2 other records. Generated from the task files.
+**Remaining effort:** 26.25 h agent + 4.25 h owner across 35 open steps of 11 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -58,9 +58,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-008-T01 — Failing tests first: a renamed part, an emptied list and a read-only folder on the blueprint page (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -70,19 +70,26 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-008-t01"></a>B-008-T01 — Failing tests first: a renamed part, an emptied list and a read-only folder on the blueprint page | 1 h | 0 h | 0 h | Implemented; verification pending | app | [PR #101](https://github.com/voidbrain/Blueprints/pull/101) implemented |
-| 🟢 Small | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | 1 h | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-008-t01"></a>B-008-T01 — Failing tests first: a renamed part, an emptied list and a read-only folder on the blueprint page | 1 h | 0 h | Completed | [PR #101](https://github.com/voidbrain/Blueprints/pull/101) implemented; [PR #106](https://github.com/voidbrain/Blueprints/pull/106) records: closed, in place of #104 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-008.md)
+[Full notes & evidence](work/records/B-008.md) · [Notes](work/notes/B-008/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-008-T01: [PR #101](https://github.com/voidbrain/Blueprints/pull/101) implemented. — |
+| PR / evidence | Steps: B-008-T01: [PR #101](https://github.com/voidbrain/Blueprints/pull/101) implemented; [PR #106](https://github.com/voidbrain/Blueprints/pull/106) records: closed, in place of #104. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
