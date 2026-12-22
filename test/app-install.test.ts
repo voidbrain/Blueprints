@@ -1,7 +1,7 @@
 // The installed page (F-028-T01): install, start, stop and uninstall with a stand-in launchctl and a scratch home. The
 // stand-in starts the program the launchd file names, with nothing from this shell, as launchd does.
 import assert from 'node:assert/strict';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import {
   cpSync,
   existsSync,
@@ -11,6 +11,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { createServer, type AddressInfo } from 'node:net';
@@ -264,6 +265,125 @@ test('an install that cannot be right is refused before anything is built or sto
   await assert.rejects(install(options), /\.blueprints exists and is not this app's/);
   assert.equal(mac.builds, 0);
   assert.equal(readFileSync(join(base, 'diary.txt'), 'utf8'), 'someone else’s');
+});
+
+test('another program’s ~/.blueprints is never written to or deleted', async (t) => {
+  const { mac, options, base } = await scratch(t);
+  const theirs = {
+    'an app folder': ['app/their-data.db'],
+    'an app of another name': ['app/app.json'],
+    'a versions folder': ['versions/2/notes.txt'],
+    'a launchd file': ['agent.plist'],
+    'a log': ['logs/their.log'],
+  };
+  for (const [what, files] of Object.entries(theirs)) {
+    for (const file of files) {
+      mkdirSync(join(base, file, '..'), { recursive: true });
+      writeFileSync(join(base, file), '{"id":"theirs"}');
+    }
+    const before = contents(base);
+    await assert.rejects(install(options), /is not this app's/, what);
+    await assert.rejects(uninstall(options), /is not this app's/, what);
+    assert.deepEqual(contents(base), before, what);
+    rmSync(base, { recursive: true });
+  }
+  assert.equal(mac.builds, 0);
+
+  // Beside an installed page too.
+  await install(options);
+  writeFileSync(join(base, 'versions.txt'), 'theirs');
+  mkdirSync(join(base, 'versions/mine'), { recursive: true });
+  const before = contents(base);
+  mac.commit = SECOND;
+  await assert.rejects(install(options), /is not this app's/);
+  await assert.rejects(uninstall(options), /is not this app's/);
+  assert.deepEqual(contents(base), before);
+  assert.notEqual(mac.child, undefined, 'it still runs');
+});
+
+test('what macOS or a killed write leaves in the folder blocks nothing', async (t) => {
+  const { mac, options, get, base } = await scratch(t);
+  await install(options);
+  mac.commit = SECOND;
+  await install(options);
+  for (const name of ['.DS_Store', 'agent.plist.123.tmp', 'versions/.DS_Store', 'logs/.DS_Store'])
+    writeFileSync(join(base, name), 'x');
+  mkdirSync(join(base, 'versions', `${THIRD}.new`));
+  mac.commit = THIRD;
+  await install(options);
+  assert.match((await health(get)).version, /\+3{7}$/);
+  await uninstall(options);
+  assert.equal(existsSync(base), false);
+});
+
+test('a first install killed while it copies can be made again, or taken away', async (t) => {
+  const { repo, options, get, base } = await scratch(t);
+  const page = join(repo, 'dist/web/browser');
+  rmSync(page, { recursive: true }); // the copy ends halfway
+  for (const next of [uninstall, install]) {
+    await assert.rejects(install(options), /ENOENT/);
+    assert.equal(existsSync(join(base, 'app.new')), true);
+    if (next === install) {
+      mkdirSync(page);
+      writeFileSync(join(page, 'index.html'), '<title>Blueprints</title>');
+    }
+    await next(options);
+    assert.equal(existsSync(join(base, 'app.new')), false);
+  }
+  assert.equal((await health(get)).app, 'blueprints');
+});
+
+test('a data folder inside ~/.blueprints is refused, also through a link', async (t) => {
+  const { dir, mac, options, base } = await scratch(t);
+  await install(options);
+  const inside = join(base, 'versions/data');
+  mkdirSync(join(inside, 'blueprints'), { recursive: true });
+  writeFileSync(join(inside, 'blueprints/note.txt'), 'mine');
+  symlinkSync(inside, join(dir, 'link'));
+  mac.commit = SECOND;
+  for (const data of [inside, join(dir, 'link')])
+    await assert.rejects(install({ ...options, data }), /data folder is inside/);
+  assert.equal(readFileSync(join(inside, 'blueprints/note.txt'), 'utf8'), 'mine');
+});
+
+test('a port taken in the middle of an update leaves the version before installed', async (t) => {
+  const { mac, options, get, base, plist } = await scratch(t);
+  await install(options);
+  const [old, agent] = [(await health(get)).version, plist()];
+  mac.commit = SECOND;
+  const thief = createServer();
+  t.after(() => thief.close());
+  let stops = 0;
+  const run: AppOptions['run'] = (command, args, cwd) => {
+    const answer = options.run(command, args, cwd);
+    if (args[0] === 'bootout' && ++stops === 2) {
+      spawnSync('sleep', ['0.5']); // until the program has ended
+      thief.listen(options.port, '127.0.0.1');
+    }
+    return answer;
+  };
+  await assert.rejects(
+    install({ ...options, run, patienceMs: 1000 }),
+    /port \d+ still answers.*The version before is installed again, but does not run/s,
+  );
+  assert.equal(plist(), agent);
+  assert.equal(existsSync(join(base, 'versions', SECOND)), false);
+  await new Promise((done) => thief.close(done));
+  await start(options);
+  assert.equal((await health(get)).version, old);
+});
+
+test('a copy that is gone is said plainly, installed again or taken away', async (t) => {
+  const { options, get, base } = await scratch(t);
+  await install(options);
+  await stop(options);
+  rmSync(join(base, 'app'), { recursive: true });
+  await assert.rejects(start(options), /not complete: install it again/);
+  await install(options);
+  assert.equal((await health(get)).app, 'blueprints');
+  rmSync(join(base, 'app/app.json')); // an uninstall that ended halfway
+  await uninstall(options);
+  assert.equal(existsSync(base), false);
 });
 
 test('an uninstall stops it, removes the copy and leaves the data', async (t) => {

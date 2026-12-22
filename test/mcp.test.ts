@@ -289,12 +289,39 @@ test("an alias that is another part's id or name fails the folder check, and a r
     aliasClashes([third, ...pair]),
     both.map((clash) => clash.replace(/(foot-\w+) and stand/, 'stand and $1')),
   );
-  assert.deepEqual(aliasClashes([...pair, sided('old-foot-left', 'left')]), [
-    'alias "piede" is on both foot-left and old-foot-left',
-    'alias "piedini" is on both foot-left and old-foot-left',
-  ]);
+  // A pair is one id with its side in it, not any left and any right part.
+  assert.deepEqual(
+    aliasClashes([...pair, sided('old-foot-left', 'left')]),
+    ['piede', 'piedini'].flatMap((alias) =>
+      ['foot-left', 'foot-right'].map((foot) => `alias "${alias}" is on both ${foot} and old-foot-left`),
+    ),
+  );
   const tool = TOOLS.find(({ name }) => name === 'part_file');
   assert.match(tool?.description ?? '', /by part id, name or alias/);
+});
+
+test('a nickname a left and a right part share names both, and the part or its position picks one (B-011)', async () => {
+  await withData(async (root) => {
+    const pair = { 'wing-rib': 'left', 'tail-fin': 'right' };
+    for (const [id, side] of Object.entries(pair))
+      write(root, `parts/${id}/part.json`, {
+        schema: 1,
+        id,
+        name: id,
+        side,
+        aliases: ['piedini'],
+        revisions: [1, 2].map((revision) => ({ revision, files: [{ sha256: `sha256:${HEX}`, name: 'p.stl' }] })),
+      });
+    const ask = (query: object) => call(root, 'part_file', { blueprint: 'toy-glider', part: 'Piedini', ...query });
+    const both = await ask({});
+    assert.equal(both.isError, true);
+    assert.match(both.content[0].text, /^ambiguous: wing-rib, tail-fin/);
+    for (const [part, side] of Object.entries(pair)) {
+      const { structuredContent } = await ask({ part });
+      assert.deepEqual([structuredContent.part, structuredContent.side], [part, side]);
+    }
+    assert.equal((await ask({ position: 'm1' })).structuredContent.part, 'wing-rib');
+  });
 });
 
 test("part_file returns one file's bytes as base64 when asked, capped in size (F-002-T04)", async () => {

@@ -415,8 +415,13 @@ test('the health answer says the app, its version and the last use, and holds no
     assert.equal((await ask('/app/ping', { method: 'POST', headers: { 'sec-fetch-site': site } })).status, 403, site);
   }
   assert.equal((await health()).lastUse, at(9));
-  // NERV's own page, on another port, may open the page by a link.
-  assert.notEqual((await ask('/', { headers: { 'sec-fetch-site': 'same-site' } })).status, 403);
+  // NERV's own page, on another port, may open the page by a link; the opened page then counts by itself.
+  const opened = await ask('/', { headers: { 'sec-fetch-site': 'same-site' } });
+  assert.notEqual(opened.status, 403);
+  await ask('/x.png', { headers: { 'sec-fetch-site': 'cross-site' } });
+  assert.equal((await health()).lastUse, at(9));
+  // A hidden frame would ping as the page itself, so no page may frame it.
+  assert.equal(opened.headers.get('content-security-policy'), "frame-ancestors 'none'");
 });
 
 test('a save on its way in is busy, and a stop lets it finish', async (t) => {
