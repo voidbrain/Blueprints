@@ -4,7 +4,7 @@ Current work ledger, reviewed 22 December 2026 against main `9f6524a`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 21 h agent + 4 h owner across 29 open steps of 10 features and 1 other record. Generated from the task files.
+**Remaining effort:** 25.5 h agent + 4.25 h owner across 32 open steps of 10 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -58,7 +58,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-025-T01 — Failing test first: part.json aliases, validated, matched by blueprint&#95;lookup (Implemented; verification pending).
 
@@ -72,9 +72,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-025-t01"></a>F-025-T01 — Failing test first: part.json aliases, validated, matched by blueprint&#95;lookup | — | 0 h | 1.5 h | Implemented; verification pending | — | [F-025-T02](#f-025-t02) | designs-and-mcp | [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded; implemented on the job branch queue/q2-b132 (failing test commit, then the fix), its PR number follows; the AOS 5 aliases are data in blueprints-data; [PR #78](https://github.com/voidbrain/Blueprints/pull/78) opened by NERV |
+| 🟡 Medium | <a id="f-025-t01"></a>F-025-T01 — Failing test first: part.json aliases, validated, matched by blueprint&#95;lookup | — | 0 h | 1.5 h | Implemented; verification pending | — | [F-025-T02](#f-025-t02) | designs-and-mcp | [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded; implemented on the job branch queue/q2-b132 (failing test commit, then the fix), its PR number follows; the AOS 5 aliases are data in blueprints-data; [PR #78](https://github.com/voidbrain/Blueprints/pull/78) opened by NERV; [PR #98](https://github.com/voidbrain/Blueprints/pull/98) records: the code landed with #78; not to be closed yet, the AOS 5 foot aliases (piede, piedino, braccetto, feet, arm) are still missing from blueprints-data main (checked 2026-12-22 at ec931f7) |
+| 🟢 Small | <a id="f-025-t03"></a>F-025-T03 — Failing test first: an alias equal to another part's id fails the folder check | — | 0 h | 0.5 h | Planned | — | — | designs-and-mcp | [PR #98](https://github.com/voidbrain/Blueprints/pull/98) recorded |
 | 🟢 Small | <a id="f-025-t02"></a>F-025-T02 — AOS 5 back bumper and GPS buzzer fin carry their aliases | — | 0 h | 0.5 h | Planned | [F-025-T01](#f-025-t01) | — | designs-and-mcp | [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 2 steps recorded) | 2 h | 0 of 2 completed | | | | |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 2.5 h | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -83,12 +84,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-025-T01: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded; implemented on the job branch queue/q2-b132 (failing test commit, then the fix), its PR number follows; the AOS 5 aliases are data in blueprints-data; [PR #78](https://github.com/voidbrain/Blueprints/pull/78) opened by NERV · F-025-T02: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded. — |
+| PR / evidence | Steps: F-025-T01: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded; implemented on the job branch queue/q2-b132 (failing test commit, then the fix), its PR number follows; the AOS 5 aliases are data in blueprints-data; [PR #78](https://github.com/voidbrain/Blueprints/pull/78) opened by NERV; [PR #98](https://github.com/voidbrain/Blueprints/pull/98) records: the code landed with #78; not to be closed yet, the AOS 5 foot aliases (piede, piedino, braccetto, feet, arm) are still missing from blueprints-data main (checked 2026-12-22 at ec931f7) · F-025-T02: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded · F-025-T03: [PR #98](https://github.com/voidbrain/Blueprints/pull/98) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
 | Verification | Pending |
-| Reviewed | 2026-12-20 |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -190,57 +191,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-005-T01: [PR #23](https://github.com/voidbrain/Blueprints/pull/23) schemas part, aircraft convention; the DIYFPV import is still open; [PR #48](https://github.com/voidbrain/Blueprints/pull/48) DIYFPV export and terms checked; the import waits on the owner's saved build page; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: waits on the owner's saved build page; [PR #74](https://github.com/voidbrain/Blueprints/pull/74); [PR #81](https://github.com/voidbrain/Blueprints/pull/81) set ready after F-005-T05; [PR #83](https://github.com/voidbrain/Blueprints/pull/83) DIYFPV import; layout from --motors; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 · F-005-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-005-T04: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-005-T05: [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #81](https://github.com/voidbrain/Blueprints/pull/81) closed: page saved in the private folder · F-005-T06: [PR #83](https://github.com/voidbrain/Blueprints/pull/83) recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
-
-</details>
-
----
-
-### <a id="f-006"></a>[✨ F-006](#top)
-
-**Code CAD: parametric part models written as code, exported for printing**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | [F-004-T01](#f-004-t01), `bricks:F-043-T02` | — | ⏳ | — | — |
-
-💻 **→** Next: F-006-T04 — The page shows a parametric part's old and new revision side by side (Planned).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-10 in chat: "i'd approve 3D models: code CAD and Aerodynamics of the flying wing, just save Full airflow simulation". A blueprint's printed parts are drawn by hand in a CAD program today; a change (an arm 5 mm longer) means redrawing and re-exporting by hand, with no history of why. |
-| **Reproduce** | Change one dimension of a printed part of AOS 5 v5.1: no model in the blueprint can be changed by a parameter, and the STL has no source. |
-| **Check** | F-006-T01 a part written as a parametric build123d model in the blueprint, its parameters named, exporting STL, 3MF and STEP by hash into the files folder (F-003); T02 the agent changes a parameter on request and the new revision is a new part revision (part@rev), previewed beside the old one |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-006-t04"></a>F-006-T04 — The page shows a parametric part's old and new revision side by side | — | 0 h | 1 h | Planned | [F-004-T01](#f-004-t01), `bricks:F-043-T02` | — | cad-and-analysis | — |
-| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 1 h | 3 of 4 completed | | | | |
-
-<details><summary>Done steps (3)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-006-t01"></a>F-006-T01 — A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash | — | 0 h | Completed | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #29](https://github.com/voidbrain/Blueprints/pull/29) implemented; started by a NERV API job, stewarded; the example's run is F-006-T03 |
-| — | <a id="f-006-t02"></a>F-006-T02 — Change a part by its parameters: a new part revision, previewed beside the old one | — | 0 h | Completed | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #44](https://github.com/voidbrain/Blueprints/pull/44) implemented: reviseModel and runModelScript (library); the MCP write tool is F-003-T06, the side-by-side page F-006-T04 |
-| — | <a id="f-006-t03"></a>F-006-T03 — Run the example model with build123d and check its exports | — | 0 h | Completed | [PR #33](https://github.com/voidbrain/Blueprints/pull/33) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-006.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-006-T01: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #29](https://github.com/voidbrain/Blueprints/pull/29) implemented; started by a NERV API job, stewarded; the example's run is F-006-T03 · F-006-T02: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #44](https://github.com/voidbrain/Blueprints/pull/44) implemented: reviseModel and runModelScript (library); the MCP write tool is F-003-T06, the side-by-side page F-006-T04 · F-006-T03: [PR #33](https://github.com/voidbrain/Blueprints/pull/33) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -440,6 +390,59 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-008-T01: [PR #26](https://github.com/voidbrain/Blueprints/pull/26) implemented; started by a NERV API job, reworked by a steward; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 · F-008-T02: [PR #5](https://github.com/voidbrain/Blueprints/pull/5) recorded · F-008-T03: [PR #5](https://github.com/voidbrain/Blueprints/pull/5) recorded; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: plate DXF · F-008-T05: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded · F-008-T06: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="f-006"></a>[✨ F-006](#top)
+
+**Code CAD: parametric part models written as code, exported for printing**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🔴 Large | 5 h agent + 0.25 h owner | [F-004-T01](#f-004-t01), `bricks:F-043-T02` | — | 🤖 | ⏳ 🧑‍🔧 | — |
+
+💻 **→** Next: F-006-T05 — Evaluate cadgen against OCP CAD Viewer by rebuilding one private printed part as a parametric build123d model (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-10 in chat: "i'd approve 3D models: code CAD and Aerodynamics of the flying wing, just save Full airflow simulation". A blueprint's printed parts are drawn by hand in a CAD program today; a change (an arm 5 mm longer) means redrawing and re-exporting by hand, with no history of why. |
+| **Reproduce** | Change one dimension of a printed part of AOS 5 v5.1: no model in the blueprint can be changed by a parameter, and the STL has no source. |
+| **Check** | F-006-T01 a part written as a parametric build123d model in the blueprint, its parameters named, exporting STL, 3MF and STEP by hash into the files folder (F-003); T02 the agent changes a parameter on request and the new revision is a new part revision (part@rev), previewed beside the old one |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-006-t05"></a>F-006-T05 — Evaluate cadgen against OCP CAD Viewer by rebuilding one private printed part as a parametric build123d model | — | 0 h | 4 h | Planned | — | [F-006-T06](#f-006-t06) | cad-and-analysis | 🤖 | [PR #72](https://github.com/voidbrain/Blueprints/pull/72) recorded |
+| 🟢 Small | <a id="f-006-t04"></a>F-006-T04 — The page shows a parametric part's old and new revision side by side | — | 0 h | 1 h | Planned | [F-004-T01](#f-004-t01), `bricks:F-043-T02` | — | cad-and-analysis | ⏳ 🤖 | — |
+| 🟢 Small | <a id="f-006-t06"></a>F-006-T06 — Owner: select faces of the rebuilt part in both viewers and see whether the agent gets them | — | 0 h | 0.25 h owner | Planned | [F-006-T05](#f-006-t05) | — | cad-and-analysis | ⏳ 🧑‍🔧 | [PR #72](https://github.com/voidbrain/Blueprints/pull/72) recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 6 steps recorded) | 5 h agent + 0.25 h owner | 3 of 6 completed | | | | | |
+
+<details><summary>Done steps (3)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-006-t01"></a>F-006-T01 — A parametric part as code: build123d model, named parameters, STL, 3MF and STEP exported by hash | — | 0 h | Completed | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #29](https://github.com/voidbrain/Blueprints/pull/29) implemented; started by a NERV API job, stewarded; the example's run is F-006-T03 |
+| — | <a id="f-006-t02"></a>F-006-T02 — Change a part by its parameters: a new part revision, previewed beside the old one | — | 0 h | Completed | [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #44](https://github.com/voidbrain/Blueprints/pull/44) implemented: reviseModel and runModelScript (library); the MCP write tool is F-003-T06, the side-by-side page F-006-T04 |
+| — | <a id="f-006-t03"></a>F-006-T03 — Run the example model with build123d and check its exports | — | 0 h | Completed | [PR #33](https://github.com/voidbrain/Blueprints/pull/33) recorded |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-006.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-006-T01: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #29](https://github.com/voidbrain/Blueprints/pull/29) implemented; started by a NERV API job, stewarded; the example's run is F-006-T03 · F-006-T02: [PR #3](https://github.com/voidbrain/Blueprints/pull/3) recorded; [PR #44](https://github.com/voidbrain/Blueprints/pull/44) implemented: reviseModel and runModelScript (library); the MCP write tool is F-003-T06, the side-by-side page F-006-T04 · F-006-T03: [PR #33](https://github.com/voidbrain/Blueprints/pull/33) recorded · F-006-T05: [PR #72](https://github.com/voidbrain/Blueprints/pull/72) recorded · F-006-T06: [PR #72](https://github.com/voidbrain/Blueprints/pull/72) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
