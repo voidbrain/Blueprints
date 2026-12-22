@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-028-T01",
+  "parent": "F-028",
+  "title": "Install, start and stop the page's service without npm",
+  "goal": "Install, start and stop the page's service without npm",
+  "status": "planned",
+  "acceptance": [
+    "One command installs a built copy outside the checkout with a launchd label; start and stop go through launchd, not at login (NERV starts it on the owner's tap), with no terminal and no npm once installed",
+    "It listens on the loopback address only, on a port of its own, and answers only its own page there; no new address on the network",
+    "An update that does not answer leaves the version that ran before running; an install or uninstall never changes or deletes the owner's data",
+    "NERV's app contract (nerv:F-265-T02) names the file and the health answer. This step does not wait for it: until it is written, the file and the answer hold the app's id, name, version, loopback address, launchd label and last use, an open page counting as use",
+    "Tests first, with a fake launchctl and a scratch home; the real launchd once under a scratch label with invented data",
+    "The port changes from 4320 (NERV listens on that number on its tailnet address) and README.md says the new one; the data folder is served in place, named at the install"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/page-server.ts",
+    "README.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.25 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. The page server exists; the install is new and follows the shape of Hobo's service. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1.25,
+    "baselineAgentHours": 1.25,
+    "estimateAgentHours": 1.25
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "app"
+  ]
+}
