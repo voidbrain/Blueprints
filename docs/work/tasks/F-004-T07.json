@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-004-T07",
+  "parent": "F-004",
+  "title": "The parts table with columns as wide as their content, from 🧱 Bricks",
+  "goal": "Links and names can be read in full",
+  "status": "planned",
+  "acceptance": [
+    "From the coordinator's note of 2026-12-22 on #100: at 1440 px the table fills about two thirds of the card and links are cut, because Bricks' edit table gives every column the same width",
+    "The page moves to the Bricks release whose edit table sets the widths by column type (🧱 Bricks F-067-T04, not on Bricks' main yet: add it to dependsOn when it is)",
+    "New pictures of the built page beside the approved mock at 1440 and 390 px, in light mode, with invented data; axe clean"
+  ],
+  "dependsOn": [
+    "F-004-T01"
+  ],
+  "resources": [
+    "package.json",
+    "package-lock.json",
+    "web/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 101,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "app"
+  ]
+}

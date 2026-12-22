@@ -263,12 +263,12 @@ test('a read-only folder is named in plain words, and nothing changes', (t) => {
   const { root, read } = dataFolder(t);
   const page = openPage(root, 'trail-rover');
   const folder = join(root, 'blueprints/trail-rover/v2');
-  chmodSync(folder, 0o555);
-  t.after(() => chmodSync(folder, 0o755));
   const body = { version: '2', base: page.base, notes: 'Mine', rows: [] };
+  chmodSync(folder, 0o555);
   assert.throws(() => savePage(root, 'trail-rover', body), {
     message: 'Nothing was saved: the folder of version 2 is read-only. Make it writable, then save again.',
   });
+  chmodSync(folder, 0o755);
   assert.deepEqual(read('bom.json'), BOM);
 });
 

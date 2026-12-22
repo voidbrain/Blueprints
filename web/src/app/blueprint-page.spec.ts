@@ -129,7 +129,7 @@ describe('BlueprintPage', () => {
     button(element, 'Save')?.click();
     await fixture.whenStable();
     http.expectNone(URL);
-    expect(element.querySelector('dialog')?.textContent).toContain('Save an empty parts list?');
+    expect(element.querySelector('dialog[open]')?.textContent).toContain('Save an empty parts list?');
     button(element, 'Save it empty')?.click();
     expect(http.expectOne(URL).request.body.rows).toEqual([]);
   });

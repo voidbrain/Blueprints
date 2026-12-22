@@ -80,6 +80,9 @@ function rowOf(input: unknown, saved: BomRow[], used: Set<number>): PageRow | un
   return { row, part: part.trim(), quantity, supplier: supplier.trim(), link: link.trim(), owned };
 }
 
+// What the page does not show of a saved row belongs to its part: a row renamed to another part leaves it behind.
+const samePart = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 export function savePage(root: string, id: string, input: unknown): PageData {
   const args = checkInput(input, ['version', 'base', 'notes', 'rows']);
   const blueprintId = checkText({ blueprint: id }, 'blueprint', SLUG);
@@ -120,11 +123,13 @@ export function savePage(root: string, id: string, input: unknown): PageData {
       if (why) bad('Part', why);
       if (row.supplier !== '' && row.supplier !== PRINTED) bad('Supplier', 'a printed part has none');
       if (row.link !== '') bad('Link', 'a printed part has none');
-      const positions = old?.kind === 'printed' && old.positions ? { positions: old.positions } : {};
+      const same = old?.kind === 'printed' && splitPartRef(old.part).id === partId;
+      const positions = same && old.positions ? { positions: old.positions } : {};
       return [{ kind: 'printed', part: row.part, qty, ...positions, ...owned }];
     }
     if (row.link !== '' && !isHttpLink(row.link)) bad('Link', 'write an http or https link');
-    const category = old?.kind === 'bought' && old.category ? { category: old.category } : {};
+    const category =
+      old?.kind === 'bought' && old.category && samePart(old.model, row.part) ? { category: old.category } : {};
     if (row.owned !== null && (category.category === 'fpv' || category.category === 'rc')) {
       bad('Owned', 'FPVBuddy counts this part');
     }
@@ -149,12 +154,19 @@ export function savePage(root: string, id: string, input: unknown): PageData {
   const { notes: _old, ...rest } = meta;
   const text = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
   const before = readFileSync(files.bom);
+  let listWritten = false;
   try {
     writeAtomic(files.bom, text(next.value));
+    listWritten = true;
     writeAtomic(files.meta, text(args.notes.trim() === '' ? rest : { ...rest, notes: args.notes }));
   } catch (error) {
     // Both files or neither: the old parts list goes back, so the same save works when the cause is gone.
-    writeAtomic(files.bom, before);
+    if (listWritten) writeAtomic(files.bom, before);
+    if (['EACCES', 'EPERM', 'EROFS'].includes((error as NodeJS.ErrnoException).code ?? '')) {
+      throw new ToolError(
+        `Nothing was saved: the folder of version ${version} is read-only. Make it writable, then save again.`,
+      );
+    }
     process.stderr.write(`${String(error)}\n`);
     throw new ToolError('The files could not be written, so nothing was saved. Try again.');
   }
