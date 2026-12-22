@@ -30,12 +30,14 @@ export type BlueprintInfo = {
   positions: string[];
   printed: PartInfo[];
   bought: { model: string; qty: number }[];
+  warnings?: string[];
 };
 export type FileInfo = { name: string; sha256: string; path: string; base64?: string };
 export type PartFileInfo = PartInfo & {
   side: 'left' | 'right' | 'none';
   printProfile: string | null;
   files: FileInfo[];
+  warnings?: string[];
 };
 
 // The largest file part_file returns as bytes (F-002-T04): a 3MF of a big part fits, and the base64 reply stays one
@@ -120,9 +122,9 @@ export function load(root: string, blueprintId: string | undefined, versionId: s
   const bom = readJson(join(base, `v${version}`, 'bom.json'), parseBom);
   const refs = bom.rows.flatMap((row) => (row.kind === 'printed' ? [splitPartRef(row.part)] : []));
   const parts = loadParts(root, [...new Set(refs.map((ref) => ref.id))]);
-  const clashes = aliasClashes([...parts.values()]);
-  if (clashes.length > 0) throw new ToolError(`blueprint "${blueprintId}": ${clashes.join('; ')}`);
-  return { blueprint, meta, bom, parts, version };
+  // A part shared with another blueprint can change there: a clash warns here, so the version still opens and can be
+  // repaired. The folder check and a save refuse it.
+  return { blueprint, meta, bom, parts, version, warnings: aliasClashes([...parts.values()]) };
 }
 
 function infoOf(parts: Map<string, Part>, ref: string, qty: number, positions: string[] | undefined): PartInfo {
@@ -143,7 +145,7 @@ function infoOf(parts: Map<string, Part>, ref: string, qty: number, positions: s
 
 export function blueprintLookup(root: string, input: unknown): BlueprintInfo {
   const args = checkInput(input, ['blueprint', 'version']);
-  const { blueprint, meta, bom, parts, version } = load(
+  const { blueprint, meta, bom, parts, version, warnings } = load(
     root,
     checkText(args, 'blueprint', SLUG),
     checkText(args, 'version', VERSION_ID),
@@ -162,6 +164,7 @@ export function blueprintLookup(root: string, input: unknown): BlueprintInfo {
     positions: meta.positions ?? [],
     printed,
     bought,
+    ...(warnings.length > 0 && { warnings }),
   };
 }
 
@@ -192,7 +195,8 @@ export function partFile(root: string, filesRoot: string, input: unknown): PartF
   const position = checkText(args, 'position', POSITION);
   const wanted = checkText(args, 'bytesOf');
   if (!query && !position) throw new ToolError('part or position: at least one is required');
-  const { bom, parts } = load(root, checkText(args, 'blueprint', SLUG), checkText(args, 'version', VERSION_ID));
+  const blueprint = checkText(args, 'blueprint', SLUG);
+  const { bom, parts, warnings } = load(root, blueprint, checkText(args, 'version', VERSION_ID));
 
   const matches = bom.rows.flatMap((row) => {
     if (row.kind !== 'printed') return [];
@@ -203,7 +207,8 @@ export function partFile(root: string, filesRoot: string, input: unknown): PartF
   const [match, ...others] = matches;
   if (!match) throw new ToolError('no printed part matches');
   if (others.length > 0) {
-    throw new ToolError(`ambiguous: ${matches.map((m) => m.part).join(', ')}; name the part or a position`);
+    const why = [`ambiguous: ${matches.map((m) => m.part).join(', ')}; name the part or a position`, ...warnings];
+    throw new ToolError(why.join('; '));
   }
   const part = parts.get(match.part)!;
   const rev = part.revisions[match.revision - 1]!;
@@ -217,5 +222,11 @@ export function partFile(root: string, filesRoot: string, input: unknown): PartF
     if (!file) throw new ToolError(`bytesOf: no file named ${wanted}; files: ${files.map((f) => f.name).join(', ')}`);
     file.base64 = bytesOf(file);
   }
-  return { ...match, side: part.side ?? 'none', printProfile: rev.printProfile ?? null, files };
+  return {
+    ...match,
+    side: part.side ?? 'none',
+    printProfile: rev.printProfile ?? null,
+    files,
+    ...(warnings.length > 0 && { warnings }),
+  };
 }

@@ -7,8 +7,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { uploadFile } from '../src/files.ts';
-import { handleMessage } from '../src/mcp.ts';
+import { handleMessage, TOOLS } from '../src/mcp.ts';
+import type { Part } from '../src/schemas.ts';
 import { MAX_FILE_BYTES, type BlueprintInfo, type PartFileInfo } from '../src/store.ts';
+import { aliasClashes, validateFolder } from '../src/validate.ts';
 
 const HEX = 'c'.repeat(64);
 const HEX2 = 'd'.repeat(64);
@@ -199,7 +201,7 @@ test("a part's aliases come back from blueprint_lookup and match in part_file li
       id,
       name,
       aliases,
-      revisions: [{ revision: 1, files: [{ sha256: `sha256:${HEX}`, name: 'p.stl' }] }],
+      revisions: [1, 2].map((revision) => ({ revision, files: [{ sha256: `sha256:${HEX}`, name: 'p.stl' }] })),
     });
   await withData(async (root) => {
     withAliases(root, 'wing-rib', 'Wing rib', ['costola', 'rib']);
@@ -218,6 +220,65 @@ test("a part's aliases come back from blueprint_lookup and match in part_file li
     assert.equal(reply.isError, true);
     assert.match(reply.content[0].text, /alias "rib"/);
   });
+});
+
+test("an alias that is another part's id or name fails the folder check, and a read warns (F-025-T03)", async () => {
+  const part = (root: string, id: string, name: string, aliases: string[] = []) =>
+    write(root, `parts/${id}/part.json`, {
+      schema: 1,
+      id,
+      name,
+      ...(aliases.length && { aliases }),
+      revisions: [1, 2].map((revision) => ({ revision, files: [{ sha256: `sha256:${HEX}`, name: 'p.stl' }] })),
+    });
+  const clash = async (root: string, said: RegExp) => {
+    // once for each of the two versions that use the parts
+    assert.equal(validateFolder(root).filter((problem) => said.test(problem)).length, 2, String(validateFolder(root)));
+    // the version still opens, and every other word still finds its part
+    const lookup = (await call(root, 'blueprint_lookup', { blueprint: 'toy-glider' })).structuredContent;
+    assert.equal(lookup.printed.length, 2);
+    assert.match(String(lookup.warnings), said);
+    for (const query of [{ part: 'wing-rib' }, { position: 'm1' }]) {
+      const reply = await call(root, 'part_file', { blueprint: 'toy-glider', ...query });
+      assert.equal(reply.structuredContent?.part, 'wing-rib');
+      assert.match(String(reply.structuredContent.warnings), said);
+    }
+    const reply = await call(root, 'part_file', { blueprint: 'toy-glider', part: 'fin' });
+    assert.equal(reply.isError, true);
+    assert.match(reply.content[0].text, /^ambiguous: wing-rib, tail-fin/);
+    assert.match(reply.content[0].text, said);
+  };
+  await withData(async (root) => {
+    // whichever part comes first in the parts list
+    part(root, 'wing-rib', 'Rib', ['fin']);
+    part(root, 'tail-fin', 'Fin');
+    await clash(root, /alias "fin" of wing-rib is the name of tail-fin/);
+    part(root, 'wing-rib', 'Fin');
+    part(root, 'tail-fin', 'Tail fin', ['fin']);
+    await clash(root, /alias "fin" of tail-fin is the name of wing-rib/);
+    // its own name is fine
+    part(root, 'wing-rib', 'Wing rib');
+    part(root, 'tail-fin', 'Fin', ['fin']);
+    assert.deepEqual(
+      validateFolder(root).filter((problem) => problem.includes('alias')),
+      [],
+    );
+    const clean = (await call(root, 'blueprint_lookup', { blueprint: 'toy-glider' })).structuredContent;
+    assert.equal('warnings' in clean, false);
+    // one alias on two parts warns in the same way
+    part(root, 'wing-rib', 'Wing rib', ['fin']);
+    part(root, 'tail-fin', 'Tail fin', ['fin']);
+    await clash(root, /alias "fin" is on both wing-rib and tail-fin/);
+  });
+  const one = (id: string, name: string, aliases?: string[]): Part => ({
+    ...{ schema: 1, id, name, revisions: [] },
+    ...(aliases && { aliases }),
+  });
+  assert.deepEqual(aliasClashes([one('rib', 'Wing rib'), one('fin', 'Tail fin', ['rib'])]), [
+    'alias "rib" of fin is the id of rib',
+  ]);
+  const tool = TOOLS.find(({ name }) => name === 'part_file');
+  assert.match(tool?.description ?? '', /by part id, name or alias/);
 });
 
 test("part_file returns one file's bytes as base64 when asked, capped in size (F-002-T04)", async () => {
