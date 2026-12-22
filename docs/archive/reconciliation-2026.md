@@ -83,3 +83,29 @@ F-003-T04 (the plist is not on the Mac, B-003-T01) and F-008-T01 (spans F-008-T0
 ## 2026-12-20 — main `34a61f6`
 
 Since 9026a9c: #69, #70 and #71 merged, records and docs only, CI green. Full audit docs/audits/2026-12-20-full.md (B-005-T01): B-006 and B-007 opened, F-001 evidence archived, coverage table regenerated.
+
+## 2026-12-21 — main `6a297c6`
+
+PR #79, records only. Since 34a61f6: #75, #74 and #73 merged on green CI (#75: B-005 audit evidence; #74: F-005-T01 records; #73: F-025 records). Main CI green on every completed run since 2026-12-16 (11 of 11), so no flake history blocks a closure.
+
+Closed B-005 (B-005-T01) on #75: check:audits reports every area fresh, the scheduled Maintenance freshness run 50640796970 (2026-12-20) is green after the two failures this bug recorded (12-18, 12-19), PR CI green again on #73 and #74.
+
+Kept implemented: F-003-T02 (the owner's restore drill, F-003-T03), F-003-T04 (the plist is still not in ~/Library/LaunchAgents, checked 2026-12-21; B-003-T01 writes it), F-008-T01 (spans F-008-T02, the owner's OK of each file moved). No audit due (all eight areas fresh from 2026-12-20). Harness template v14.9.0 is out (project on v14.8.1): not reconciled in this records PR.
+
+## 2026-12-21 — merge train #82
+
+Merge train #82: #81, #80, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #87
+
+Merge train #87: #85, #86, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-21 — merge train #90
+
+Merge train #90: #88, #89, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-22 — main `9f6524a`
+
+Closing sweep #97, records only: #76 to #95 merged on green CI (#78 is still open; trains #82, #87 and #90 included); B-006, B-007, F-026-T02 and F-026-T05 closed.
+
+B-006 (#76) and B-007 (#77) had every step closed on 2026-12-21; both fixes and their tests are on main. Kept implemented: F-003-T02 (owner restore drill, F-003-T03), F-003-T04 (the plist is not on the Mac, B-003-T01), F-005-T01 (the v5.1 data waits on the owner, F-005-T06) and F-008-T01 (F-008-T02, the owner). #82, #87 and #90 are merge trains: their PRs' steps name them. Open and red: #72 (its audit evidence check, branch from before the 2026-12-20 audit) and #78 (F-025-T01, its test step). No audit due; Harness 14.11.0 is out (project on 14.8.1), not reconciled in this records PR.

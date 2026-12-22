@@ -10,7 +10,9 @@
     "A nightly copy of the files folder to the off-host folder chosen for FPVBuddy (fpvbuddy:F-016-T02, Q1b)",
     "Every copied file checked against its hash",
     "The owner runs one restore drill and confirms it",
-    "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: the owner runs"
+    "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: the owner runs",
+    "2026-12-21, kept implemented (closing sweep): the owner restore drill (F-003-T03) is still open",
+    "2026-12-22, kept implemented (closing sweep): the copy and restore commands are on main (#24); missing: the owner's restore drill (F-003-T03), after the nightly job is loaded (F-003-T05)"
   ],
   "dependsOn": [
     "F-003-T01"
@@ -52,6 +54,14 @@
   "prs": [
     {
       "pr": 24
+    },
+    {
+      "pr": 79,
+      "note": "closing sweep 2026-12-21"
+    },
+    {
+      "pr": 97,
+      "note": "closing sweep 2026-12-22"
     }
   ]
 }
