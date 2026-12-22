@@ -266,10 +266,10 @@ function toyImport([one, two]: [string, string], wires: [ToyPad, ToyPad][]) {
     })),
   };
   const row = JSON.stringify([build, toy('one', one, 0), toy('two', two, 1)]);
-  const { wiring, skipped } = importDiyfpv(`<script>self.__next_f.push(${JSON.stringify([1, `1:${row}\n`])})</script>`);
+  const { wiring, notes } = importDiyfpv(`<script>self.__next_f.push(${JSON.stringify([1, `1:${row}\n`])})</script>`);
   assert.equal(parseWiring(wiring).ok, true);
   const colours = wiring.parts.map((part) => part.pads.map((p) => p.wireColor));
-  return { kinds: wiring.wires.map((w) => w.kind), colours, skipped };
+  return { kinds: wiring.wires.map((w) => w.kind), colours, notes };
 }
 
 test('a pad’s function is never stored as a colour; the wire gets its kind when both ends give the same', () => {
@@ -306,7 +306,7 @@ test('a pad’s function is never stored as a colour; the wire gets its kind whe
     [...none, '#FF8800', undefined],
     [...none, 'Light Blue', 'cyan'],
   ]);
-  assert.deepEqual(out.skipped, ['fc pad p6: "sideways" is neither a colour nor a known function, left out']);
+  assert.deepEqual(out.notes, ['fc pad p6: "sideways" is neither a colour nor a known function, left out']);
 });
 
 test('the page’s kind is left out, and said, when the pad names say otherwise or contradict each other', () => {
@@ -326,7 +326,7 @@ test('the page’s kind is left out, and said, when the pad names say otherwise 
   ];
   const out = toyImport(['fc', 'buzzer'], wires);
   assert.deepEqual(out.kinds, [undefined, undefined, undefined]);
-  assert.deepEqual(out.skipped, [
+  assert.deepEqual(out.notes, [
     'wire 1: kind left out: the page says plus, the pad names say ground',
     'wire 2: kind left out: the page says plus, the pad names contradict each other',
     'wire 3: kind left out: the page says ground, the pad names contradict each other',
@@ -344,7 +344,7 @@ test('the page’s "motor" is a motor phase only on a wire with a motor or a pha
         ],
       ],
     );
-    assert.deepEqual(out.skipped, []);
+    assert.deepEqual(out.notes, []);
     return out.kinds;
   };
   for (const category of ['fc', 'aio', 'Flight Controller']) {

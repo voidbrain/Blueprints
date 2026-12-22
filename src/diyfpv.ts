@@ -6,7 +6,7 @@
 // definition `{id, name, category, pads: [{id, label, …}]}`; each wire joins
 // `{placementId, padId}` to another. The diagram is kept (F-026-T01): each pad's side, position,
 // wire colour and gauge, and each connector (a definition's `ribbons`) with its pads left to right.
-import { wireKind } from './drawing.ts';
+import { isPhase, readNames } from './drawing.ts';
 import type { Layout, WireKind, Wiring, WiringConnector, WiringPad, WiringPart } from './schemas.ts';
 
 type Pad = { id: string; label: string; side?: unknown; x?: unknown; y?: unknown; wireColor?: unknown; awg?: unknown };
@@ -15,7 +15,8 @@ type PartDefinition = { id: string; name: string; category: string; pads: Pad[];
 type Placement = { id: string; partId: string };
 type Build = { placements: unknown[]; wires: unknown[] };
 
-export type DiyfpvImport = { wiring: Wiring; skipped: string[] };
+// `skipped` names what the wiring lacks; `notes` what is there without a colour or a kind the page gave.
+export type DiyfpvImport = { wiring: Wiring; skipped: string[]; notes: string[] };
 
 const PUSH = /self\.__next_f\.push\((\[[\s\S]*?\])\)<\/script>/g;
 
@@ -82,14 +83,18 @@ const FUNCTIONS = new Map<string, WireKind | undefined>([
   ]),
   ['unknown', undefined],
 ]);
-const COLOUR = /^(?:#[0-9a-f]{3,8}|black|white|red|green|blue|yellow|orange|purple|violet|brown|gr[ae]y|pink)$/i;
+const COLOUR =
+  /^(?:#[0-9a-f]{3,8}|(?:(?:light|dark)[ -]?)?(?:black|white|red|green|blue|yellow|orange|purple|violet|brown|gr[ae]y|pink|cyan|magenta|turquoise|silver|gold|beige))$/i;
+
+const wordOf = (pad: Pad): string => (typeof pad.wireColor === 'string' ? pad.wireColor.trim() : '');
 
 // A pad with the diagram fields the page gives in the form wiring.json takes.
 function wiringPad(pad: Pad): WiringPad {
   const out: WiringPad = { id: pad.id, label: pad.label };
   if (isSide(pad.side)) out.side = pad.side;
   if (hasPosition(pad)) Object.assign(out, { x: pad.x, y: pad.y });
-  if (typeof pad.wireColor === 'string' && COLOUR.test(pad.wireColor)) out.wireColor = pad.wireColor;
+  const word = wordOf(pad);
+  if (COLOUR.test(word)) out.wireColor = word;
   if (Number.isInteger(pad.awg) && (pad.awg as number) > 0) out.awg = pad.awg as number;
   return out;
 }
@@ -150,6 +155,7 @@ export function importDiyfpv(html: string): DiyfpvImport {
     counts.set(category, (counts.get(category) ?? 0) + 1);
   });
   const skipped: string[] = [];
+  const notes: string[] = [];
   const seen = new Map<string, number>();
   const partIds = new Map<string, string>();
   const parts: WiringPart[] = placed.map(({ placement, definition }) => {
@@ -160,9 +166,9 @@ export function importDiyfpv(html: string): DiyfpvImport {
     partIds.set(placement.id, id);
     const part: WiringPart = { id, name: definition.name, pads: definition.pads.map(wiringPad) };
     for (const pad of definition.pads) {
-      const word = pad.wireColor;
-      if (typeof word === 'string' && word.trim() !== '' && !COLOUR.test(word) && !FUNCTIONS.has(word)) {
-        skipped.push(`${id} pad ${pad.id}: "${word}" is neither a colour nor a known function, left out`);
+      const word = wordOf(pad);
+      if (word !== '' && !COLOUR.test(word) && !FUNCTIONS.has(word.toLowerCase())) {
+        notes.push(`${id} pad ${pad.id}: "${word}" is neither a colour nor a known function, left out`);
       }
     }
     const found = connectors(definition, id, skipped);
@@ -175,7 +181,7 @@ export function importDiyfpv(html: string): DiyfpvImport {
     placed.flatMap(({ definition }, i) =>
       definition.pads.map((pad): [string, { part: string; label: string; does?: WireKind }] => {
         const part = parts[i]!.id;
-        return [`${part}.${pad.id}`, { part, label: pad.label, does: FUNCTIONS.get(String(pad.wireColor)) }];
+        return [`${part}.${pad.id}`, { part, label: pad.label, does: FUNCTIONS.get(wordOf(pad).toLowerCase()) }];
       }),
     ),
   );
@@ -193,13 +199,18 @@ export function importDiyfpv(html: string): DiyfpvImport {
     }
     const [from, to] = ends.map((end) => (end as { ref: string }).ref) as [string, string];
     const [a, b] = [pads.get(from)!, pads.get(to)!];
-    const names = wireKind(a, b);
-    const kind = a.does === b.does ? a.does : undefined;
-    const clash = kind !== undefined && names !== 'unsure' && names !== kind;
-    if (clash) skipped.push(`wire ${i + 1}: the page says ${kind}, the pad names say ${names}; no kind written`);
-    wires.push(kind && !clash ? { from, to, kind } : { from, to });
+    // The page also calls the signal from a flight controller to an ESC `motor`: a phase needs a motor or a phase pad.
+    const kind = a.does === b.does && (a.does !== 'motor' || isPhase(a, b) || isPhase(b, a)) ? a.does : undefined;
+    const names = readNames(a, b);
+    if (kind === undefined || names === kind || names === 'unsure') {
+      wires.push(kind ? { from, to, kind } : { from, to });
+      return;
+    }
+    const said = names === 'contradiction' ? 'contradict each other' : `say ${names}`;
+    notes.push(`wire ${i + 1}: kind left out: the page says ${kind}, the pad names ${said}`);
+    wires.push({ from, to });
   });
-  return { wiring: { schema: 1, parts, wires }, skipped };
+  return { wiring: { schema: 1, parts, wires }, skipped, notes };
 }
 
 // The page holds no frame, so the top view comes from the frame's motor offsets: each motor `x`
