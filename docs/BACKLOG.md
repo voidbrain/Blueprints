@@ -4,7 +4,7 @@ Current work ledger, reviewed 22 December 2026 against main `9f6524a`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 25 h agent + 4.25 h owner across 35 open steps of 10 features and 2 other records. Generated from the task files.
+**Remaining effort:** 26.25 h agent + 4.25 h owner across 36 open steps of 11 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -129,6 +129,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-028"></a>[✨ F-028](#top)
+
+**The blueprint page runs as an installed app on the Mac**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-028-T01 — Install, start and stop the page's service without npm (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-22 in chat: "on nerv or standalone a dashboard to open apps? even run if npm not running?", then "launcher ok". NERV plans one Apps page (nerv:F-265) that starts, stops and opens each app without a terminal. Today the page needs a build and `npm run page -- <data folder>` in a terminal, on port 4320, a number NERV already uses on its tailnet address. |
+| **Reproduce** | Without a terminal, open http://localhost:4320 on the Mac: the blueprint page does not answer. |
+| **Check** | One command installs a built copy of the page and its service outside the checkout, on a port of its own; it starts and stops without npm, answers with its name, version and last use, serves the owner's data folder in place and never moves or copies it. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-028-t01"></a>F-028-T01 — Install, start and stop the page's service without npm | 1.25 h | 0 h | 1.25 h | Planned | app | [PR #103](https://github.com/voidbrain/Blueprints/pull/103) recorded |
+| 🟡 Medium | **Total** | 1.25 h | 0 h (0 of 1 steps recorded) | 1.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-028.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-028-T01: [PR #103](https://github.com/voidbrain/Blueprints/pull/103) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
 

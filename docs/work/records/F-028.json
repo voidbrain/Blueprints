@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-028",
+  "kind": "feature",
+  "title": "The blueprint page runs as an installed app on the Mac",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
