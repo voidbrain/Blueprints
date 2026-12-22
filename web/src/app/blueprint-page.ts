@@ -43,6 +43,11 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         }
       </bx-status-row>
       <p class="page-note" role="status">{{ note() }}</p>
+      <div role="status" class="page-notices">
+        @for (notice of notices(); track $index) {
+          <p>{{ notice }}</p>
+        }
+      </div>
       <div role="alert">
         @if (errors().length) {
           <ul class="page-errors">
@@ -116,6 +121,9 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     .page-note {
       min-block-size: 1lh;
     }
+    .page-notices p {
+      margin: 0 0 var(--bx-space-3);
+    }
     .page-errors {
       margin: 0 0 var(--bx-space-3);
       padding-inline-start: var(--bx-space-5);
@@ -141,6 +149,7 @@ export class BlueprintPage {
   protected readonly rows = signal<readonly PartsRow[]>([]);
   protected readonly notes = signal('');
   protected readonly errors = signal<string[]>([]);
+  protected readonly notices = signal<string[]>([]);
   protected readonly saving = signal(false);
   protected readonly asking = signal(false);
   protected readonly askingEmpty = signal(false);
@@ -212,6 +221,7 @@ export class BlueprintPage {
 
   private show(page: PageData): void {
     this.page.set(page);
+    this.notices.set(page.notices ?? []);
     const rows = fromSaved(page.rows);
     this.opened.set(rows);
     this.rows.set(rows);

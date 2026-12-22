@@ -7,7 +7,7 @@
   "status": "implemented",
   "acceptance": [
     "A renamed part leaves the category and positions of the old one; saving an emptied list asks first; a read-only folder is named in plain words and nothing changes.",
-    "2026-12-22, implemented, tests failing first. A part counts as the same when only its capitals or outer spaces change; a printed part keeps its positions when only its revision changes. Correcting the spelling of an fpv or rc part also drops its category: the page does not show the category, so it has to be set again in bom.json. The dark border around the header card in the first pictures was the picture's own fault, taken during a 0.12 s colour fade: the page needs no change"
+    "2026-12-22, implemented, tests failing first. A part counts as the same when only its capitals or outer spaces change; a printed part keeps its positions when only its revision changes. Correcting the spelling of an fpv or rc part also drops its category: the page does not show the category, so it has to be set again in bom.json, or Owned filled in. After the review of #101, Save names each such part and says so; showing the category on the page is F-004-T08. The dark border around the header card in the first pictures was the picture's own fault, taken during a 0.12 s colour fade: the page needs no change"
   ],
   "dependsOn": [],
   "resources": [

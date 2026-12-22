@@ -1,6 +1,6 @@
 // The blueprint page's data (F-004-T01): a version's parts list and notes as the page edits them, and a save back into
-// bom.json and version.json. A save keeps what the page does not show (positions, category) and writes nothing when
-// any row is wrong or a file cannot be written.
+// bom.json and version.json. A save keeps what the page does not show (positions, category) unless the part is
+// renamed, and writes nothing when any row is wrong or a file cannot be written.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -98,6 +98,7 @@ export function savePage(root: string, id: string, input: unknown): PageData {
   }
 
   const problems: string[] = [];
+  const notices: string[] = [];
   const parts = new Map<string, Part>();
   const used = new Set<number>();
   const rows = args.rows.flatMap((value: unknown, i: number): BomRow[] => {
@@ -128,8 +129,14 @@ export function savePage(root: string, id: string, input: unknown): PageData {
       return [{ kind: 'printed', part: row.part, qty, ...positions, ...owned }];
     }
     if (row.link !== '' && !isHttpLink(row.link)) bad('Link', 'write an http or https link');
-    const category =
-      old?.kind === 'bought' && old.category && samePart(old.model, row.part) ? { category: old.category } : {};
+    const had = old?.kind === 'bought' ? old : undefined;
+    const category = had?.category && samePart(had.model, row.part) ? { category: had.category } : {};
+    if (!category.category && (had?.category === 'fpv' || had?.category === 'rc')) {
+      notices.push(
+        `${had.model} is now ${row.part}. FPVBuddy no longer counts it: ` +
+          'set its category again in bom.json and reload this page, or fill in Owned.',
+      );
+    }
     if (row.owned !== null && (category.category === 'fpv' || category.category === 'rc')) {
       bad('Owned', 'FPVBuddy counts this part');
     }
@@ -170,5 +177,5 @@ export function savePage(root: string, id: string, input: unknown): PageData {
     process.stderr.write(`${String(error)}\n`);
     throw new ToolError('The files could not be written, so nothing was saved. Try again.');
   }
-  return openPage(root, blueprint.id, version);
+  return { ...openPage(root, blueprint.id, version), ...(notices.length > 0 && { notices }) };
 }
