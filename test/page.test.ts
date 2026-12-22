@@ -1,0 +1,273 @@
+// The blueprint page's data and its local service (F-004-T01), with invented data only: what the page shows, what a save
+// writes, and what is refused. The join is tested over HTTP: the page's JSON in, bom.json and version.json out.
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { request } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { test, type TestContext } from 'node:test';
+
+import { listBlueprints, openPage, savePage, type PageRow } from '../src/page.ts';
+import { pageServer } from '../src/page-server.ts';
+import { sha256Of, validateFolder } from '../src/validate.ts';
+
+const HASH = `sha256:${'a'.repeat(64)}`;
+const BOM = {
+  schema: 1,
+  rows: [
+    { kind: 'printed', part: 'frame-plate@1', qty: 2, positions: ['m1', 'm2'] },
+    { kind: 'bought', model: 'Dual motor driver', qty: 2, owned: 3 },
+    { kind: 'bought', model: 'Battery 3S', qty: 4, owned: 1 },
+    { kind: 'bought', model: 'Gear motor', qty: 4, category: 'fpv' },
+  ],
+};
+
+function dataFolder(
+  t: TestContext,
+  version: object = { schema: 1, id: '2', status: 'draft', positions: ['m1', 'm2'] },
+) {
+  const root = mkdtempSync(join(tmpdir(), 'blueprint page '));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const put = (file: string, value: object) => {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    writeFileSync(join(root, file), JSON.stringify(value));
+  };
+  put('blueprints/trail-rover/blueprint.json', { schema: 1, id: 'trail-rover', name: 'Trail rover' });
+  put('blueprints/trail-rover/v2/version.json', version);
+  put('blueprints/trail-rover/v2/bom.json', BOM);
+  const files = [{ sha256: HASH, name: 'frame.stl' }];
+  put('parts/frame-plate/part.json', {
+    schema: 1,
+    id: 'frame-plate',
+    name: 'Frame plate',
+    revisions: [{ revision: 1, files }],
+  });
+  put('parts/deck/part.json', {
+    schema: 1,
+    id: 'deck',
+    name: 'Deck',
+    process: 'milled',
+    revisions: [
+      {
+        revision: 1,
+        files: [{ sha256: HASH, name: 'deck.dxf' }],
+        cutFile: { sha256: HASH, name: 'deck.dxf' },
+      },
+    ],
+  });
+  const read = (name: string) => JSON.parse(readFileSync(join(root, 'blueprints/trail-rover/v2', name), 'utf8'));
+  return { root, read };
+}
+const row = (over: Partial<PageRow>): PageRow => ({
+  row: null,
+  part: 'M3 screw',
+  quantity: 24,
+  supplier: '',
+  link: '',
+  owned: false,
+  ...over,
+});
+
+test('the page shows the newest version: its rows, notes and counts', (t) => {
+  const { root } = dataFolder(t, { schema: 1, id: '2', status: 'draft', positions: ['m1', 'm2'], notes: '# Build' });
+  assert.deepEqual(listBlueprints(root), [{ blueprint: 'trail-rover', name: 'Trail rover' }]);
+  const page = openPage(root, 'trail-rover');
+  assert.deepEqual(
+    [page.name, page.version, page.status, page.notes, page.parts, page.files],
+    ['Trail rover', '2', 'draft', '# Build', 4, 1],
+  );
+  // owned says yes when the count covers the quantity; an fpv part is counted in FPVBuddy
+  assert.deepEqual(page.rows, [
+    { row: 0, part: 'frame-plate@1', quantity: 2, supplier: 'Printed', link: '', owned: false },
+    { row: 1, part: 'Dual motor driver', quantity: 2, supplier: '', link: '', owned: true },
+    { row: 2, part: 'Battery 3S', quantity: 4, supplier: '', link: '', owned: false },
+    { row: 3, part: 'Gear motor', quantity: 4, supplier: '', link: '', owned: false },
+  ]);
+  assert.throws(() => openPage(root, 'no-such'), /unknown blueprint/);
+  assert.throws(() => openPage(root, '../parts'), /blueprint: must be/);
+});
+
+test('a save keeps what the page does not show and writes what it does', (t) => {
+  const { root, read } = dataFolder(t);
+  const page = openPage(root, 'trail-rover');
+  const [frame, driver, battery, motor] = page.rows as [PageRow, PageRow, PageRow, PageRow];
+  const saved = savePage(root, 'trail-rover', {
+    version: '2',
+    base: page.base,
+    notes: '## Order\n\n- screws',
+    rows: [
+      { ...frame, owned: true },
+      { ...driver, quantity: 4, supplier: 'Sample Parts Co', link: 'https://example.com/dmd' },
+      { ...battery, owned: true },
+      motor,
+      row({ owned: true }),
+      row({ part: 'Wheel', quantity: 1 }),
+    ],
+  });
+  assert.deepEqual(read('bom.json').rows, [
+    { kind: 'printed', part: 'frame-plate@1', qty: 2, positions: ['m1', 'm2'], owned: 2 },
+    // the box was not touched, so the count stays 3: no longer enough
+    {
+      kind: 'bought',
+      model: 'Dual motor driver',
+      qty: 4,
+      owned: 3,
+      supplier: 'Sample Parts Co',
+      link: 'https://example.com/dmd',
+    },
+    { kind: 'bought', model: 'Battery 3S', qty: 4, owned: 4 },
+    { kind: 'bought', model: 'Gear motor', qty: 4, category: 'fpv' },
+    { kind: 'bought', model: 'M3 screw', qty: 24, owned: 24 },
+    { kind: 'bought', model: 'Wheel', qty: 1 },
+  ]);
+  assert.equal(read('version.json').notes, '## Order\n\n- screws');
+  assert.deepEqual(validateFolder(root), []);
+  assert.deepEqual(saved, openPage(root, 'trail-rover'));
+  assert.equal(saved.rows[1]?.owned, false);
+  // emptied notes leave the file, and an owned box taken off counts none
+  savePage(root, 'trail-rover', {
+    version: '2',
+    base: saved.base,
+    notes: ' \n',
+    rows: [{ ...(saved.rows[2] as PageRow), owned: false }],
+  });
+  assert.deepEqual(read('bom.json').rows, [{ kind: 'bought', model: 'Battery 3S', qty: 4, owned: 0 }]);
+  assert.equal('notes' in read('version.json'), false);
+});
+
+test('a save with a wrong row writes nothing and names every row and column', (t) => {
+  const { root, read } = dataFolder(t);
+  const page = openPage(root, 'trail-rover');
+  const save = (rows: unknown, more: object = {}) =>
+    savePage(root, 'trail-rover', { version: '2', base: page.base, notes: 'new', rows, ...more });
+  assert.throws(
+    () =>
+      save([
+        row({ part: ' ' }),
+        row({ quantity: null }),
+        row({ quantity: 1.5 }),
+        row({ link: 'javascript:alert(1)' }),
+        row({ part: 'no-such@1' }),
+        row({ part: 'frame-plate@7' }),
+        row({ part: 'deck@1' }),
+        row({ part: 'frame-plate@1', supplier: 'Shop' }),
+        row({ part: 'frame-plate@1', link: 'https://example.com' }),
+        { ...(page.rows[3] as PageRow), owned: true },
+      ]),
+    {
+      message: [
+        'Row 1, Part: write a part',
+        'Row 2, Qty: write a whole number, 1 or more',
+        'Row 3, Qty: write a whole number, 1 or more',
+        'Row 4, Link: write an http or https link',
+        'Row 5, Part: unknown part "no-such"',
+        'Row 6, Part: part "frame-plate" has no revision 7',
+        'Row 7, Part: part "deck" is milled, not printed',
+        'Row 8, Supplier: a printed part has none',
+        'Row 9, Link: a printed part has none',
+        'Row 10, Owned: FPVBuddy counts this part',
+      ].join('\n'),
+    },
+  );
+  assert.throws(() => save('x'), /rows: must be/);
+  assert.throws(() => save([{ part: 'x' }]), /Row 1: not a row/);
+  assert.throws(() => save([row({ row: 9 })]), /Row 1: not a row/);
+  assert.throws(() => save([page.rows[1], page.rows[1]]), /Row 2: not a row/);
+  assert.throws(() => save(page.rows, { notes: 7 }), /notes: must be text/);
+  assert.throws(() => save(page.rows, { extra: 1 }), /extra: unknown field/);
+  assert.deepEqual(read('bom.json'), BOM);
+  assert.equal('notes' in read('version.json'), false);
+});
+
+test('a page opened before another change, and a frozen version, are not saved', (t) => {
+  const { root, read } = dataFolder(t);
+  const page = openPage(root, 'trail-rover');
+  const body = { version: '2', base: page.base, notes: 'mine', rows: page.rows };
+  savePage(root, 'trail-rover', { ...body, notes: 'theirs' });
+  assert.throws(() => savePage(root, 'trail-rover', body), /changed since you opened it/);
+  assert.equal(read('version.json').notes, 'theirs');
+
+  const frozen = dataFolder(t, {
+    schema: 1,
+    id: '2',
+    status: 'frozen',
+    bomSha256: sha256Of(Buffer.from(JSON.stringify(BOM))),
+  });
+  const open = openPage(frozen.root, 'trail-rover');
+  assert.throws(
+    () => savePage(frozen.root, 'trail-rover', { version: '2', base: open.base, notes: '', rows: [] }),
+    /version 2 is frozen/,
+  );
+  assert.deepEqual(frozen.read('bom.json'), BOM);
+});
+
+test('the service answers this Mac only: the page, its data and its saves', async (t) => {
+  const { root, read } = dataFolder(t);
+  const outside = mkdtempSync(join(tmpdir(), 'blueprint web '));
+  t.after(() => rmSync(outside, { recursive: true, force: true }));
+  const web = join(outside, 'web');
+  mkdirSync(web);
+  writeFileSync(join(web, 'index.html'), '<title>Blueprints</title>');
+  writeFileSync(join(outside, 'outside.txt'), 'private');
+  const server = pageServer(root, web);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const { port } = server.address() as AddressInfo;
+  // node:http, because fetch sets Host itself and tidies a path with dots
+  const ask = (method: string, path: string, headers: Record<string, string> = {}, body = '') =>
+    new Promise<{ status: number; text: string }>((resolve, reject) => {
+      const r = request({ port, host: '127.0.0.1', method, path, headers }, (response) => {
+        let text = '';
+        response.on('data', (chunk) => (text += String(chunk)));
+        response.on('end', () => resolve({ status: response.statusCode ?? 0, text }));
+      });
+      r.on('error', reject);
+      r.end(body);
+    });
+  const json = { 'content-type': 'application/json' };
+  const at = '/api/blueprints/trail-rover';
+
+  assert.deepEqual(JSON.parse((await ask('GET', '/api/blueprints')).text), listBlueprints(root));
+  const page = JSON.parse((await ask('GET', at)).text);
+  assert.deepEqual(page, openPage(root, 'trail-rover'));
+  const body = JSON.stringify({ version: '2', base: page.base, notes: 'Saved', rows: page.rows });
+
+  // a page from elsewhere, a foreign host name and a form are refused, and nothing is written
+  assert.equal((await ask('GET', at, { host: 'evil.example' })).status, 403);
+  assert.equal((await ask('PUT', at, { ...json, origin: 'https://evil.example' }, body)).status, 403);
+  assert.equal((await ask('PUT', at, { ...json, origin: `http://localhost:${port + 1}` }, body)).status, 403);
+  assert.equal((await ask('PUT', at, { 'content-type': 'text/plain' }, body)).status, 415);
+  assert.equal((await ask('PUT', at, json, '{')).status, 400);
+  assert.equal((await ask('PUT', at, json, 'x'.repeat(1024 * 1024 + 1))).status, 413);
+  assert.equal((await ask('DELETE', at)).status, 405);
+  assert.equal('notes' in read('version.json'), false);
+
+  const saved = await ask('PUT', at, { ...json, origin: `http://127.0.0.1:${port}` }, body);
+  assert.equal(saved.status, 200, saved.text);
+  assert.equal(read('version.json').notes, 'Saved');
+  const again = await ask('PUT', at, json, body);
+  assert.equal(again.status, 400);
+  assert.match(JSON.parse(again.text).error, /changed since you opened it/);
+  const none = await ask('GET', '/api/blueprints/no-such');
+  assert.equal(none.status, 400);
+  assert.equal(none.text.includes(root), false);
+
+  // the page itself; a route of the page gets index.html, and no path leaves its folder
+  assert.match((await ask('GET', '/b/trail-rover')).text, /<title>Blueprints/);
+  assert.match((await ask('GET', '/../outside.txt')).text, /<title>Blueprints/);
+  assert.match((await ask('GET', '/%2e%2e/outside.txt')).text, /<title>Blueprints/);
+});
+
+test('a data file that is broken is reported without the machine folder', async (t) => {
+  const { root } = dataFolder(t);
+  writeFileSync(join(root, 'blueprints/trail-rover/v2/bom.json'), '{');
+  const server = pageServer(root, root);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const r = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/blueprints/trail-rover`);
+  const text = await r.text();
+  assert.equal(r.status, 400);
+  assert.match(text, /not valid JSON/);
+  assert.equal(text.includes(root), false);
+});

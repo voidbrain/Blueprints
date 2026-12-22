@@ -4,7 +4,7 @@
   "parent": "F-004",
   "title": "BOM edited row by row or pasted from a spreadsheet; notes in Markdown",
   "goal": "The owner edits a blueprint without touching files",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "An Angular page on 🧱 Bricks parts edits BOM rows (part, quantity, supplier, link, owned) and takes a pasted spreadsheet",
@@ -16,6 +16,11 @@
   "dependsOn": [
     "F-001-T03",
     "F-004-T06",
+    "clay:F-008-T02",
+    "bricks:F-067-T01",
+    "bricks:F-067-T02"
+  ],
+  "externalMet": [
     "clay:F-008-T02",
     "bricks:F-067-T01",
     "bricks:F-067-T02"

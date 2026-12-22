@@ -368,3 +368,20 @@ test('a revision may list no files yet (a part the owner has no model of)', () =
     ).includes('revisions[0].files: a model revision needs a .stl export'),
   );
 });
+
+test('a bought row may name its supplier and link, a printed row how many are owned (F-004-T01)', () => {
+  const bom = (row: object) => parseBom({ schema: 1, rows: [row] });
+  const bought = { kind: 'bought', model: 'Invented motor', qty: 4 };
+  const printed = { kind: 'printed', part: 'toy-wing@1', qty: 2 };
+  assert.equal(bom({ ...bought, category: 'fpv', supplier: 'Example Motors', link: 'https://example.com/m' }).ok, true);
+  assert.equal(bom({ ...printed, owned: 1 }).ok, true);
+  assert.deepEqual(problemsOf(bom({ ...bought, supplier: ' ', link: 'javascript:alert(1)' })), [
+    'rows[0].supplier: must be a non-empty string',
+    'rows[0].link: must be an http or https link',
+  ]);
+  assert.deepEqual(problemsOf(bom({ ...bought, link: 'example.com/m' })), [
+    'rows[0].link: must be an http or https link',
+  ]);
+  assert.deepEqual(problemsOf(bom({ ...printed, owned: -1 })), ['rows[0].owned: must be an integer of 0 or more']);
+  assert.deepEqual(problemsOf(bom({ ...printed, supplier: 'Shop' })), ['rows[0].supplier: unknown field']);
+});
