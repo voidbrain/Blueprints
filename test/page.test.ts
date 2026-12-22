@@ -1,7 +1,7 @@
 // The blueprint page's data and its local service (F-004-T01), with invented data only: what the page shows, what a save
 // writes, and what is refused. The join is tested over HTTP: the page's JSON in, bom.json and version.json out.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -65,7 +65,7 @@ const row = (over: Partial<PageRow>): PageRow => ({
   quantity: 24,
   supplier: '',
   link: '',
-  owned: false,
+  owned: null,
   ...over,
 });
 
@@ -77,12 +77,12 @@ test('the page shows the newest version: its rows, notes and counts', (t) => {
     [page.name, page.version, page.status, page.notes, page.parts, page.files],
     ['Trail rover', '2', 'draft', '# Build', 4, 1],
   );
-  // owned says yes when the count covers the quantity; an fpv part is counted in FPVBuddy
+  // owned is the count in the file; an fpv part is counted in FPVBuddy
   assert.deepEqual(page.rows, [
-    { row: 0, part: 'frame-plate@1', quantity: 2, supplier: 'Printed', link: '', owned: false },
-    { row: 1, part: 'Dual motor driver', quantity: 2, supplier: '', link: '', owned: true },
-    { row: 2, part: 'Battery 3S', quantity: 4, supplier: '', link: '', owned: false },
-    { row: 3, part: 'Gear motor', quantity: 4, supplier: '', link: '', owned: false },
+    { row: 0, part: 'frame-plate@1', quantity: 2, supplier: 'Printed', link: '', owned: null },
+    { row: 1, part: 'Dual motor driver', quantity: 2, supplier: '', link: '', owned: 3 },
+    { row: 2, part: 'Battery 3S', quantity: 4, supplier: '', link: '', owned: 1 },
+    { row: 3, part: 'Gear motor', quantity: 4, supplier: '', link: '', owned: null },
   ]);
   assert.throws(() => openPage(root, 'no-such'), /unknown blueprint/);
   assert.throws(() => openPage(root, '../parts'), /blueprint: must be/);
@@ -97,17 +97,17 @@ test('a save keeps what the page does not show and writes what it does', (t) => 
     base: page.base,
     notes: '## Order\n\n- screws',
     rows: [
-      { ...frame, owned: true },
+      { ...frame, owned: 2 },
       { ...driver, quantity: 4, supplier: 'Sample Parts Co', link: 'https://example.com/dmd' },
-      { ...battery, owned: true },
+      { ...battery, owned: 2 },
       motor,
-      row({ owned: true }),
+      row({ owned: 24 }),
       row({ part: 'Wheel', quantity: 1 }),
     ],
   });
   assert.deepEqual(read('bom.json').rows, [
     { kind: 'printed', part: 'frame-plate@1', qty: 2, positions: ['m1', 'm2'], owned: 2 },
-    // the box was not touched, so the count stays 3: no longer enough
+    // the count stays 3: no longer enough
     {
       kind: 'bought',
       model: 'Dual motor driver',
@@ -116,7 +116,7 @@ test('a save keeps what the page does not show and writes what it does', (t) => 
       supplier: 'Sample Parts Co',
       link: 'https://example.com/dmd',
     },
-    { kind: 'bought', model: 'Battery 3S', qty: 4, owned: 4 },
+    { kind: 'bought', model: 'Battery 3S', qty: 4, owned: 2 },
     { kind: 'bought', model: 'Gear motor', qty: 4, category: 'fpv' },
     { kind: 'bought', model: 'M3 screw', qty: 24, owned: 24 },
     { kind: 'bought', model: 'Wheel', qty: 1 },
@@ -124,13 +124,13 @@ test('a save keeps what the page does not show and writes what it does', (t) => 
   assert.equal(read('version.json').notes, '## Order\n\n- screws');
   assert.deepEqual(validateFolder(root), []);
   assert.deepEqual(saved, openPage(root, 'trail-rover'));
-  assert.equal(saved.rows[1]?.owned, false);
-  // emptied notes leave the file, and an owned box taken off counts none
+  assert.equal(saved.rows[1]?.owned, 3);
+  // emptied notes leave the file
   savePage(root, 'trail-rover', {
     version: '2',
     base: saved.base,
     notes: ' \n',
-    rows: [{ ...(saved.rows[2] as PageRow), owned: false }],
+    rows: [{ ...(saved.rows[2] as PageRow), owned: 0 }],
   });
   assert.deepEqual(read('bom.json').rows, [{ kind: 'bought', model: 'Battery 3S', qty: 4, owned: 0 }]);
   assert.equal('notes' in read('version.json'), false);
@@ -153,7 +153,9 @@ test('a save with a wrong row writes nothing and names every row and column', (t
         row({ part: 'deck@1' }),
         row({ part: 'frame-plate@1', supplier: 'Shop' }),
         row({ part: 'frame-plate@1', link: 'https://example.com' }),
-        { ...(page.rows[3] as PageRow), owned: true },
+        { ...(page.rows[3] as PageRow), owned: 4 },
+        row({ owned: 1.5 }),
+        row({ owned: -1 }),
       ]),
     {
       message: [
@@ -167,6 +169,8 @@ test('a save with a wrong row writes nothing and names every row and column', (t
         'Row 8, Supplier: a printed part has none',
         'Row 9, Link: a printed part has none',
         'Row 10, Owned: FPVBuddy counts this part',
+        'Row 11, Owned: write a whole number, 0 or more',
+        'Row 12, Owned: write a whole number, 0 or more',
       ].join('\n'),
     },
   );
@@ -200,6 +204,35 @@ test('a page opened before another change, and a frozen version, are not saved',
     /version 2 is frozen/,
   );
   assert.deepEqual(frozen.read('bom.json'), BOM);
+});
+
+test('a copied folder that still has the old id is refused, and the other design keeps its parts list', (t) => {
+  const { root, read } = dataFolder(t);
+  cpSync(join(root, 'blueprints/trail-rover'), join(root, 'blueprints/trail-rover-copy'), { recursive: true });
+  const refused = /blueprint\.json's id is "trail-rover", but its folder is "trail-rover-copy"/;
+  // the list still opens, with one link for each folder
+  assert.deepEqual(
+    listBlueprints(root).map(({ blueprint }) => blueprint),
+    ['trail-rover', 'trail-rover-copy'],
+  );
+  assert.throws(() => openPage(root, 'trail-rover-copy'), refused);
+  const { base } = openPage(root, 'trail-rover');
+  assert.throws(() => savePage(root, 'trail-rover-copy', { version: '2', base, notes: 'x', rows: [] }), refused);
+  assert.deepEqual(read('bom.json'), BOM);
+});
+
+test('a save whose notes cannot be written changes nothing, and the same save works later', (t) => {
+  const { root, read } = dataFolder(t);
+  const page = openPage(root, 'trail-rover');
+  const body = { version: '2', base: page.base, notes: 'Mine', rows: [row({})] };
+  // a folder where the notes' temporary file goes makes only that write fail
+  const blocked = join(root, `blueprints/trail-rover/v2/version.json.${process.pid}.tmp`);
+  mkdirSync(blocked);
+  assert.throws(() => savePage(root, 'trail-rover', body), /could not be written, so nothing was saved/);
+  assert.deepEqual(read('bom.json'), BOM);
+  rmSync(blocked, { recursive: true });
+  assert.equal(savePage(root, 'trail-rover', body).notes, 'Mine');
+  assert.equal(read('bom.json').rows.length, 1);
 });
 
 test('the service answers this Mac only: the page, its data and its saves', async (t) => {

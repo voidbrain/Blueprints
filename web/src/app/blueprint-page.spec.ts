@@ -15,7 +15,7 @@ const PAGE: PageData = {
   saved: '2026-12-22T10:00:00.000Z',
   base: 'sha256:invented',
   notes: '# Build order',
-  rows: [{ row: 0, part: 'Gear motor', quantity: 4, supplier: 'Example Motors', link: '', owned: true }],
+  rows: [{ row: 0, part: 'Gear motor', quantity: 4, supplier: 'Example Motors', link: '', owned: 4 }],
 };
 const URL = '/api/blueprints/trail-rover';
 
@@ -76,7 +76,7 @@ describe('BlueprintPage', () => {
       notes: 'Motors first',
       rows: [{ ...PAGE.rows[0], quantity: 6 }],
     });
-    put.flush({ ...PAGE, base: 'next', notes: 'Motors first', rows: [{ ...PAGE.rows[0], quantity: 6, owned: false }] });
+    put.flush({ ...PAGE, base: 'next', notes: 'Motors first', rows: [{ ...PAGE.rows[0], quantity: 6 }] });
     await fixture.whenStable();
     expect(element.querySelector('[role=status].page-note')?.textContent).toContain('Saved');
     // the saved count no longer covers six, and the page says so
@@ -103,6 +103,20 @@ describe('BlueprintPage', () => {
     button(element, 'Save')?.click();
     await fixture.whenStable();
     expect(element.querySelector('.page-errors')?.textContent).toContain('Correct the marked link');
+  });
+
+  it('does not save past a number that is only half typed', async () => {
+    const fixture = await open(PAGE);
+    const element: HTMLElement = fixture.nativeElement;
+    // "4e" in a browser: the cell has no value and says so in its validity
+    const cell = element.querySelector<HTMLInputElement>('[aria-label="Qty, row 1"]')!;
+    Object.defineProperty(cell, 'validity', { value: { badInput: true } });
+    cell.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(element.querySelector('.page-note')?.textContent).toContain('Not saved yet');
+    button(element, 'Save')?.click();
+    await fixture.whenStable();
+    expect(element.querySelector('.page-errors')?.textContent).toContain('Qty, row 1: not a number');
   });
 
   it('shows a frozen version without anything to edit', async () => {

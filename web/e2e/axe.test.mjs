@@ -1,7 +1,7 @@
 // The production build in a browser, served by the page's own service (src/page-server.ts) over an invented data
 // folder. Accessibility (F-004-T06): one axe pass per main route, with the harness helper tools/axe-routes.mjs; a
 // serious or critical violation fails, a moderate or minor one is printed. F-004-T01: rows pasted from a spreadsheet
-// and notes reach the files. Run `npm run build:web` first: npm run test:axe. Uses the system Chrome, no download.
+// and notes reach the files, a half-typed number is not saved, and leaving with unsaved edits asks first. Run `npm run build:web` first: npm run test:axe. Uses the system Chrome, no download.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -89,4 +89,30 @@ test('rows pasted from a spreadsheet and the notes are saved in the files', asyn
     bought('Wheel', 4, 'Sample Parts Co', { link: 'https://example.com/w' }),
   ]);
   assert.equal(JSON.parse(readFileSync(versionFile('trail-rover', 'version.json'), 'utf8')).notes, 'Wheels last');
+});
+
+test('a half-typed number is not saved, and leaving with unsaved edits asks first', async () => {
+  const page = await browser.newPage();
+  await page.goto(`${origin}/`);
+  await page.getByRole('link', { name: 'Trail rover R2' }).click();
+  const qty = page.getByLabel('Qty, row 1', { exact: true });
+  await qty.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type('e');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByText('Qty, row 1: not a number').waitFor();
+
+  const dialog = page.getByRole('dialog', { name: 'Leave without saving?' });
+  await page.goBack();
+  await dialog.getByRole('button', { name: 'Stay' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(page.url(), `${origin}/b/trail-rover`);
+  await page.getByLabel('Notes in Markdown').fill('Not saved');
+  await page.goBack();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await page.getByLabel('Notes in Markdown').inputValue(), 'Not saved');
+  await page.goBack();
+  await dialog.getByRole('button', { name: 'Leave' }).click();
+  await page.waitForURL(`${origin}/`);
 });
