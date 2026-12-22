@@ -4,7 +4,7 @@ Current work ledger, reviewed 22 December 2026 against main `9f6524a`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 25.5 h agent + 4.25 h owner across 35 open steps of 10 features and 2 other records. Generated from the task files.
+**Remaining effort:** 25 h agent + 4.25 h owner across 35 open steps of 10 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -99,7 +99,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-025-T01 — Failing test first: part.json aliases, validated, matched by blueprint&#95;lookup (Implemented; verification pending).
 
@@ -114,9 +114,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-025-t01"></a>F-025-T01 — Failing test first: part.json aliases, validated, matched by blueprint&#95;lookup | — | 0 h | 1.5 h | Implemented; verification pending | — | [F-025-T02](#f-025-t02) | designs-and-mcp | [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded; implemented on the job branch queue/q2-b132 (failing test commit, then the fix), its PR number follows; the AOS 5 aliases are data in blueprints-data; [PR #78](https://github.com/voidbrain/Blueprints/pull/78) opened by NERV; [PR #98](https://github.com/voidbrain/Blueprints/pull/98) records: the code landed with #78; not to be closed yet, the AOS 5 foot aliases (piede, piedino, braccetto, feet, arm) are still missing from blueprints-data main (checked 2026-12-22 at ec931f7) |
-| 🟢 Small | <a id="f-025-t03"></a>F-025-T03 — Failing test first: an alias equal to another part's id fails the folder check | — | 0 h | 0.5 h | Planned | — | — | designs-and-mcp | [PR #98](https://github.com/voidbrain/Blueprints/pull/98) recorded |
+| 🟢 Small | <a id="f-025-t03"></a>F-025-T03 — Failing test first: an alias equal to another part's id fails the folder check | 0.5 h | 0 h | 0 h | Implemented; verification pending | — | — | designs-and-mcp | [PR #98](https://github.com/voidbrain/Blueprints/pull/98) recorded; [PR #102](https://github.com/voidbrain/Blueprints/pull/102) implemented |
 | 🟢 Small | <a id="f-025-t02"></a>F-025-T02 — AOS 5 back bumper and GPS buzzer fin carry their aliases | — | 0 h | 0.5 h | Planned | [F-025-T01](#f-025-t01) | — | designs-and-mcp | [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 2.5 h | 0 of 3 completed | | | | |
+| 🟡 Medium | **Total** | 0.5 h (1 of 3 steps) | 0 h (0 of 3 steps recorded) | 2 h | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -125,7 +125,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-025-T01: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded; implemented on the job branch queue/q2-b132 (failing test commit, then the fix), its PR number follows; the AOS 5 aliases are data in blueprints-data; [PR #78](https://github.com/voidbrain/Blueprints/pull/78) opened by NERV; [PR #98](https://github.com/voidbrain/Blueprints/pull/98) records: the code landed with #78; not to be closed yet, the AOS 5 foot aliases (piede, piedino, braccetto, feet, arm) are still missing from blueprints-data main (checked 2026-12-22 at ec931f7) · F-025-T02: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded · F-025-T03: [PR #98](https://github.com/voidbrain/Blueprints/pull/98) recorded. — |
+| PR / evidence | Steps: F-025-T01: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded; implemented on the job branch queue/q2-b132 (failing test commit, then the fix), its PR number follows; the AOS 5 aliases are data in blueprints-data; [PR #78](https://github.com/voidbrain/Blueprints/pull/78) opened by NERV; [PR #98](https://github.com/voidbrain/Blueprints/pull/98) records: the code landed with #78; not to be closed yet, the AOS 5 foot aliases (piede, piedino, braccetto, feet, arm) are still missing from blueprints-data main (checked 2026-12-22 at ec931f7) · F-025-T02: [PR #73](https://github.com/voidbrain/Blueprints/pull/73) recorded · F-025-T03: [PR #98](https://github.com/voidbrain/Blueprints/pull/98) recorded; [PR #102](https://github.com/voidbrain/Blueprints/pull/102) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-18 |

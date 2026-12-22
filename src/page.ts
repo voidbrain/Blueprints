@@ -37,9 +37,13 @@ function filesOf(root: string, blueprint: string, version: string) {
   return { bom, meta, base, saved };
 }
 
+// What the owner can do about two parts one word names: the alias is in the part's own file, not on this page.
+const repair = (clash: string) =>
+  `${clash}. Take one of the two parts out of the list, or change the alias in its part.json.`;
+
 export function openPage(root: string, id: string, wanted?: string): PageData {
   const blueprintId = checkText({ blueprint: id }, 'blueprint', SLUG);
-  const { blueprint, meta, bom, parts, version } = load(root, blueprintId, wanted);
+  const { blueprint, meta, bom, parts, version, warnings } = load(root, blueprintId, wanted);
   const { base, saved } = filesOf(root, blueprint.id, version);
   const hashes = bom.rows.flatMap((row) => {
     if (row.kind !== 'printed') return [];
@@ -65,6 +69,7 @@ export function openPage(root: string, id: string, wanted?: string): PageData {
     base,
     notes: meta.notes ?? '',
     rows,
+    ...(warnings.length > 0 && { notices: warnings.map(repair) }),
   };
 }
 
@@ -152,7 +157,7 @@ export function savePage(root: string, id: string, input: unknown): PageData {
       },
     ];
   });
-  problems.push(...aliasClashes([...parts.values()]));
+  problems.push(...aliasClashes([...parts.values()]).map(repair));
   if (problems.length > 0) throw new ToolError(problems.join('\n'));
 
   // The format's own check last, so the page never writes a file the validator refuses.
