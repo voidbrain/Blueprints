@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import {
+  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -305,7 +306,9 @@ test('another program’s ~/.blueprints is never written to or deleted', async (
   const agent = plist();
   mkdirSync(join(base, 'app'));
   writeFileSync(join(base, 'app/their-data.db'), 'theirs');
-  writeFileSync(join(base, 'agent.plist'), agent.replaceAll(join(base, 'versions', SECOND), '/elsewhere'));
+  const elsewhere = agent.replaceAll(join(base, 'versions', SECOND).replaceAll('&', '&amp;'), '/elsewhere');
+  assert.notEqual(elsewhere, agent);
+  writeFileSync(join(base, 'agent.plist'), elsewhere);
   await assert.rejects(uninstall(options), /is not this app's: look at .*\/app first/);
   writeFileSync(join(base, 'agent.plist'), agent);
   rmSync(join(base, 'app'), { recursive: true });
@@ -402,6 +405,9 @@ test('a copy that is gone is said plainly, installed again or taken away', async
   await stop(options);
   rmSync(join(base, 'app'), { recursive: true });
   await assert.rejects(start(options), /not complete: install it again/);
+  mkdirSync(join(base, 'app'));
+  writeFileSync(join(base, 'app/app.json'), '');
+  await assert.rejects(start(options), /not complete: install it again/);
   await install(options);
   assert.equal((await health(get)).app, 'blueprints');
   // An uninstall that ended halfway: the launchd file goes first and app.json last.
@@ -411,6 +417,18 @@ test('a copy that is gone is said plainly, installed again or taken away', async
   await install(options);
   assert.equal((await health(get)).app, 'blueprints');
   rmSync(join(base, 'app/app.json'));
+  await uninstall(options);
+  assert.equal(existsSync(base), false);
+});
+
+test('an uninstall that ends halfway leaves nothing that starts, and a copy that still says whose it is', async (t) => {
+  const { options, base } = await scratch(t);
+  await install(options);
+  chmodSync(join(base, 'app/src'), 0o555); // its files cannot be deleted
+  await assert.rejects(uninstall(options), /EACCES/);
+  chmodSync(join(base, 'app/src'), 0o755);
+  assert.equal(existsSync(join(base, 'agent.plist')), false);
+  assert.equal(existsSync(join(base, 'app/app.json')), true);
   await uninstall(options);
   assert.equal(existsSync(base), false);
 });
