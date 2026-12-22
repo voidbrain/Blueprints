@@ -65,19 +65,22 @@ export function sha256Of(bytes: Buffer): string {
   return `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 }
 
+// Why a printed row's reference is not a printed part of the library, or undefined.
+export function printedPartProblem(ref: string, parts: Map<string, Part>): string | undefined {
+  const { id, revision } = splitPartRef(ref);
+  const part = parts.get(id);
+  if (!part) return `unknown part "${id}"`;
+  if (revision > part.revisions.length) return `part "${id}" has no revision ${revision}`;
+  if (part.process === 'milled') return `part "${id}" is milled, not printed`;
+  return undefined;
+}
+
 // Checks every printed row against the parts library.
 function checkBomParts(bom: Bom, parts: Map<string, Part>, label: string, problems: Problems): void {
   bom.rows.forEach((row, i) => {
     if (row.kind !== 'printed') return;
-    const { id, revision } = splitPartRef(row.part);
-    const part = parts.get(id);
-    if (!part) {
-      problems.push(`${label}: rows[${i}].part: unknown part "${id}"`);
-    } else if (revision > part.revisions.length) {
-      problems.push(`${label}: rows[${i}].part: part "${id}" has no revision ${revision}`);
-    } else if (part.process === 'milled') {
-      problems.push(`${label}: rows[${i}].part: part "${id}" is milled, not printed`);
-    }
+    const why = printedPartProblem(row.part, parts);
+    if (why) problems.push(`${label}: rows[${i}].part: ${why}`);
   });
 }
 

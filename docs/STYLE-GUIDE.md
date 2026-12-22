@@ -2,7 +2,7 @@
 
 How the product looks and talks, and how this repository's documents are written. Read it before changing UI (templates, component styles, global styles, user-facing text). The values live in code: Blueprints defines no tokens of its own; its page (F-004) will use 🧱 Bricks' tokens and themes (`@voidbrain/bricks`, its `docs/STYLE-GUIDE.md`). When this guide and the code disagree, the code is what ships: fix whichever is wrong and record the discrepancy in the backlog if it is not fixed in the same change.
 
-Blueprints is the owner's workbench for designs: a blueprint's parts list, files, wiring and notes, read by people and by agents. The page (F-004) is an Angular app in `web/`, built from 🧱 Bricks parts in Bricks' look; Blueprints adds no art direction of its own. Since F-004-T06 the shell and one empty blueprint page ship, in Bricks' `plain` theme (`data-bx-theme` on `<html>` in `web/src/index.html`) until Bricks' Blueprint theme arrives (F-004-T05).
+Blueprints is the owner's workbench for designs: a blueprint's parts list, files, wiring and notes, read by people and by agents. The page (F-004) is an Angular app in `web/`, built from 🧱 Bricks parts in Bricks' look; Blueprints adds no art direction of its own. Since F-004-T01 the shell and the blueprint page ship, in Bricks' `plain` theme (`data-bx-theme` on `<html>` in `web/src/index.html`) until Bricks' Blueprint theme arrives (F-004-T05).
 
 ## Documentation ownership
 
@@ -44,7 +44,7 @@ Bricks' spacing and layout foundations.
 Each Blueprints component composed from Bricks parts gets one short entry here when it ships.
 
 - **Shell** (`web/src/app/app.ts`): a header with the product name and one `main` landmark holding the routed page; spacing and border from Bricks tokens.
-- **Blueprint page** (`web/src/app/blueprint-page.ts`): the page title (`h1`) and Bricks' `bx-empty-state` until a blueprint is open (F-004-T01 adds the parts list, notes and files).
+- **Blueprint page** (`web/src/app/blueprint-page.ts`): Bricks' `bx-empty-state` and the blueprints to open until one is open; then `bx-status-row` (name, state and version, counts, Save), and a `bx-card` each for the parts list (`bx-edit-table`) and the notes (`bx-markdown-editor`). A frozen version shows a `bx-data-table` and the notes as text. What happened is one quiet line under the header; what must be corrected is a list there, naming row and column.
 
 <!-- harness: one short entry per shared component: what it is for, its source file, its variants, what not to do. Each entry is a file of its own, docs/style-guide/entries/<slug>.md holding one list item (`npm run new -- style-entry --name N --text T`), so parallel PRs that add or change entries do not edit the same file; they show at the line below in name order, and `npm run new -- style-guide` prints the guide with them. Split a long one into docs/style-guide/<Component>.md. -->
 
@@ -61,6 +61,8 @@ Blueprints draws every family with 🧱 Bricks parts; Bricks keeps the family li
 | Family | Shared part | Sizes or variants | Local exception |
 |---|---|---|---|
 | Empty state | Bricks `bx-empty-state` (`@voidbrain/bricks/patterns`) | title and hint | none |
+| Table | Bricks `bx-edit-table` to edit (`@voidbrain/bricks/components`), `bx-data-table` to read (`@voidbrain/bricks/patterns`) | one size each | none |
+| Group of things | Bricks `bx-card` | with a heading | none |
 
 ## Accessibility
 

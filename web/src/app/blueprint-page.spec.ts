@@ -1,13 +1,139 @@
-import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import type { PageData } from '../../../src/page-types';
 import { BlueprintPage } from './blueprint-page';
 
+const PAGE: PageData = {
+  blueprint: 'trail-rover',
+  name: 'Trail rover',
+  version: '2',
+  status: 'draft',
+  parts: 1,
+  files: 3,
+  saved: '2026-12-22T10:00:00.000Z',
+  base: 'sha256:invented',
+  notes: '# Build order',
+  rows: [{ row: 0, part: 'Gear motor', quantity: 4, supplier: 'Example Motors', link: '', owned: 4 }],
+};
+const URL = '/api/blueprints/trail-rover';
+
 describe('BlueprintPage', () => {
-  it('is empty until a blueprint is open, and says what to do', async () => {
+  let http: HttpTestingController;
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+  afterEach(() => http.verify());
+
+  async function open(page: PageData): Promise<ComponentFixture<BlueprintPage>> {
     const fixture = TestBed.createComponent(BlueprintPage);
+    fixture.componentRef.setInput('blueprint', page.blueprint);
+    TestBed.tick();
+    http.expectOne(URL).flush(page);
+    await fixture.whenStable();
+    return fixture;
+  }
+  const button = (element: HTMLElement, name: string) =>
+    [...element.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+  const type = (input: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  };
+
+  it('is empty until a blueprint is open, and lists the ones to open', async () => {
+    const fixture = TestBed.createComponent(BlueprintPage);
+    TestBed.tick();
+    http.expectOne('/api/blueprints').flush([{ blueprint: 'trail-rover', name: 'Trail rover' }]);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('h1')?.textContent).toBe('Blueprint');
     expect(element.textContent).toContain('No blueprint open');
     expect(element.textContent).toContain('Pick a blueprint to see its parts list, files and notes.');
+    expect(element.querySelector('a')?.getAttribute('href')).toBe('/b/trail-rover');
+  });
+
+  it('shows the parts list and the notes, and saves both', async () => {
+    const fixture = await open(PAGE);
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelectorAll('h1').length).toBe(1);
+    expect(element.querySelector('h1')?.textContent).toBe('Trail rover');
+    expect(element.textContent).toContain('Draft, version 2');
+    expect(element.textContent).toContain('1 part, 3 files');
+    type(element.querySelector('[aria-label="Qty, row 1"]')!, '6');
+    type(element.querySelector('textarea')!, 'Motors first');
+    await fixture.whenStable();
+    expect(element.textContent).toContain('Not saved yet');
+    button(element, 'Save')?.click();
+    const put = http.expectOne(URL);
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual({
+      version: '2',
+      base: PAGE.base,
+      notes: 'Motors first',
+      rows: [{ ...PAGE.rows[0], quantity: 6 }],
+    });
+    put.flush({ ...PAGE, base: 'next', notes: 'Motors first', rows: [{ ...PAGE.rows[0], quantity: 6 }] });
+    await fixture.whenStable();
+    expect(element.querySelector('[role=status].page-note')?.textContent).toContain('Saved');
+    // the saved count no longer covers six, and the page says so
+    expect(element.querySelector<HTMLInputElement>('[aria-label="Owned, row 1"]')?.checked).toBe(false);
+  });
+
+  it('keeps what was typed when a save is refused, and says why', async () => {
+    const fixture = await open(PAGE);
+    const element: HTMLElement = fixture.nativeElement;
+    type(element.querySelector('[aria-label="Part, row 1"]')!, '');
+    await fixture.whenStable();
+    button(element, 'Save')?.click();
+    http.expectOne(URL).flush({ error: 'Row 1, Part: write a part' }, { status: 400, statusText: 'Bad Request' });
+    await fixture.whenStable();
+    expect(element.querySelector('.page-errors')?.textContent).toContain('Row 1, Part: write a part');
+    expect(element.querySelector<HTMLInputElement>('[aria-label="Part, row 1"]')?.value).toBe('');
+  });
+
+  it('does not save past a link the table marks as wrong', async () => {
+    const fixture = await open(PAGE);
+    const element: HTMLElement = fixture.nativeElement;
+    type(element.querySelector('[aria-label="Link, row 1"]')!, 'nowhere');
+    await fixture.whenStable();
+    button(element, 'Save')?.click();
+    await fixture.whenStable();
+    expect(element.querySelector('.page-errors')?.textContent).toContain('Correct the marked link');
+  });
+
+  it('does not save past a number that is only half typed', async () => {
+    const fixture = await open(PAGE);
+    const element: HTMLElement = fixture.nativeElement;
+    // "4e" in a browser: the cell has no value and says so in its validity
+    const cell = element.querySelector<HTMLInputElement>('[aria-label="Qty, row 1"]')!;
+    Object.defineProperty(cell, 'validity', { value: { badInput: true } });
+    cell.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(element.querySelector('.page-note')?.textContent).toContain('Not saved yet');
+    button(element, 'Save')?.click();
+    await fixture.whenStable();
+    expect(element.querySelector('.page-errors')?.textContent).toContain('Qty, row 1: not a number');
+  });
+
+  it('shows a frozen version without anything to edit', async () => {
+    const fixture = await open({ ...PAGE, status: 'frozen' });
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.textContent).toContain('Frozen, version 2');
+    expect(element.textContent).toContain('Gear motor');
+    expect(element.querySelector('input, textarea')).toBeNull();
+    expect(button(element, 'Save')).toBeUndefined();
+  });
+
+  it('says how to start the service when it does not answer', async () => {
+    const fixture = TestBed.createComponent(BlueprintPage);
+    fixture.componentRef.setInput('blueprint', 'trail-rover');
+    TestBed.tick();
+    http.expectOne(URL).error(new ProgressEvent('error'));
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Could not reach the blueprint service');
   });
 });
