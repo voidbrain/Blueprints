@@ -244,3 +244,60 @@ test('a connector pad without a position is left out of the connector and named'
   assert.deepEqual(wiring.parts[0]!.pads[2], { id: 'p3', label: 'GND', side: 'front' });
   assert.equal(parseWiring(wiring).ok, true);
 });
+
+// B-010: the page's `wireColor` can hold what a pad does (power, ground, uart-tx) instead of a colour.
+test('a pad’s function is never stored as a colour; the wire gets its kind when both ends give the same', () => {
+  const toy = (id: string, category: string, pads: [string, string, string][]) => ({
+    id,
+    name: `Toy ${id}`,
+    category,
+    pads: pads.map(([padId, label, wireColor]) => ({ ...pad(padId, label), wireColor })),
+  });
+  const one = toy('one', 'fc', [
+    ['a', 'J1', 'power'],
+    ['b', 'J2', 'uart-tx'],
+    ['c', 'J3', 'ground'],
+    ['d', 'J4', 'unknown'],
+    ['e', 'GND', 'power'],
+    ['f', 'J6', '#FF8800'],
+    ['g', 'J7', 'sideways'],
+  ]);
+  const two = toy('two', 'gps', [
+    ['a', 'K1', 'power'],
+    ['b', 'K2', 'uart-rx'],
+    ['c', 'K3', 'signal'],
+    ['d', 'K4', 'unknown'],
+    ['e', 'GND', 'power'],
+    ['f', 'K6', 'Red'],
+    ['g', 'K7', 'power'],
+  ]);
+  const build = {
+    placements: [
+      { id: 'u1', partId: 'one' },
+      { id: 'u2', partId: 'two' },
+    ],
+    wires: [...'abcdefg'].map((padId) => ({
+      from: { placementId: 'u1', padId },
+      to: { placementId: 'u2', padId },
+    })),
+  };
+  const html = `<script>self.__next_f.push(${JSON.stringify([1, `1:${JSON.stringify([build, one, two])}\n`])})</script>`;
+  const { wiring, skipped } = importDiyfpv(html);
+  assert.deepEqual(
+    wiring.parts.map((part) => part.pads.map((p) => p.wireColor)),
+    [
+      [undefined, undefined, undefined, undefined, undefined, '#FF8800', undefined],
+      [undefined, undefined, undefined, undefined, undefined, 'Red', undefined],
+    ],
+  );
+  // c: the ends differ; d: the page does not know; e: the page says power, the names say ground; g: one end only.
+  assert.deepEqual(
+    wiring.wires.map((w) => w.kind),
+    ['plus', 'signal', undefined, undefined, undefined, undefined, undefined],
+  );
+  assert.deepEqual(skipped, [
+    'fc pad g: "sideways" is neither a colour nor a known function, left out',
+    'wire 5: the page says plus, the pad names say ground; no kind written',
+  ]);
+  assert.equal(parseWiring(wiring).ok, true);
+});

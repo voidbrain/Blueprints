@@ -125,3 +125,47 @@ test('blueprint_drawing: a version without a layout gives the wiring alone; with
   assert.equal(none.content[0]!.text, 'toy-quad 1.0 has no wiring.json');
   assert.match((await drawing({}, {})).content[0]!.text, /^blueprint: required/);
 });
+
+// Every name the rules call certain, by kind: a new certain name joins this list.
+const CERTAIN: Record<string, string[]> = {
+  plus: ['+', 'B+', 'V+', '5V', '+5V', '3.3V', '3V3', 'BAT', 'BAT+', 'VBAT', 'VCC', 'VIN', 'VDD'],
+  ground: ['-', 'B-', 'GND', 'GND2', 'GROUND'],
+  signal: [
+    ...['RX', 'TX', 'RX1', 'TX1', 'R4', 'T4', 'SDA', 'SCL', 'CUR', 'CURR', 'CURRENT', 'TLM', 'TELEM', 'SBUS'],
+    ...['BZ-', 'BUZ', 'BUZ-', 'BUZZ', 'BUZZ-', 'LED', 'RSSI'],
+  ],
+  motor: ['M1A', 'M2B', 'M4C'],
+};
+const SHORT = ['V', 'G', 'DA', 'CL', 'R', 'T', 'A', 'B', 'C', '1', 'M1', 'S1'];
+
+test('no guess: two certain names of different kinds are never settled, whichever end comes first', () => {
+  const names = Object.entries(CERTAIN).flatMap(([kind, labels]) => labels.map((label) => ({ kind, label })));
+  for (const a of names) {
+    for (const b of names) {
+      const expected = a.kind === b.kind ? a.kind : 'unsure';
+      assert.equal(kindOf(`esc ${a.label}`, `gps ${b.label}`), expected, `${a.label} to ${b.label}`);
+    }
+  }
+});
+
+test('no guess: short names alone, and a certain name beside an unknown one, stay unsure', () => {
+  for (const a of SHORT) for (const b of SHORT) assert.equal(kindOf(`esc ${a}`, `gps ${b}`), 'unsure', `${a} to ${b}`);
+  for (const label of Object.values(CERTAIN).flat()) {
+    assert.equal(kindOf(`esc ${label}`, 'gps J9'), 'unsure', label);
+    assert.equal(kindOf('gps J9', `esc ${label}`), 'unsure', label);
+  }
+});
+
+test('no guess: a short name never takes a kind it cannot mean', () => {
+  assert.equal(kindOf('esc V', 'gps GND'), 'unsure');
+  assert.equal(kindOf('esc G', 'gps 5V'), 'unsure');
+  assert.equal(kindOf('esc C', 'gps 5V'), 'unsure');
+  assert.equal(kindOf('esc T', 'gps GND'), 'unsure');
+});
+
+test('no guess: a motor’s pad is a phase only by a phase’s name', () => {
+  assert.equal(kindOf('motor-1 GND', 'esc M1A'), 'unsure');
+  assert.equal(kindOf('motor-1 GND', 'esc GND'), 'ground');
+  assert.equal(kindOf('motor-1 J9', 'esc M1A'), 'unsure');
+  assert.equal(kindOf('motor-1 2', 'esc A'), 'motor');
+});
