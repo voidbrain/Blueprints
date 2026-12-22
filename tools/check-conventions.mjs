@@ -264,8 +264,11 @@ for (const file of app.filter((f) => f.endsWith('.ts'))) {
 const registry = join(root, 'docs/entities.json');
 if (existsSync(registry)) {
   let entities = null;
+  let allow;
   try {
-    entities = JSON.parse(readFileSync(registry, 'utf8')).entities;
+    const doc = JSON.parse(readFileSync(registry, 'utf8'));
+    entities = doc.entities;
+    allow = doc.allow;
   } catch {
     // named below
   }
@@ -319,6 +322,159 @@ if (existsSync(registry)) {
               m.index,
               `${m[2]} defines ${e.id} again: import it from ${e.file} (docs/entities.json)`,
             );
+      }
+    }
+
+    // F-157-T01: completeness. A shared thing is an exported type, interface or class, or a module, that two or more
+    // pages (app source files) import; a function or constant never is (owner 2026-12-19). Each must be listed (an entity's names, or its file) or allow-listed
+    // (docs/entities.json `allow`: name or module, file, reason), so the registry cannot silently miss one.
+    const sourceFile = (p) => typeof p === 'string' && app.includes(join(root, p));
+    const allowList = allow ?? [];
+    if (
+      !Array.isArray(allowList) ||
+      allowList.some(
+        (a) =>
+          !a ||
+          typeof a !== 'object' ||
+          (typeof a.name === 'string'
+            ? !IDENT.test(a.name)
+            : typeof a.module !== 'string' || !a.module.trim()) ||
+          !sourceFile(a.file) ||
+          typeof a.reason !== 'string' ||
+          !a.reason.trim(),
+      )
+    )
+      problems.push(
+        'docs/entities.json allow: each entry needs a name or module, a file (a source file) and a reason',
+      );
+    else {
+      const ownFiles = entities.map((e) => e.file).filter((f) => typeof f === 'string');
+      const listedFiles = new Set(
+        [...ownFiles, ...allowList.filter((a) => a.name === undefined).map((a) => a.file)].map(
+          (f) => join(root, f),
+        ),
+      );
+      const listedNames = new Set(
+        entities
+          .flatMap((e) => (Array.isArray(e.names) ? e.names : []))
+          .filter((n) => typeof n === 'string'),
+      );
+      const allowedNames = new Set(
+        allowList
+          .filter((a) => a.name !== undefined)
+          .map((a) => `${join(root, a.file)}\0${a.name}`),
+      );
+      const tsApp = app.filter((f) => f.endsWith('.ts'));
+      const resolveImport = (from, spec) => {
+        // an explicit .ts extension is the file as written; a .js one names its .ts source
+        const written = join(dirname(from), spec);
+        const base = written.replace(/\.[mc]?js$/, '');
+        return [written, `${base}.ts`, join(base, 'index.ts')].find((f) => tsApp.includes(f));
+      };
+      // file\0name (name * : the module as a whole, by a default or namespace import) -> the pages importing it
+      const importers = new Map();
+      // comments blanked (line breaks kept): an apostrophe in one inside the braces is not a quote; a string is
+      // matched first and kept, so a comment opener inside it opens none (B-215-T02)
+      const blankComments = (code) =>
+        code.replace(
+          /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
+          (m) => (m[0] === '/' ? m.replace(/[^\n]/g, ' ') : m),
+        );
+      // whether a module declares a shared thing: an exported type, interface or class, its default export included,
+      // declared there or by name below (`export default Name;`)
+      const KIND = '(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)';
+      const declaresType = (code) => {
+        if (new RegExp(`^\\s*export\\s+(?:default\\s+)?${KIND}[\\s{]`, 'm').test(code)) return true;
+        const name = code.match(/^\s*export\s+default\s+(\w+)\s*;?\s*$/m)?.[1];
+        return !!name && new RegExp(`^\\s*${KIND}\\s+${name}\\b`, 'm').test(code);
+      };
+      for (const page of tsApp)
+        for (const m of blankComments(text[page]).matchAll(
+          /import\s+(?:type\s+)?([^;'"]*?)\s*from\s*['"](\.[^'"]*)['"]/g,
+        )) {
+          const target = resolveImport(page, m[2]);
+          if (!target || target === page) continue;
+          const names = (m[1].match(/\{([^}]*)\}/)?.[1] ?? '')
+            .split(',')
+            .map(
+              (n) =>
+                n
+                  .trim()
+                  .replace(/^type\s+/, '')
+                  .split(/\s+as\s+/)[0],
+            )
+            // only a name goes on (a comment in the braces does not): it is put into a regular expression below
+            .filter((n) => IDENT.test(n));
+          if (m[1].replace(/\{[^}]*\}/, '').replace(/[\s,]/g, '')) names.push('*');
+          for (const n of names) {
+            const key = `${target}\0${n}`;
+            importers.set(key, (importers.get(key) ?? new Set()).add(page));
+          }
+        }
+      // F-157-T02: a name is followed through `export [type] { X [as Y] } from` barrels to the file that declares it
+      const declared = (file, name, seen = new Set()) => {
+        if (seen.has(`${file}\0${name}`)) return null;
+        seen.add(`${file}\0${name}`);
+        const code = blankComments(text[file]);
+        const declaration = code.match(
+          new RegExp(
+            `^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`,
+            'm',
+          ),
+        );
+        if (declaration)
+          return { file, name, index: declaration.index + declaration[0].indexOf('export') };
+        for (const m of code.matchAll(
+          /^\s*export\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"](\.[^'"]*)['"]/gm,
+        )) {
+          const target = resolveImport(file, m[2]);
+          if (!target) continue;
+          for (const item of m[1].split(',')) {
+            const [local, exported = local] = item
+              .trim()
+              .replace(/^type\s+/, '')
+              .split(/\s+as\s+/);
+            if (exported === name && IDENT.test(local)) {
+              const found = declared(target, local, seen);
+              if (found) return found;
+            }
+          }
+        }
+        return null;
+      };
+      const shared = new Map();
+      for (const [key, importing] of importers) {
+        const [at, imported] = key.split('\0');
+        // a module imported whole counts only when it declares a type, interface or class; a function-only one never
+        const found =
+          imported === '*'
+            ? declaresType(blankComments(text[at]))
+              ? { file: at, name: '*', index: 0 }
+              : null
+            : declared(at, imported);
+        if (!found) continue;
+        const id = `${found.file}\0${found.name}`;
+        const entry = shared.get(id) ?? { ...found, pages: new Set() };
+        for (const p of importing) entry.pages.add(p);
+        shared.set(id, entry);
+      }
+      for (const { file, name, index, pages } of shared.values()) {
+        if (pages.size < 2) continue;
+        const key = `${file}\0${name}`;
+        if (
+          listedFiles.has(file) ||
+          (name !== '*' && (listedNames.has(name) || allowedNames.has(key)))
+        )
+          continue;
+        const list = [...pages]
+          .map((p) => relative(root, p).split(sep).join('/'))
+          .sort()
+          .join(', ');
+        report(
+          file,
+          index,
+          `${name === '*' ? 'this module' : name} is imported by ${pages.size} pages (${list}) and is neither in docs/entities.json entities nor in its allow list: list it under an entity (file, names) or allow it with a reason`,
+        );
       }
     }
   }
@@ -439,14 +595,22 @@ if (ui.roles !== undefined) {
           `conventions.uiExceptions: ${e.file} builds no ${e.role} the role map lists: remove the exception`,
         );
   // F-139-T04: with docs/ui-baseline.json the hand-built roles, and --bx- token assignments outside
-  // conventions.uiTokenMap (the one token map), are counted per file and held to the baseline, which only goes down: a
+  // conventions.uiTokenMap (the token sources), are counted per file and held to the baseline, which only goes down: a
   // count above it fails, and a lower total fails until --baseline rewrites the file in the same PR. --baseline refuses
   // a role whose total rose, so hand-built code may move between files but never grow; without a file it writes the
-  // first one.
+  // first one. B-198-T01: uiTokenMap is a file or a list; an entry ending in / covers every file under that folder.
   if (ledger && roles) {
-    const tokenMap = conventions.uiTokenMap;
-    if (tokenMap !== undefined && (badPath(tokenMap) || !existsSync(join(root, tokenMap))))
-      problems.push('conventions.uiTokenMap must name a file inside the repository');
+    const raw = conventions.uiTokenMap;
+    const entries = raw === undefined ? [] : [raw].flat();
+    const tokenSource = (entry) => {
+      if (badPath(entry) || !existsSync(join(root, entry))) return false;
+      return entry.endsWith('/')
+        ? statSync(join(root, entry)).isDirectory()
+        : statSync(join(root, entry)).isFile();
+    };
+    if ((raw !== undefined && !entries.length) || !entries.every(tokenSource))
+      problems.push('conventions.uiTokenMap must name a file or folder inside the repository');
+    const tokenMap = entries.filter((entry) => typeof entry === 'string');
     const styled = SOURCE_DIRS.flatMap((dir) =>
       existsSync(join(root, dir))
         ? readdirSync(join(root, dir), { recursive: true })
@@ -463,7 +627,8 @@ if (ui.roles !== undefined) {
     );
     for (const file of styled) {
       const rel = relative(root, file).split(sep).join('/');
-      if (rel === tokenMap) continue;
+      if (tokenMap.some((entry) => (entry.endsWith('/') ? rel.startsWith(entry) : rel === entry)))
+        continue;
       const n = (readFileSync(file, 'utf8').match(/--bx-[\w-]+\s*:/g) ?? []).length;
       if (n) (counts[rel] ??= {}).tokens = { n, part: 'the token map (conventions.uiTokenMap)' };
     }
