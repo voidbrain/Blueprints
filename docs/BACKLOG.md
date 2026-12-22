@@ -1,10 +1,10 @@
 # <a id="top"></a>🏗️ Blueprints backlog
 
-Current work ledger, reviewed 21 December 2026 against main `6a297c6`. PR #79, records only. Since 34a61f6: #75, #74 and #73 merged on green CI (#75: B-005 audit evidence; #74: F-005-T01 records; #73: F-025 records). Main CI green on every completed run since 2026-12-16 (11 of 11), so no flake history blocks a closure.
+Current work ledger, reviewed 22 December 2026 against main `9f6524a`. Closing sweep #97, records only: #76 to #95 merged on green CI (#78 is still open; trains #82, #87 and #90 included); B-006, B-007, F-026-T02 and F-026-T05 closed.
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 22.75 h agent + 4 h owner across 30 open steps of 9 features and 1 other record. Generated from the task files.
+**Remaining effort:** 20 h agent + 4 h owner across 28 open steps of 9 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -147,97 +147,54 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-006"></a>[🐞 B-006](#top)
+### <a id="f-005"></a>[✨ F-005](#top)
 
-**A temporary file left by a crash blocks storing the same bytes again**
+**Wiring and top view: wiring.json, layout.json, the DIYFPV import and the blueprint_drawing tool**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 4.5 h agent + 0.75 h owner | [F-004-T01](#f-004-t01) | [F-026-T04](#f-026-t04) | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: all steps closed; verify and close the record.
+💻 **→** Next: F-005-T01 — wiring.json and layout.json (stacks, positions m1 to m4); DIYFPV import of the AOS 5 v5.1 build (Implemented; verification pending).
 
 | | |
 |---|---|
-| **Issue** | storedName in src/files.ts takes the first files-folder entry that starts with '<sha256 hex>.', so a '<hex>.<ext>.<pid>.tmp' left by a crash during writeAtomic (or a restore copy in src/backup.ts) counts as the stored file: putBytes then refuses every later upload_file or revise_model of those bytes ('does not match its hash'), and purge_file of that hash deletes the temporary file and reports the bytes purged. Found by the 2026-12-20 audit. |
-| **Reproduce** | Files folder holding only '<hex>.stl.4242.tmp' with partial bytes; uploadFile of the bytes whose hash is <hex> fails with '<hex>.stl.4242.tmp in the files folder does not match its hash' (audit probe, 2026-12-20, main 34a61f6) |
-| **Check** | storedName matches only '<64 hex>.<plain ext>' names; a test with a leftover '.tmp' next to no stored file uploads the bytes, and purge_file of a hash held only by a '.tmp' says the bytes are not in the files folder |
+| **Issue** | The blueprint supplies the drawing for a build's view (owner 2026-12-03): parts, pads, wires and positions. None of it is stored yet, and the AOS 5 v5.1 wiring exists only on the owner's DIYFPV build page. |
+| **Reproduce** | No `wiring.json`, `layout.json`, import or `blueprint_drawing` tool exists. |
+| **Check** | `wiring.json` (parts, pads with labels, wires pad to pad) and `layout.json` (positions, stacks, motors m1 to m4 in Betaflight order) validate; the AOS 5 v5.1 build is imported from DIYFPV into the private data repository; `blueprint_drawing` returns both; the page shows the wiring and top views. |
 
-**Steps**
+**Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-005-t01"></a>F-005-T01 — wiring.json and layout.json (stacks, positions m1 to m4); DIYFPV import of the AOS 5 v5.1 build | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-005-T02](#f-005-t02), [F-005-T03](#f-005-t03), [F-005-T06](#f-005-t06) | app | 🤖 | [PR #23](https://github.com/voidbrain/Blueprints/pull/23) schemas part, aircraft convention; the DIYFPV import is still open; [PR #48](https://github.com/voidbrain/Blueprints/pull/48) DIYFPV export and terms checked; the import waits on the owner's saved build page; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: waits on the owner's saved build page; [PR #74](https://github.com/voidbrain/Blueprints/pull/74); [PR #81](https://github.com/voidbrain/Blueprints/pull/81) set ready after F-005-T05; [PR #83](https://github.com/voidbrain/Blueprints/pull/83) DIYFPV import; layout from --motors; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 |
+| 🟡 Medium | <a id="f-005-t02"></a>F-005-T02 — blueprint&#95;drawing read tool and the wiring and top views on the page | 2 h | 0 h | 2 h | Planned | [F-005-T01](#f-005-t01), [F-004-T01](#f-004-t01) | [F-005-T04](#f-005-t04) | app | ⏳ 🤖 | — |
+| 🟢 Small | <a id="f-005-t03"></a>F-005-T03 — Owner: check the DIYFPV import of the AOS 5 v5.1 build (stacks, positions m1 to m4) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T01](#f-005-t01) | — | app | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
+| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner: check the wiring and top views on the page | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T02](#f-005-t02) | — | app | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
+| 🟢 Small | <a id="f-005-t06"></a>F-005-T06 — Owner: give what the DIYFPV page lacks for AOS 5 v5.1 (title, frame motor offsets, props, battery, stack order) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T01](#f-005-t01) | [F-026-T04](#f-026-t04) | app | ⏳ 🧑‍🔧 | [PR #83](https://github.com/voidbrain/Blueprints/pull/83) recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded |
+| 🔴 Large | **Total** | 4.5 h (2 of 6 steps) | 0 h (0 of 6 steps recorded) | 4.5 h agent + 0.75 h owner | 1 of 6 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
-| — | <a id="b-006-t01"></a>B-006-T01 — storedName ignores temporary files, failing test first | — | 0 h | Completed | [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #76](https://github.com/voidbrain/Blueprints/pull/76) opened by NERV; [PR #80](https://github.com/voidbrain/Blueprints/pull/80) derived closing 2026-12-21 |
+| — | <a id="f-005-t05"></a>F-005-T05 — Owner: save the AOS 5 v5.1 DIYFPV build page into the private folder | — | 0 h | Completed | [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #81](https://github.com/voidbrain/Blueprints/pull/81) closed: page saved in the private folder |
 
 </details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-006.md)
+[Full notes & evidence](work/records/F-005.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-006-T01: [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #76](https://github.com/voidbrain/Blueprints/pull/76) opened by NERV; [PR #80](https://github.com/voidbrain/Blueprints/pull/80) derived closing 2026-12-21. — |
+| PR / evidence | Steps: F-005-T01: [PR #23](https://github.com/voidbrain/Blueprints/pull/23) schemas part, aircraft convention; the DIYFPV import is still open; [PR #48](https://github.com/voidbrain/Blueprints/pull/48) DIYFPV export and terms checked; the import waits on the owner's saved build page; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: waits on the owner's saved build page; [PR #74](https://github.com/voidbrain/Blueprints/pull/74); [PR #81](https://github.com/voidbrain/Blueprints/pull/81) set ready after F-005-T05; [PR #83](https://github.com/voidbrain/Blueprints/pull/83) DIYFPV import; layout from --motors; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 · F-005-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-005-T04: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-005-T05: [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #81](https://github.com/voidbrain/Blueprints/pull/81) closed: page saved in the private folder · F-005-T06: [PR #83](https://github.com/voidbrain/Blueprints/pull/83) recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded. — |
 | Components | — |
 | Decisions | — |
-| Opened | 2026-12-20 |
+| Opened | 2026-12-10 |
 | Verification | Pending |
-| Reviewed | 2026-12-20 |
-
-</details>
-
----
-
-### <a id="b-007"></a>[🐞 B-007](#top)
-
-**unlinkFile writes the part it read before the approval, losing a revision added meanwhile**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | unlinkFile in src/files.ts reads part.json, awaits store.approve, then writes that copy back; uploadFile and uploadModel re-read after the approval and refuse when the part changed, unlinkFile does not. With an approval that waits (the files.ts contract: a card the owner answers), a revision added while the card is open is lost. Through src/mcp-writes.ts the approval resolves at once, so the MCP tools do not reach it today. Found by the 2026-12-20 audit. |
-| **Reproduce** | Part with one revision of two files; unlinkFile with an approval held open; uploadFile adds revision 2; the approval resolves: part.json has 1 revision again (audit probe, 2026-12-20, main 34a61f6) |
-| **Check** | unlinkFile re-reads the part after the approval and refuses when it changed, as uploadFile does; a test with a held approval and an upload in between keeps revision 2 |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-007-t01"></a>B-007-T01 — unlinkFile re-reads the part after the approval, failing test first | — | 0 h | Completed | [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #77](https://github.com/voidbrain/Blueprints/pull/77) opened by NERV; [PR #80](https://github.com/voidbrain/Blueprints/pull/80) derived closing 2026-12-21 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-007.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-007-T01: [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #77](https://github.com/voidbrain/Blueprints/pull/77) opened by NERV; [PR #80](https://github.com/voidbrain/Blueprints/pull/80) derived closing 2026-12-21. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
+| Reviewed | 2026-12-10 |
 
 </details>
 
@@ -294,6 +251,58 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-026"></a>[✨ F-026](#top)
+
+**Wiring questions answered from the blueprint: the diagram kept (pad sides, order) and a wiring_lookup tool**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h agent + 0.25 h owner | [F-005-T06](#f-005-t06) | — | 🤖 | ⏳ 🧑‍🔧 | — |
+
+💻 **→** Next: F-026-T03 — Gauntlet cases for wiring&#95;lookup in Italian and English, with the owner's two questions word for word (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-21 in chat: "wiring diagram is useful too and should be kept", with questions to answer from the blueprint: "mostrami le connessioni tra fc e gps", "l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer?", "and more". wiring.json keeps only pads and wires (F-005-T01), and src/mcp.ts has no wiring tool (blueprint_lookup, bom_check, part_file). |
+| **Reproduce** | wiring.json has no pad side, position or connector order; no MCP tool answers the wires between two parts. |
+| **Check** | wiring.json keeps each pad's side, position and connector order, validated; wiring_lookup answers the connections between two parts and a connector's pads left to right; Gauntlet cases in Italian and English; the owner's two questions answered right in a NERV chat. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-026-t03"></a>F-026-T03 — Gauntlet cases for wiring&#95;lookup in Italian and English, with the owner's two questions word for word | 1 h | 0 h | 1 h | Planned | — | — | app | 🤖 | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded |
+| 🟢 Small | <a id="f-026-t04"></a>F-026-T04 — 🧑 Owner: ask the two wiring questions in a NERV chat; the answers match the diagram | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T06](#f-005-t06) | — | app | ⏳ 🧑‍🔧 | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) left-to-right assumption to confirm; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 |
+| 🟢 Small | **Total** | 7.25 h (4 of 5 steps) | 0 h (0 of 5 steps recorded) | 1 h agent + 0.25 h owner | 3 of 5 completed | | | | | |
+
+<details><summary>Done steps (3)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-026-t01"></a>F-026-T01 — The DIYFPV import keeps the diagram: each pad's side, position in its part and connector order; wiring schema and parseWiring extended | 3 h | 0 h | Completed | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) dependsOn: F-005-T01 dropped; [PR #88](https://github.com/voidbrain/Blueprints/pull/88) ready; [PR #92](https://github.com/voidbrain/Blueprints/pull/92) diagram kept; #83 review fixes; [PR #93](https://github.com/voidbrain/Blueprints/pull/93) closed |
+| — | <a id="f-026-t02"></a>F-026-T02 — wiring&#95;lookup MCP tool: connections between two parts, and a connector's pads left to right | 2.5 h | 0 h | Completed | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #93](https://github.com/voidbrain/Blueprints/pull/93) ready; [PR #94](https://github.com/voidbrain/Blueprints/pull/94) wiring&#95;lookup; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 |
+| — | <a id="f-026-t05"></a>F-026-T05 — Store the iFlight Blitz Mini F7 wiring diagram by hash and record the FC and ESC pad groups and their order it shows, for the wiring answers | 0.75 h | 0 h | Completed | [PR #89](https://github.com/voidbrain/Blueprints/pull/89) recorded; [PR #91](https://github.com/voidbrain/Blueprints/pull/91) implemented in blueprints-data, recorded; [PR #95](https://github.com/voidbrain/Blueprints/pull/95) implemented, recorded; blueprints-data#24; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-026.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-026-T01: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) dependsOn: F-005-T01 dropped; [PR #88](https://github.com/voidbrain/Blueprints/pull/88) ready; [PR #92](https://github.com/voidbrain/Blueprints/pull/92) diagram kept; #83 review fixes; [PR #93](https://github.com/voidbrain/Blueprints/pull/93) closed · F-026-T02: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #93](https://github.com/voidbrain/Blueprints/pull/93) ready; [PR #94](https://github.com/voidbrain/Blueprints/pull/94) wiring&#95;lookup; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 · F-026-T03: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded · F-026-T04: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) left-to-right assumption to confirm; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 · F-026-T05: [PR #89](https://github.com/voidbrain/Blueprints/pull/89) recorded; [PR #91](https://github.com/voidbrain/Blueprints/pull/91) implemented in blueprints-data, recorded; [PR #95](https://github.com/voidbrain/Blueprints/pull/95) implemented, recorded; blueprints-data#24; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-21 |
+| Verification | Pending |
+| Reviewed | 2026-12-21 |
+
+</details>
+
+---
+
 ### <a id="f-003"></a>[✨ F-003](#top)
 
 **The files folder: files by SHA-256, never overwritten, gated writes and a nightly checked copy**
@@ -314,8 +323,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-003-t02"></a>F-003-T02 — Nightly copy to the off-host folders, checked by hash; restore drill | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-003-T03](#f-003-t03), [F-003-T04](#f-003-t04) | designs-and-mcp | 🤖 | [PR #24](https://github.com/voidbrain/Blueprints/pull/24); [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21 |
-| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Write the launchd job for the nightly copy to iCloud Drive (NERV-backups/blueprints), not loaded | 0.25 h | 0 h | 0.25 h | Implemented; verification pending | [F-003-T02](#f-003-t02) | [F-003-T05](#f-003-t05) | designs-and-mcp | 🤖 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #42](https://github.com/voidbrain/Blueprints/pull/42) implemented: job written and linted, not loaded; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21 |
+| 🟡 Medium | <a id="f-003-t02"></a>F-003-T02 — Nightly copy to the off-host folders, checked by hash; restore drill | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-003-T03](#f-003-t03), [F-003-T04](#f-003-t04) | designs-and-mcp | 🤖 | [PR #24](https://github.com/voidbrain/Blueprints/pull/24); [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 |
+| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Write the launchd job for the nightly copy to iCloud Drive (NERV-backups/blueprints), not loaded | 0.25 h | 0 h | 0.25 h | Implemented; verification pending | [F-003-T02](#f-003-t02) | [F-003-T05](#f-003-t05) | designs-and-mcp | 🤖 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #42](https://github.com/voidbrain/Blueprints/pull/42) implemented: job written and linted, not loaded; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 |
 | 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Owner: turn on iCloud Drive on this Mac if needed, then load the nightly copy | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-003-T04](#f-003-t04), [B-003-T01](#b-003-t01) | [F-003-T03](#f-003-t03) | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded |
 | 🟢 Small | <a id="f-003-t03"></a>F-003-T03 — Owner: run the restore drill from the off-host copy | — | 0 h | 0 h agent + 0.5 h owner | Planned | [F-003-T02](#f-003-t02), [F-003-T05](#f-003-t05) | — | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
 | 🟡 Medium | **Total** | 3.75 h (3 of 6 steps) | 0 h (0 of 6 steps recorded) | 1.75 h agent + 0.75 h owner | 2 of 6 completed | | | | | |
@@ -336,7 +345,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-003-T01: [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job · F-003-T02: [PR #24](https://github.com/voidbrain/Blueprints/pull/24); [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21 · F-003-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-003-T04: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #42](https://github.com/voidbrain/Blueprints/pull/42) implemented: job written and linted, not loaded; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21 · F-003-T05: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded · F-003-T06: [PR #67](https://github.com/voidbrain/Blueprints/pull/67) implemented, branch queue/qa2-1216; design review before landing; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16. — |
+| PR / evidence | Steps: F-003-T01: [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job · F-003-T02: [PR #24](https://github.com/voidbrain/Blueprints/pull/24); [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 · F-003-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-003-T04: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #42](https://github.com/voidbrain/Blueprints/pull/42) implemented: job written and linted, not loaded; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 · F-003-T05: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded · F-003-T06: [PR #67](https://github.com/voidbrain/Blueprints/pull/67) implemented, branch queue/qa2-1216; design review before landing; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -367,7 +376,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-008-t01"></a>F-008-T01 — A part's process (printed or milled): a milled revision names its cut file by hash; machine, tool and milling profiles as blueprints-data's data | — | 0 h | 2 h | Implemented; verification pending | — | [F-008-T02](#f-008-t02), [F-008-T06](#f-008-t06) | designs-and-mcp | 🤖 | [PR #26](https://github.com/voidbrain/Blueprints/pull/26) implemented; started by a NERV API job, reworked by a steward; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21 |
+| 🟡 Medium | <a id="f-008-t01"></a>F-008-T01 — A part's process (printed or milled): a milled revision names its cut file by hash; machine, tool and milling profiles as blueprints-data's data | — | 0 h | 2 h | Implemented; verification pending | — | [F-008-T02](#f-008-t02), [F-008-T06](#f-008-t06) | designs-and-mcp | 🤖 | [PR #26](https://github.com/voidbrain/Blueprints/pull/26) implemented; started by a NERV API job, reworked by a steward; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 |
 | 🟢 Small | <a id="f-008-t05"></a>F-008-T05 — Owner: finish the own 5" frame in Fusion 360 and its carbon cutting tests on the Cubiko | — | 0 h | 0 h | Planned | — | [F-008-T06](#f-008-t06) | designs-and-mcp | [🧑‍🔧](work/records/F-008.md) | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded |
 | 🟢 Small | <a id="f-008-t02"></a>F-008-T02 — Owner: OK each file from ~/Projects/cnc moved into blueprints-data | — | 0 h | 0 h agent + 0.5 h owner | Planned | [F-008-T01](#f-008-t01) | — | designs-and-mcp | ⏳ 🤔 | [PR #5](https://github.com/voidbrain/Blueprints/pull/5) recorded |
 | 🟢 Small | <a id="f-008-t06"></a>F-008-T06 — Import the owner's own 5" frame from Fusion 360 (STEP, DXF) as a new blueprint with milled plates | 1 h | 0 h | 1 h | Planned | [F-008-T01](#f-008-t01), [F-008-T05](#f-008-t05) | — | designs-and-mcp | ⏳ 🤖 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded |
@@ -389,112 +398,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #26](https://github.com/voidbrain/Blueprints/pull/26) implemented; started by a NERV API job, reworked by a steward; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21 · F-008-T02: [PR #5](https://github.com/voidbrain/Blueprints/pull/5) recorded · F-008-T03: [PR #5](https://github.com/voidbrain/Blueprints/pull/5) recorded; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: plate DXF · F-008-T05: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded · F-008-T06: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
-
-</details>
-
----
-
-### <a id="f-026"></a>[✨ F-026](#top)
-
-**Wiring questions answered from the blueprint: the diagram kept (pad sides, order) and a wiring_lookup tool**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.75 h agent + 0.25 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
-
-💻 **→** Next: F-026-T02 — wiring&#95;lookup MCP tool: connections between two parts, and a connector's pads left to right (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-21 in chat: "wiring diagram is useful too and should be kept", with questions to answer from the blueprint: "mostrami le connessioni tra fc e gps", "l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer?", "and more". wiring.json keeps only pads and wires (F-005-T01), and src/mcp.ts has no wiring tool (blueprint_lookup, bom_check, part_file). |
-| **Reproduce** | wiring.json has no pad side, position or connector order; no MCP tool answers the wires between two parts. |
-| **Check** | wiring.json keeps each pad's side, position and connector order, validated; wiring_lookup answers the connections between two parts and a connector's pads left to right; Gauntlet cases in Italian and English; the owner's two questions answered right in a NERV chat. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-026-t02"></a>F-026-T02 — wiring&#95;lookup MCP tool: connections between two parts, and a connector's pads left to right | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-026-T03](#f-026-t03), [F-026-T04](#f-026-t04) | app | 🤖 | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #93](https://github.com/voidbrain/Blueprints/pull/93) ready; [PR #94](https://github.com/voidbrain/Blueprints/pull/94) wiring&#95;lookup |
-| 🟢 Small | <a id="f-026-t05"></a>F-026-T05 — Store the iFlight Blitz Mini F7 wiring diagram by hash and record the FC and ESC pad groups and their order it shows, for the wiring answers | 0.75 h | 0 h | 0.25 h | Implemented; verification pending | — | — | designs-and-mcp | 🤖 | [PR #89](https://github.com/voidbrain/Blueprints/pull/89) recorded; [PR #91](https://github.com/voidbrain/Blueprints/pull/91) implemented in blueprints-data, recorded; [PR #95](https://github.com/voidbrain/Blueprints/pull/95) implemented, recorded; blueprints-data#24 |
-| 🟢 Small | <a id="f-026-t03"></a>F-026-T03 — Gauntlet cases for wiring&#95;lookup in Italian and English, with the owner's two questions word for word | 1 h | 0 h | 1 h | Planned | [F-026-T02](#f-026-t02) | — | app | ⏳ 🤖 | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded |
-| 🟢 Small | <a id="f-026-t04"></a>F-026-T04 — 🧑 Owner: ask the two wiring questions in a NERV chat; the answers match the diagram | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-026-T02](#f-026-t02) | — | app | ⏳ 🧑‍🔧 | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) left-to-right assumption to confirm |
-| 🟡 Medium | **Total** | 7.25 h (4 of 5 steps) | 0 h (0 of 5 steps recorded) | 3.75 h agent + 0.25 h owner | 1 of 5 completed | | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-026-t01"></a>F-026-T01 — The DIYFPV import keeps the diagram: each pad's side, position in its part and connector order; wiring schema and parseWiring extended | 3 h | 0 h | Completed | [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) dependsOn: F-005-T01 dropped; [PR #88](https://github.com/voidbrain/Blueprints/pull/88) ready; [PR #92](https://github.com/voidbrain/Blueprints/pull/92) diagram kept; #83 review fixes; [PR #93](https://github.com/voidbrain/Blueprints/pull/93) closed |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-026.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-026-T01: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) dependsOn: F-005-T01 dropped; [PR #88](https://github.com/voidbrain/Blueprints/pull/88) ready; [PR #92](https://github.com/voidbrain/Blueprints/pull/92) diagram kept; #83 review fixes; [PR #93](https://github.com/voidbrain/Blueprints/pull/93) closed · F-026-T02: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #93](https://github.com/voidbrain/Blueprints/pull/93) ready; [PR #94](https://github.com/voidbrain/Blueprints/pull/94) wiring&#95;lookup · F-026-T03: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded · F-026-T04: [PR #84](https://github.com/voidbrain/Blueprints/pull/84) recorded; [PR #85](https://github.com/voidbrain/Blueprints/pull/85) left-to-right assumption to confirm · F-026-T05: [PR #89](https://github.com/voidbrain/Blueprints/pull/89) recorded; [PR #91](https://github.com/voidbrain/Blueprints/pull/91) implemented in blueprints-data, recorded; [PR #95](https://github.com/voidbrain/Blueprints/pull/95) implemented, recorded; blueprints-data#24. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-21 |
-| Verification | Pending |
-| Reviewed | 2026-12-21 |
-
-</details>
-
----
-
-### <a id="f-005"></a>[✨ F-005](#top)
-
-**Wiring and top view: wiring.json, layout.json, the DIYFPV import and the blueprint_drawing tool**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 4.5 h agent + 0.75 h owner | [F-004-T01](#f-004-t01) | — | 🤖 | ⏳ 🧑‍🔧 | — |
-
-💻 **→** Next: F-005-T01 — wiring.json and layout.json (stacks, positions m1 to m4); DIYFPV import of the AOS 5 v5.1 build (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The blueprint supplies the drawing for a build's view (owner 2026-12-03): parts, pads, wires and positions. None of it is stored yet, and the AOS 5 v5.1 wiring exists only on the owner's DIYFPV build page. |
-| **Reproduce** | No `wiring.json`, `layout.json`, import or `blueprint_drawing` tool exists. |
-| **Check** | `wiring.json` (parts, pads with labels, wires pad to pad) and `layout.json` (positions, stacks, motors m1 to m4 in Betaflight order) validate; the AOS 5 v5.1 build is imported from DIYFPV into the private data repository; `blueprint_drawing` returns both; the page shows the wiring and top views. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-005-t01"></a>F-005-T01 — wiring.json and layout.json (stacks, positions m1 to m4); DIYFPV import of the AOS 5 v5.1 build | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-005-T02](#f-005-t02), [F-005-T03](#f-005-t03), [F-005-T06](#f-005-t06) | app | 🤖 | [PR #23](https://github.com/voidbrain/Blueprints/pull/23) schemas part, aircraft convention; the DIYFPV import is still open; [PR #48](https://github.com/voidbrain/Blueprints/pull/48) DIYFPV export and terms checked; the import waits on the owner's saved build page; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: waits on the owner's saved build page; [PR #74](https://github.com/voidbrain/Blueprints/pull/74); [PR #81](https://github.com/voidbrain/Blueprints/pull/81) set ready after F-005-T05; [PR #83](https://github.com/voidbrain/Blueprints/pull/83) DIYFPV import; layout from --motors |
-| 🟡 Medium | <a id="f-005-t02"></a>F-005-T02 — blueprint&#95;drawing read tool and the wiring and top views on the page | 2 h | 0 h | 2 h | Planned | [F-005-T01](#f-005-t01), [F-004-T01](#f-004-t01) | [F-005-T04](#f-005-t04) | app | ⏳ 🤖 | — |
-| 🟢 Small | <a id="f-005-t03"></a>F-005-T03 — Owner: check the DIYFPV import of the AOS 5 v5.1 build (stacks, positions m1 to m4) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T01](#f-005-t01) | — | app | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
-| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner: check the wiring and top views on the page | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T02](#f-005-t02) | — | app | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
-| 🟢 Small | <a id="f-005-t06"></a>F-005-T06 — Owner: give what the DIYFPV page lacks for AOS 5 v5.1 (title, frame motor offsets, props, battery, stack order) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T01](#f-005-t01) | — | app | ⏳ 🧑‍🔧 | [PR #83](https://github.com/voidbrain/Blueprints/pull/83) recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded |
-| 🔴 Large | **Total** | 4.5 h (2 of 6 steps) | 0 h (0 of 6 steps recorded) | 4.5 h agent + 0.75 h owner | 1 of 6 completed | | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-005-t05"></a>F-005-T05 — Owner: save the AOS 5 v5.1 DIYFPV build page into the private folder | — | 0 h | Completed | [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #81](https://github.com/voidbrain/Blueprints/pull/81) closed: page saved in the private folder |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-005.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-005-T01: [PR #23](https://github.com/voidbrain/Blueprints/pull/23) schemas part, aircraft convention; the DIYFPV import is still open; [PR #48](https://github.com/voidbrain/Blueprints/pull/48) DIYFPV export and terms checked; the import waits on the owner's saved build page; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: waits on the owner's saved build page; [PR #74](https://github.com/voidbrain/Blueprints/pull/74); [PR #81](https://github.com/voidbrain/Blueprints/pull/81) set ready after F-005-T05; [PR #83](https://github.com/voidbrain/Blueprints/pull/83) DIYFPV import; layout from --motors · F-005-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-005-T04: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-005-T05: [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #81](https://github.com/voidbrain/Blueprints/pull/81) closed: page saved in the private folder · F-005-T06: [PR #83](https://github.com/voidbrain/Blueprints/pull/83) recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded. — |
+| PR / evidence | Steps: F-008-T01: [PR #26](https://github.com/voidbrain/Blueprints/pull/26) implemented; started by a NERV API job, reworked by a steward; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22 · F-008-T02: [PR #5](https://github.com/voidbrain/Blueprints/pull/5) recorded · F-008-T03: [PR #5](https://github.com/voidbrain/Blueprints/pull/5) recorded; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: plate DXF · F-008-T05: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded · F-008-T06: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |

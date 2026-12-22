@@ -9,10 +9,12 @@
     "Owner 2026-12-21 in chat: \"wiring diagram is useful too and should be kept\"; example questions: \"mostrami le connessioni tra fc e gps\", \"l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer?\", \"and more\"",
     "In a 𖣂 NERV chat, ask: `mostrami le connessioni tra fc e gps`, then `l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer?`. Expected: the first lists every FC to GPS wire pad to pad with colour and gauge; the second says yes or no for the FC's UART and for the buzzer, naming the first pad from the left, as the DIYFPV diagram shows",
     "Also needs the AOS 5 v5.1 wiring in voidbrain/blueprints-data: F-005-T06 (opened in #83, not on main yet, so not named in dependsOn until it lands)",
-    "Confirms the assumption of F-026-T01: \"first from the left\" is as DIYFPV draws that side of the part; if the owner reads it the other way, that is a fix to F-026-T01"
+    "Confirms the assumption of F-026-T01: \"first from the left\" is as DIYFPV draws that side of the part; if the owner reads it the other way, that is a fix to F-026-T01",
+    "2026-12-22 (closing sweep): F-005-T06 is on main, so it is now named in dependsOn. Two owner questions moved here from F-026-T05 (closed): is the FC on your AOS 5 drones (the parts list says Blitz Mini F7 v1.2) the same board as the iFlight diagram's Blitz Mini F722? Is the ESC's plug (E55S on the list) wired the same as the diagram's E55 G1?"
   ],
   "dependsOn": [
-    "F-026-T02"
+    "F-026-T02",
+    "F-005-T06"
   ],
   "resources": [
     "docs/work/records/F-026.md"
@@ -49,6 +51,10 @@
     {
       "pr": 85,
       "note": "left-to-right assumption to confirm"
+    },
+    {
+      "pr": 97,
+      "note": "closing sweep 2026-12-22"
     }
   ]
 }

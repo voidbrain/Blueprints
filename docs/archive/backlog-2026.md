@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 0 | 1 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 0 | 3 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 2 |
 <!-- archive-recap:end -->
 
@@ -701,6 +701,80 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Decisions | — |
 | Opened | 2026-12-20 |
 | Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+## Closed 2026-12-22
+
+### B-006
+
+**A temporary file left by a crash blocks storing the same bytes again**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #76 merged, review APPROVE at d29f210; main 9f6524a CI green; storedName in src/files.ts matches only a plain extension.
+
+| | |
+|---|---|
+| **Issue** | storedName in src/files.ts takes the first files-folder entry that starts with '<sha256 hex>.', so a '<hex>.<ext>.<pid>.tmp' left by a crash during writeAtomic (or a restore copy in src/backup.ts) counts as the stored file: putBytes then refuses every later upload_file or revise_model of those bytes ('does not match its hash'), and purge_file of that hash deletes the temporary file and reports the bytes purged. Found by the 2026-12-20 audit. |
+| **Reproduce** | Files folder holding only '<hex>.stl.4242.tmp' with partial bytes; uploadFile of the bytes whose hash is <hex> fails with '<hex>.stl.4242.tmp in the files folder does not match its hash' (audit probe, 2026-12-20, main 34a61f6) |
+| **Check** | storedName matches only '<64 hex>.<plain ext>' names; a test with a leftover '.tmp' next to no stored file uploads the bytes, and purge_file of a hash held only by a '.tmp' says the bytes are not in the files folder |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #76 merged, review APPROVE at d29f210; main 9f6524a CI green; storedName in src/files.ts matches only a plain extension. 2026-12-20: opened; first step B-006-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | 2026-12-22: CI on main 9f6524a runs test/files.test.ts (leftover .tmp cases) |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### B-007
+
+**unlinkFile writes the part it read before the approval, losing a revision added meanwhile**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #77 merged, review APPROVE at 8a3b5fa; main 9f6524a CI green; unlinkFile re-reads the part after the approval.
+
+| | |
+|---|---|
+| **Issue** | unlinkFile in src/files.ts reads part.json, awaits store.approve, then writes that copy back; uploadFile and uploadModel re-read after the approval and refuse when the part changed, unlinkFile does not. With an approval that waits (the files.ts contract: a card the owner answers), a revision added while the card is open is lost. Through src/mcp-writes.ts the approval resolves at once, so the MCP tools do not reach it today. Found by the 2026-12-20 audit. |
+| **Reproduce** | Part with one revision of two files; unlinkFile with an approval held open; uploadFile adds revision 2; the approval resolves: part.json has 1 revision again (audit probe, 2026-12-20, main 34a61f6) |
+| **Check** | unlinkFile re-reads the part after the approval and refuses when it changed, as uploadFile does; a test with a held approval and an upload in between keeps revision 2 |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #77 merged, review APPROVE at 8a3b5fa; main 9f6524a CI green; unlinkFile re-reads the part after the approval. 2026-12-20: opened; first step B-007-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | 2026-12-22: CI on main 9f6524a runs test/files.test.ts (unlink held open during an upload) |
 | Reviewed | 2026-12-20 |
 
 </details>
