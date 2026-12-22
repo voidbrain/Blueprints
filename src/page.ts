@@ -1,6 +1,6 @@
 // The blueprint page's data (F-004-T01): a version's parts list and notes as the page edits them, and a save back into
-// bom.json and version.json. A save keeps what the page does not show (positions, category, the owned count) and
-// writes nothing when any row is wrong.
+// bom.json and version.json. A save keeps what the page does not show (positions, category) and writes nothing when
+// any row is wrong or a file cannot be written.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -16,15 +16,15 @@ export type { PageRow };
 const PRINTED = 'Printed';
 const ROW_KEYS = ['row', 'part', 'quantity', 'supplier', 'link', 'owned'];
 
-const covers = (row: BomRow) => (row.owned ?? 0) >= row.qty;
-
 export function listBlueprints(root: string): BlueprintLink[] {
   const base = join(root, 'blueprints');
   if (!existsSync(base)) return [];
   return readdirSync(base, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && existsSync(join(base, entry.name, 'blueprint.json')))
-    .map((entry) => readJson(join(base, entry.name, 'blueprint.json'), parseBlueprint))
-    .map(({ id, name }) => ({ blueprint: id, name }))
+    .map(({ name: folder }) => ({
+      blueprint: folder,
+      name: readJson(join(base, folder, 'blueprint.json'), parseBlueprint).name,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -52,7 +52,7 @@ export function openPage(root: string, id: string, wanted?: string): PageData {
     quantity: row.qty,
     supplier: row.kind === 'printed' ? PRINTED : (row.supplier ?? ''),
     link: row.kind === 'printed' ? '' : (row.link ?? ''),
-    owned: covers(row),
+    owned: row.owned ?? null,
   }));
   return {
     blueprint: blueprint.id,
@@ -75,16 +75,9 @@ function rowOf(input: unknown, saved: BomRow[], used: Set<number>): PageRow | un
   if (row !== null && (typeof row !== 'number' || !saved[row] || used.has(row))) return;
   if (quantity !== null && typeof quantity !== 'number') return;
   if (typeof part !== 'string' || typeof supplier !== 'string' || typeof link !== 'string') return;
-  if (typeof owned !== 'boolean') return;
+  if (owned !== null && typeof owned !== 'number') return;
   if (row !== null) used.add(row);
   return { row, part: part.trim(), quantity, supplier: supplier.trim(), link: link.trim(), owned };
-}
-
-// The owned count: the saved one while the box says what the page showed, else all of them or none.
-function ownedOf(row: PageRow, old: BomRow | undefined, qty: number): { owned?: number } {
-  const shown = old !== undefined && covers(old);
-  if (row.owned === shown) return old?.owned === undefined ? {} : { owned: old.owned };
-  return { owned: row.owned ? qty : 0 };
 }
 
 export function savePage(root: string, id: string, input: unknown): PageData {
@@ -115,6 +108,10 @@ export function savePage(root: string, id: string, input: unknown): PageData {
     if (row.part === '') bad('Part', 'write a part');
     const qty = row.quantity ?? 0;
     if (!Number.isInteger(qty) || qty < 1) bad('Qty', 'write a whole number, 1 or more');
+    const owned = row.owned === null ? {} : { owned: row.owned };
+    if (row.owned !== null && (!Number.isInteger(row.owned) || row.owned < 0)) {
+      bad('Owned', 'write a whole number, 0 or more');
+    }
     if (PART_REF.test(row.part)) {
       const partId = row.part.slice(0, row.part.indexOf('@'));
       const file = join(root, 'parts', partId, 'part.json');
@@ -124,11 +121,11 @@ export function savePage(root: string, id: string, input: unknown): PageData {
       if (row.supplier !== '' && row.supplier !== PRINTED) bad('Supplier', 'a printed part has none');
       if (row.link !== '') bad('Link', 'a printed part has none');
       const positions = old?.kind === 'printed' && old.positions ? { positions: old.positions } : {};
-      return [{ kind: 'printed', part: row.part, qty, ...positions, ...ownedOf(row, old, qty) }];
+      return [{ kind: 'printed', part: row.part, qty, ...positions, ...owned }];
     }
     if (row.link !== '' && !isHttpLink(row.link)) bad('Link', 'write an http or https link');
     const category = old?.kind === 'bought' && old.category ? { category: old.category } : {};
-    if (row.owned && (category.category === 'fpv' || category.category === 'rc')) {
+    if (row.owned !== null && (category.category === 'fpv' || category.category === 'rc')) {
       bad('Owned', 'FPVBuddy counts this part');
     }
     return [
@@ -137,7 +134,7 @@ export function savePage(root: string, id: string, input: unknown): PageData {
         model: row.part,
         qty,
         ...category,
-        ...ownedOf(row, old, qty),
+        ...owned,
         ...(row.supplier && { supplier: row.supplier }),
         ...(row.link && { link: row.link }),
       },
@@ -151,7 +148,15 @@ export function savePage(root: string, id: string, input: unknown): PageData {
   if (!next.ok) throw new ToolError(next.problems.join('\n'));
   const { notes: _old, ...rest } = meta;
   const text = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
-  writeAtomic(files.bom, text(next.value));
-  writeAtomic(files.meta, text(args.notes.trim() === '' ? rest : { ...rest, notes: args.notes }));
+  const before = readFileSync(files.bom);
+  try {
+    writeAtomic(files.bom, text(next.value));
+    writeAtomic(files.meta, text(args.notes.trim() === '' ? rest : { ...rest, notes: args.notes }));
+  } catch (error) {
+    // Both files or neither: the old parts list goes back, so the same save works when the cause is gone.
+    writeAtomic(files.bom, before);
+    process.stderr.write(`${String(error)}\n`);
+    throw new ToolError('The files could not be written, so nothing was saved. Try again.');
+  }
   return openPage(root, blueprint.id, version);
 }

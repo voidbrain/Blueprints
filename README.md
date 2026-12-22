@@ -27,7 +27,7 @@ npm run test:web    # Vitest specs
 npm run test:axe    # axe on every main route of the build, and a save through it (needs build:web first and Chrome installed)
 ```
 
-The page's service (`src/page-server.ts`) answers this Mac only (loopback address and Host, saves only from its own page). **Save** writes the newest version's `bom.json` and `version.json` in the data folder; committing them there stays yours. It keeps what the page does not show (`positions`, `category`, the `owned` count), writes nothing when any row is wrong and names the row and column, and refuses a version that changed since the page was opened. A frozen version is shown, not edited.
+The page's service (`src/page-server.ts`) answers this Mac only (loopback address and Host, saves only from its own page). **Save** writes the newest version's `bom.json` and `version.json` in the data folder; committing them there stays yours. It keeps what the page does not show (`positions`, `category`), writes nothing when any row is wrong and names the row and column, and refuses a version that changed since the page was opened. The Owned box stands for the `owned` count beside it: it is ticked when the count covers the quantity. A paste may have Italian headings and words, and a number for Owned is kept as the count. A blueprint whose `id` differs from its folder is refused. An MCP server still running older code refuses a blueprint with the new fields (`supplier`, `link`, a printed row's `owned`): update and restart it before the first Save. A frozen version is shown, not edited.
 
 ## The folder format
 

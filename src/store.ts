@@ -110,6 +110,12 @@ export function load(root: string, blueprintId: string | undefined, versionId: s
   const version = pickVersion(root, blueprintId, versionId);
   const base = join(root, 'blueprints', blueprintId);
   const blueprint = readJson(join(base, 'blueprint.json'), parseBlueprint);
+  // A copied folder with the old id would answer, and be saved, as the other design.
+  if (blueprint.id !== blueprintId) {
+    throw new ToolError(
+      `blueprint.json's id is "${blueprint.id}", but its folder is "${blueprintId}": make them the same`,
+    );
+  }
   const meta = readJson(join(base, `v${version}`, 'version.json'), parseVersion);
   const bom = readJson(join(base, `v${version}`, 'bom.json'), parseBom);
   const refs = bom.rows.flatMap((row) => (row.kind === 'printed' ? [splitPartRef(row.part)] : []));

@@ -8,8 +8,8 @@ export type PageRow = {
   quantity: number | null;
   supplier: string;
   link: string;
-  // Yes when the owned count covers the quantity.
-  owned: boolean;
+  // How many are owned; null when nobody has counted.
+  owned: number | null;
 };
 export type PageData = {
   blueprint: string;

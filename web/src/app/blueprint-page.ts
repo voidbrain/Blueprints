@@ -1,18 +1,12 @@
 import { HttpClient, type HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, ElementRef, inject, input, signal } from '@angular/core';
+import { afterRenderEffect, Component, computed, effect, ElementRef, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BxButton, BxCard, BxEditTable, BxMarkdownEditor, type EditColumn } from '@voidbrain/bricks/components';
+import { BxButton, BxCard, BxDialog, BxEditTable, BxMarkdownEditor, type EditRow } from '@voidbrain/bricks/components';
 import { BxDataTable, BxEmptyState, BxStatusRow, type TableColumn } from '@voidbrain/bricks/patterns';
-import type { BlueprintLink, PageData, PageRow, PageSave } from '../../../src/page-types';
+import type { BlueprintLink, PageData, PageSave } from '../../../src/page-types';
+import { COLUMNS, edited, fromSaved, pasted, type PartsRow, toSave } from './parts-table';
 
 const API = '/api/blueprints';
-const COLUMNS: EditColumn[] = [
-  { key: 'part', label: 'Part', type: 'text' },
-  { key: 'quantity', label: 'Qty', type: 'number' },
-  { key: 'supplier', label: 'Supplier', type: 'text' },
-  { key: 'link', label: 'Link', type: 'link' },
-  { key: 'owned', label: 'Owned', type: 'yes-no' },
-];
 const READ_COLUMNS: TableColumn[] = COLUMNS.map(({ key, label, type }) =>
   type === 'number' ? { id: key, label, align: 'end' } : { id: key, label },
 );
@@ -23,7 +17,17 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // Markdown. Without a blueprint it lists the ones to open. Files and the Clay board are later steps of F-004.
 @Component({
   selector: 'bp-blueprint-page',
-  imports: [BxButton, BxCard, BxDataTable, BxEditTable, BxEmptyState, BxMarkdownEditor, BxStatusRow, RouterLink],
+  imports: [
+    BxButton,
+    BxCard,
+    BxDataTable,
+    BxDialog,
+    BxEditTable,
+    BxEmptyState,
+    BxMarkdownEditor,
+    BxStatusRow,
+    RouterLink,
+  ],
   host: { '(window:beforeunload)': 'keepUnsaved($event)' },
   template: `
     @if (page(); as page) {
@@ -53,9 +57,9 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
           @if (page.status === 'draft') {
             <p class="page-hint">
               Write a printed part as its id and revision, such as frame-plate&#64;1. Paste rows from a spreadsheet into
-              any cell, in the order of the columns.
+              any cell, in this order: part, quantity, supplier, link, owned (yes, no or how many).
             </p>
-            <bx-edit-table caption="Parts" [columns]="columns" [(rows)]="rows" />
+            <bx-edit-table caption="Parts" [columns]="columns" [rows]="rows()" (rowsChange)="edit($event)" />
           } @else {
             <bx-data-table label="Parts" [columns]="readColumns" [rows]="readRows()" />
           }
@@ -68,6 +72,11 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
           }
         </bx-card>
       </div>
+      <bx-dialog heading="Leave without saving?" [(open)]="asking" (closed)="answer(false)">
+        What you changed since the last save is lost.
+        <bx-button bx-dialog-actions (pressed)="answer(false)">Stay</bx-button>
+        <bx-button bx-dialog-actions variant="primary" (pressed)="answer(true)">Leave</bx-button>
+      </bx-dialog>
     } @else {
       <h1 class="page-title">Blueprint</h1>
       @if (errors().length) {
@@ -124,20 +133,33 @@ export class BlueprintPage {
   protected readonly readColumns = READ_COLUMNS;
   protected readonly page = signal<PageData | null>(null);
   protected readonly links = signal<BlueprintLink[]>([]);
-  protected readonly rows = signal<readonly PageRow[]>([]);
+  protected readonly rows = signal<readonly PartsRow[]>([]);
   protected readonly notes = signal('');
   protected readonly errors = signal<string[]>([]);
   protected readonly saving = signal(false);
+  protected readonly asking = signal(false);
   private readonly saved = signal(false);
+  private readonly opened = signal<readonly PartsRow[]>([]);
+  // Cells whose text is not in the rows: a half-typed number, a wrong link.
+  private readonly unread = signal<string[]>([]);
+  private readonly typed = signal(0);
+  private readonly added = signal(0);
+  private leaving: ((leave: boolean) => void) | undefined;
   private readonly http = inject(HttpClient);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private readonly changed = computed(() => {
     const page = this.page();
-    return page !== null && (this.rows() !== page.rows || this.notes() !== page.notes);
+    return page !== null && (this.rows() !== this.opened() || this.notes() !== page.notes || this.unread().length > 0);
   });
   protected readonly note = computed(() =>
-    this.saving() ? 'Saving' : this.changed() ? 'Not saved yet' : this.saved() ? 'Saved' : '',
+    this.saving()
+      ? 'Saving'
+      : this.changed()
+        ? `Not saved yet${this.added() ? `, ${count(this.added(), 'row')} pasted` : ''}`
+        : this.saved()
+          ? 'Saved'
+          : '',
   );
   protected readonly detail = computed(() => {
     const page = this.page();
@@ -145,9 +167,16 @@ export class BlueprintPage {
     return `${count(page.parts, 'part')}, ${count(page.files, 'file')}, saved ${WHEN.format(new Date(page.saved))}`;
   });
   protected readonly readRows = computed(() =>
-    this.rows().map(({ part, quantity, supplier, link, owned }, i) => ({
+    this.rows().map(({ part, quantity, supplier, link, owned, count }, i) => ({
       id: String(i),
-      cells: { part, quantity: String(quantity ?? ''), supplier, link, owned: owned ? 'Yes' : 'No' },
+      cells: {
+        part,
+        quantity: String(quantity ?? ''),
+        supplier,
+        link,
+        owned: owned ? 'Yes' : 'No',
+        count: String(count ?? ''),
+      },
     })),
   );
 
@@ -165,23 +194,62 @@ export class BlueprintPage {
         : this.http.get<BlueprintLink[]>(API).subscribe({ next: (links) => this.links.set(links), error });
       onCleanup(() => request.unsubscribe());
     });
+    afterRenderEffect(() => {
+      this.rows();
+      this.typed();
+      this.unread.set(this.unreadCells());
+    });
+    this.element.addEventListener('input', () => this.typed.update((n) => n + 1));
+    // Before Bricks' own paste: Owned takes a count here, headings may be Italian, and a removed part comes back.
+    this.element.addEventListener('paste', (event) => this.paste(event), true);
   }
 
   private show(page: PageData): void {
     this.page.set(page);
-    this.rows.set(page.rows);
+    const rows = fromSaved(page.rows);
+    this.opened.set(rows);
+    this.rows.set(rows);
+    this.added.set(0);
     this.notes.set(page.notes);
+  }
+
+  protected edit(rows: readonly EditRow[]): void {
+    this.rows.update((old) => edited(rows, old));
+  }
+
+  private paste(event: ClipboardEvent): void {
+    const page = this.page();
+    const text = (event.clipboardData?.getData('text/plain') ?? '').replace(/\r?\n$/, '');
+    if (!page || !/[\t\n]/.test(text) || !(event.target as Element).closest('bx-edit-table')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const { rows, errors } = pasted(text, this.rows(), page.rows);
+    this.errors.set(errors);
+    if (errors.length) return;
+    this.added.set(rows.length);
+    this.rows.update((old) => [...old, ...rows]);
+  }
+
+  private unreadCells(): string[] {
+    const cells = [...this.element.querySelectorAll<HTMLInputElement>('bx-edit-table input')];
+    return cells.flatMap((cell) => {
+      const name = cell.getAttribute('aria-label');
+      if (cell.validity.badInput) return [`${name}: not a number, so nothing was saved`];
+      return cell.getAttribute('aria-invalid') === 'true' ? [`Correct the marked link, then save: ${name}`] : [];
+    });
   }
 
   protected save(): void {
     const page = this.page();
     if (!page || this.saving()) return;
-    // A wrong link stays in its cell and never reaches the rows: saving now would keep the old one without a word.
-    if (this.element.querySelector('bx-edit-table [aria-invalid="true"]')) {
-      this.errors.set(['Correct the marked link, then save.']);
+    // These stay in their cells and never reach the rows: saving now would keep the old values without a word.
+    const unread = this.unreadCells();
+    if (unread.length) {
+      this.errors.set(unread);
       return;
     }
-    const body: PageSave = { version: page.version, base: page.base, notes: this.notes(), rows: [...this.rows()] };
+    const rows = toSave(this.rows(), page.rows);
+    const body: PageSave = { version: page.version, base: page.base, notes: this.notes(), rows };
     this.saving.set(true);
     this.errors.set([]);
     this.http.put<PageData>(`${API}/${encodeURIComponent(page.blueprint)}`, body).subscribe({
@@ -195,6 +263,20 @@ export class BlueprintPage {
         this.errors.set(reasons(e));
       },
     });
+  }
+
+  /** Whether the page may be left: at once when all is saved, else as the owner answers. */
+  leave(): boolean | Promise<boolean> {
+    if (!this.changed()) return true;
+    this.answer(false);
+    this.asking.set(true);
+    return new Promise((resolve) => (this.leaving = resolve));
+  }
+
+  protected answer(leave: boolean): void {
+    this.leaving?.(leave);
+    this.leaving = undefined;
+    this.asking.set(false);
   }
 
   protected keepUnsaved(event: Event): void {

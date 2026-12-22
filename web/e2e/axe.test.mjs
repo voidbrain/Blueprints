@@ -91,6 +91,25 @@ test('rows pasted from a spreadsheet and the notes are saved in the files', asyn
   assert.equal(JSON.parse(readFileSync(versionFile('trail-rover', 'version.json'), 'utf8')).notes, 'Wheels last');
 });
 
+test('a pasted count is saved as that count, and a removed part that is pasted again keeps its own', async () => {
+  const page = await browser.newPage();
+  await page.goto(`${origin}/b/trail-rover`);
+  await page.getByRole('button', { name: 'Remove row 1' }).click();
+  await page.getByLabel('Part, row 1').evaluate((cell) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', 'Parte\tQtà\tFornitore\tLink\tPosseduto\nGear motor 12 V\t6\nVite M4\t4\t\t\t1\n');
+    cell.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await page.getByText('Not saved yet, 2 rows pasted').waitFor();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByText('Saved', { exact: true }).waitFor();
+  const { rows } = JSON.parse(readFileSync(versionFile('trail-rover', 'bom.json'), 'utf8'));
+  assert.deepEqual(rows.slice(-2), [
+    { kind: 'bought', model: 'Gear motor 12 V', qty: 6, owned: 4 },
+    { kind: 'bought', model: 'Vite M4', qty: 4, owned: 1 },
+  ]);
+});
+
 test('a half-typed number is not saved, and leaving with unsaved edits asks first', async () => {
   const page = await browser.newPage();
   await page.goto(`${origin}/`);
@@ -106,11 +125,12 @@ test('a half-typed number is not saved, and leaving with unsaved edits asks firs
   await page.goBack();
   await dialog.getByRole('button', { name: 'Stay' }).click();
   await dialog.waitFor({ state: 'hidden' });
-  assert.equal(page.url(), `${origin}/b/trail-rover`);
+  await page.waitForURL(`${origin}/b/trail-rover`);
   await page.getByLabel('Notes in Markdown').fill('Not saved');
   await page.goBack();
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'hidden' });
+  await page.waitForURL(`${origin}/b/trail-rover`);
   assert.equal(await page.getByLabel('Notes in Markdown').inputValue(), 'Not saved');
   await page.goBack();
   await dialog.getByRole('button', { name: 'Leave' }).click();
