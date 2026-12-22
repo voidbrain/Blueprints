@@ -2,9 +2,9 @@
 
 Designs, builds and ideas in one place. A **blueprint** is a versioned design: its parts list (BOM), part files by revision, print profiles, wiring, a top-view layout and notes, for example AOS 5 v5.1. A **build** is a physical thing made from a blueprint (Smoke, Supernova and Butter are builds of AOS 5 v5.1); builds, their crashes and spares live in 🚁 FPVBuddy, which points each build at its blueprint. 𖣂 NERV reads blueprints through MCP read tools to print a part by chat or draw a drone.
 
-This repository holds the **code**: the folder format, its schemas and validator, the MCP server (Node 24 TypeScript on the Mac, like FPVBuddy's) and later a page built from 🧱 [Bricks](https://github.com/voidbrain/bricks) parts. The owner's blueprints are not here: their text lives in a private data repository and their big files (STL, 3MF, STEP, GLB, PDFs, photos) in a folder on the Mac, outside Git, named by SHA-256. Nothing private is ever copied into this public repository.
+This repository holds the **code**: the folder format, its schemas and validator, the MCP server (Node 24 TypeScript on the Mac, like FPVBuddy's) and a page built from 🧱 [Bricks](https://github.com/voidbrain/bricks) parts. The owner's blueprints are not here: their text lives in a private data repository and their big files (STL, 3MF, STEP, GLB, PDFs, photos) in a folder on the Mac, outside Git, named by SHA-256. Nothing private is ever copied into this public repository.
 
-Status: the workspace and checks are in place; the code is empty. The plan, from the evaluation in the coordinator's `docs/ideas/blueprints.md` (F-027-T05, 2026-12-10), is in the [backlog](https://github.com/voidbrain/Blueprints/blob/backlog-views/docs/BACKLOG.md): repository, data store and format (F-001), read tools over MCP (F-002), the files folder (F-003), the blueprint page (F-004), wiring and top view (F-005).
+Status: working. The folder format and its validator, the MCP server's read and write tools, the files folder with its backup command, and the page for a blueprint's parts list and notes are built and described below. What is still open, such as wiring and top views on the page, is in the [backlog](https://github.com/voidbrain/Blueprints/blob/backlog-views/docs/BACKLOG.md).
 
 ## Run it
 
@@ -100,7 +100,7 @@ npm run backup -- restore <files-folder> <off-host-folder>   # the restore drill
 
 Backup refuses an off-host folder that does not exist (a disk or share not mounted) instead of creating it; restore creates the files folder. Entries that are not stored files are listed as skipped.
 
-The off-host folder is iCloud Drive's `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints/` (owner 2026-12-14; not encrypted, the files hold no personal data and iCloud Drive encrypts them in transit and at rest; each copy is checked by its hash). The files folder is `~/NERV-files/blueprints/` (owner 2026-12-17; mode 700). F-003-T04 (agent) writes `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist` from the job below, with `/Users/<you>` replaced by the home folder, and checks it with `plutil -lint`; it does not load it. F-003-T05 (owner) turns on iCloud Drive if needed and loads it with `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`:
+The off-host folder is iCloud Drive's `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints/` (owner 2026-12-14; not encrypted, the files hold no personal data and iCloud Drive encrypts them in transit and at rest; each copy is checked by its hash). The files folder is `~/NERV-files/blueprints/` (owner 2026-12-17; mode 700). F-003-T04 prepared the nightly job below, but it is not installed yet: B-003-T01 (agent) writes `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist` from the job below, with `/Users/<you>` replaced by the home folder, and checks it with `plutil -lint`; it does not load it. F-003-T05 (owner) then turns on iCloud Drive if needed and loads it with `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>

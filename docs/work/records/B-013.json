@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-013",
+  "kind": "bug",
+  "title": "README says what is built and which nightly step is still open",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
