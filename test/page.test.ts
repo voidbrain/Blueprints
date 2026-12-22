@@ -275,6 +275,29 @@ test('a save names the renamed parts FPVBuddy no longer counts', (t) => {
   assert.equal(save(renamed.base, [{ ...(renamed.rows[0] as PageRow), part: 'Belt' }]).notices, undefined);
 });
 
+test('a version with an alias clash opens with a warning, and the save that removes the clash works (F-025-T03)', (t) => {
+  const { root, read } = dataFolder(t);
+  const rows = [...BOM.rows, { kind: 'printed', part: 'deck@1', qty: 1 }];
+  writeFileSync(join(root, 'blueprints/trail-rover/v2/bom.json'), JSON.stringify({ schema: 1, rows }));
+  const deck = join(root, 'parts/deck/part.json');
+  // the clash comes from a part changed elsewhere: this blueprint's own files did not change
+  writeFileSync(deck, JSON.stringify({ ...JSON.parse(readFileSync(deck, 'utf8')), name: 'Plate' }));
+  const plate = join(root, 'parts/frame-plate/part.json');
+  writeFileSync(plate, JSON.stringify({ ...JSON.parse(readFileSync(plate, 'utf8')), aliases: ['plate'] }));
+
+  const page = openPage(root, 'trail-rover');
+  const clash = 'alias "plate" of frame-plate is the name of deck';
+  assert.equal(page.rows.length, 5);
+  assert.equal(page.notices?.length, 1);
+  assert.ok(page.notices?.[0]?.includes(clash), page.notices?.[0]);
+  const save = (rows: PageRow[]) => savePage(root, 'trail-rover', { version: '2', base: page.base, notes: '', rows });
+  assert.throws(() => save(page.rows), new RegExp(clash));
+  assert.equal(read('bom.json').rows.length, 5);
+  const saved = save(page.rows.slice(0, 4));
+  assert.equal(saved.notices, undefined);
+  assert.equal(read('bom.json').rows.length, 4);
+});
+
 test('a read-only folder is named in plain words, and nothing changes', (t) => {
   const { root, read } = dataFolder(t);
   const page = openPage(root, 'trail-rover');

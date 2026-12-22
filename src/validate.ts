@@ -84,7 +84,8 @@ function checkBomParts(bom: Bom, parts: Map<string, Part>, label: string, proble
   });
 }
 
-// One problem per alias that two parts of a blueprint share (F-025-T01): a nickname names one part.
+// One problem per alias that names a second part of a blueprint (F-025-T01, F-025-T03): another part's alias, id or
+// name, in any case. A part's own id or name as its alias is fine.
 export function aliasClashes(parts: Part[]): string[] {
   const owner = new Map<string, string>();
   const problems: string[] = [];
@@ -94,6 +95,12 @@ export function aliasClashes(parts: Part[]): string[] {
       if (other !== undefined && other !== part.id)
         problems.push(`alias "${alias}" is on both ${other} and ${part.id}`);
       owner.set(alias, part.id);
+      for (const { id, name } of parts) {
+        if (id === part.id) continue;
+        if (id === alias) problems.push(`alias "${alias}" of ${part.id} is the id of ${id}`);
+        else if (name.trim().toLowerCase() === alias)
+          problems.push(`alias "${alias}" of ${part.id} is the name of ${id}`);
+      }
     }
   }
   return problems;
