@@ -150,7 +150,13 @@ function removeCopy(folder: string): void {
   rmSync(folder, { recursive: true });
 }
 
-const isComplete = (version: string) => existsSync(join(version, 'app.json'));
+function isComplete(version: string): boolean {
+  try {
+    return typeof appFile(version).source.commit === 'string';
+  } catch {
+    return false;
+  }
+}
 
 function copy({ repo, port }: AppOptions, folder: string, commit: string): void {
   const next = `${folder}.new`;

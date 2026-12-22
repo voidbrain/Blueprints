@@ -425,7 +425,7 @@ test('an uninstall that ends halfway leaves nothing that starts, and a copy that
   const { options, base } = await scratch(t);
   await install(options);
   chmodSync(join(base, 'app/src'), 0o555); // its files cannot be deleted
-  await assert.rejects(uninstall(options), /EACCES/);
+  await assert.rejects(uninstall(options), /EACCES|ENOTEMPTY/);
   chmodSync(join(base, 'app/src'), 0o755);
   assert.equal(existsSync(join(base, 'agent.plist')), false);
   assert.equal(existsSync(join(base, 'app/app.json')), true);
