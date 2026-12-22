@@ -201,7 +201,7 @@ test("a part's aliases come back from blueprint_lookup and match in part_file li
       id,
       name,
       aliases,
-      revisions: [{ revision: 1, files: [{ sha256: `sha256:${HEX}`, name: 'p.stl' }] }],
+      revisions: [1, 2].map((revision) => ({ revision, files: [{ sha256: `sha256:${HEX}`, name: 'p.stl' }] })),
     });
   await withData(async (root) => {
     withAliases(root, 'wing-rib', 'Wing rib', ['costola', 'rib']);
@@ -237,11 +237,11 @@ test("an alias that is another part's id or name fails the folder check, and a r
     // the version still opens, and every other word still finds its part
     const lookup = (await call(root, 'blueprint_lookup', { blueprint: 'toy-glider' })).structuredContent;
     assert.equal(lookup.printed.length, 2);
-    assert.match(lookup.warnings.join(), said);
+    assert.match(String(lookup.warnings), said);
     for (const query of [{ part: 'wing-rib' }, { position: 'm1' }]) {
       const reply = await call(root, 'part_file', { blueprint: 'toy-glider', ...query });
       assert.equal(reply.structuredContent?.part, 'wing-rib');
-      assert.match(reply.structuredContent.warnings.join(), said);
+      assert.match(String(reply.structuredContent.warnings), said);
     }
     const reply = await call(root, 'part_file', { blueprint: 'toy-glider', part: 'fin' });
     assert.equal(reply.isError, true);
