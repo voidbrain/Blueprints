@@ -4,7 +4,7 @@ Current work ledger, reviewed 22 December 2026 against main `9f6524a`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 26 h agent + 4.75 h owner across 43 open steps of 12 features and 4 other records. Generated from the task files.
+**Remaining effort:** 26.25 h agent + 4.75 h owner across 44 open steps of 12 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -450,6 +450,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-012-T01: [PR #108](https://github.com/voidbrain/Blueprints/pull/108) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-013"></a>[🐞 B-013](#top)
+
+**README says what is built and which nightly step is still open**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-013-T01 — README says what is built and which nightly step is still open (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | README.md says the code is empty and lists F-001 to F-005 as the plan, although the validator, store, MCP server, files folder and page are built; it calls the page a later one, and names F-003-T04 as the step that writes the nightly job file (B-003-T01 does). |
+| **Reproduce** | Read README.md beside the code, npm and the step records on origin/main (2026-12-23); compare with src/, web/ and docs/work/tasks/. |
+| **Check** | The status names what is built and links the backlog for the rest; the nightly paragraph names B-003-T01. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-013-t01"></a>B-013-T01 — README says what is built and which nightly step is still open | — | 0 h | 0.25 h | Implemented; verification pending | designs-and-mcp | [PR #110](https://github.com/voidbrain/Blueprints/pull/110) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-013.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-013-T01: [PR #110](https://github.com/voidbrain/Blueprints/pull/110) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
