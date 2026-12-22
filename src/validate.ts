@@ -81,6 +81,21 @@ function checkBomParts(bom: Bom, parts: Map<string, Part>, label: string, proble
   });
 }
 
+// One problem per alias that two parts of a blueprint share (F-025-T01): a nickname names one part.
+export function aliasClashes(parts: Part[]): string[] {
+  const owner = new Map<string, string>();
+  const problems: string[] = [];
+  for (const part of parts) {
+    for (const alias of part.aliases ?? []) {
+      const other = owner.get(alias);
+      if (other !== undefined && other !== part.id)
+        problems.push(`alias "${alias}" is on both ${other} and ${part.id}`);
+      owner.set(alias, part.id);
+    }
+  }
+  return problems;
+}
+
 // Returns every problem found under `root`; an empty list means the folder is valid.
 export function validateFolder(root: string): Problems {
   const problems: Problems = [];
@@ -144,7 +159,14 @@ export function validateFolder(root: string): Problems {
       if (value?.versions && version.value && !value.versions.includes(version.value.id)) {
         problems.push(`${label}: versions does not list "${version.value.id}"`);
       }
-      if (bom.value) checkBomParts(bom.value, parts, bomLabel, problems);
+      if (bom.value) {
+        checkBomParts(bom.value, parts, bomLabel, problems);
+        const used = bom.value.rows.flatMap((row) => {
+          const part = row.kind === 'printed' ? parts.get(splitPartRef(row.part).id) : undefined;
+          return part ? [part] : [];
+        });
+        for (const clash of aliasClashes([...new Set(used)])) problems.push(`${bomLabel}: ${clash}`);
+      }
       // A row's positions are the version's motor positions (m1…m4).
       bom.value?.rows.forEach((row, i) => {
         if (row.kind !== 'printed' || !row.positions) return;

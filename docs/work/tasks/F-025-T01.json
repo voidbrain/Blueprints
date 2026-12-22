@@ -4,7 +4,7 @@
   "parent": "F-025",
   "title": "Failing test first: part.json aliases, validated, matched by blueprint_lookup",
   "goal": "Failing test first: part.json aliases, validated, matched by blueprint_lookup",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "part.json accepts an optional aliases list (validated: short lowercase words, no duplicates across a blueprint's parts); blueprint_lookup and part_file match an alias as they match the name; AOS 5 foot carries piede, piedino, braccetto, feet, arm; tests for a match, a clash and invalid aliases."
   ],
@@ -33,7 +33,11 @@
   "prs": [
     {
       "pr": 73,
-      "note": "recorded"
+      "note": "recorded; implemented on the job branch queue/q2-b132 (failing test commit, then the fix), its PR number follows; the AOS 5 aliases are data in blueprints-data"
+    },
+    {
+      "pr": 78,
+      "note": "opened by NERV"
     }
   ],
   "areas": [
