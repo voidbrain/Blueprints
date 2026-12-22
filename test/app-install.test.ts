@@ -1,0 +1,227 @@
+// The installed page (F-028-T01): install, start, stop and uninstall with a stand-in launchctl and a scratch home. The
+// stand-in starts the program the launchd file names, with nothing from this shell, as launchd does.
+import assert from 'node:assert/strict';
+import { spawn, type ChildProcess } from 'node:child_process';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { createServer, type AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test, type TestContext } from 'node:test';
+
+import { install, start, stop, uninstall, type AppOptions } from '../src/app-install.ts';
+
+const ROOT = join(import.meta.dirname, '..');
+const [FIRST, SECOND, THIRD] = ['1', '2', '3'].map((digit) => digit.repeat(40)) as [string, string, string];
+
+async function freePort(): Promise<number> {
+  const probe = createServer();
+  await new Promise<void>((done) => probe.listen(0, '127.0.0.1', done));
+  const { port } = probe.address() as AddressInfo;
+  await new Promise((done) => probe.close(done));
+  return port;
+}
+
+async function scratch(t: TestContext) {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'blueprints app & co ')));
+  const repo = join(dir, 'checkout');
+  for (const part of ['src', 'package.json']) cpSync(join(ROOT, part), join(repo, part), { recursive: true });
+  mkdirSync(join(repo, 'dist/web/browser'), { recursive: true });
+  writeFileSync(join(repo, 'dist/web/browser/index.html'), '<title>Blueprints</title>');
+  const data = join(dir, 'my data');
+  mkdirSync(join(data, 'blueprints/toy'), { recursive: true });
+  writeFileSync(join(data, 'blueprints/toy/blueprint.json'), JSON.stringify({ schema: 1, id: 'toy', name: 'Toy' }));
+
+  const mac = { commit: FIRST, dirty: '', builds: 0, child: undefined as ChildProcess | undefined, calls: [''] };
+  mac.calls = [];
+  const strings = (xml: string) =>
+    [...xml.matchAll(/<string>(.*?)<\/string>/g)].map((m) => m[1]!.replaceAll('&amp;', '&'));
+  const run: AppOptions['run'] = (command, args) => {
+    mac.calls.push([command, ...args].join(' '));
+    if (command === 'npm') mac.builds += 1;
+    if (command === 'git') return { status: 0, stdout: args[0] === 'status' ? mac.dirty : `${mac.commit}\n` };
+    if (command !== 'launchctl') return { status: 0, stdout: '' };
+    if (args[0] === 'print') return { status: mac.child ? 0 : 113, stdout: '' };
+    if (args[0] === 'bootout') {
+      mac.child?.kill();
+      mac.child = undefined;
+      return { status: 0, stdout: '' };
+    }
+    const plist = readFileSync(args[2]!, 'utf8');
+    const part = (key: string, tag: string) =>
+      new RegExp(`<key>${key}</key>\\s*<${tag}>([\\s\\S]*?)</${tag}>`).exec(plist)![1]!;
+    const [node, ...program] = strings(part('ProgramArguments', 'array'));
+    const env = part('EnvironmentVariables', 'dict');
+    const names = [...env.matchAll(/<key>(.*?)<\/key>/g)].map((m) => m[1]!);
+    const values = strings(env);
+    mac.child = spawn(node!, program, {
+      env: Object.fromEntries(names.map((name, i) => [name, values[i]!])),
+      stdio: 'ignore',
+    });
+    return { status: 0, stdout: '' };
+  };
+  const options: AppOptions = {
+    repo,
+    home: join(dir, 'home'),
+    data,
+    label: 'com.example.blueprints-test',
+    port: await freePort(),
+    node: process.execPath,
+    run,
+    patienceMs: 5000,
+  };
+  t.after(() => {
+    mac.child?.kill();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const get = async (path: string) => fetch(`http://127.0.0.1:${options.port}${path}`);
+  const base = join(options.home, '.blueprints');
+  return { dir, repo, data, mac, options, get, base, plist: () => readFileSync(join(base, 'agent.plist'), 'utf8') };
+}
+
+const health = async (get: (path: string) => Promise<Response>) =>
+  (await (await get('/app/health')).json()) as { app: string; version: string };
+// Every file under a folder with its bytes, to show that nothing changed.
+const contents = (folder: string) =>
+  readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+    .sort()
+    .map((file) => [file, readFileSync(file, 'utf8')]);
+
+test('one install makes a copy that runs without the checkout, on demand and on loopback', async (t) => {
+  const { repo, data, options, get, base, plist } = await scratch(t);
+  const before = contents(data);
+  await install(options);
+  rmSync(repo, { recursive: true });
+  assert.deepEqual(await (await get('/api/blueprints')).json(), [{ blueprint: 'toy', name: 'Toy' }]);
+  assert.match(await (await get('/')).text(), /<title>Blueprints/);
+  assert.equal((await health(get)).app, 'blueprints');
+  assert.deepEqual(contents(data), before, 'the data is served in place, unchanged');
+
+  // Not in LaunchAgents: launchd does not start it at login, and does not start it again after a crash.
+  assert.equal(existsSync(join(options.home, 'Library')), false);
+  assert.match(plist(), /<key>RunAtLoad<\/key><true\/>/);
+  assert.doesNotMatch(plist(), /KeepAlive/);
+  assert.deepEqual(
+    [...plist().matchAll(/^ {2}<key>(.*?)<\/key>/gm)].map((m) => m[1]),
+    [
+      ...['Label', 'ProgramArguments', 'WorkingDirectory', 'EnvironmentVariables', 'RunAtLoad'],
+      ...['StandardOutPath', 'StandardErrorPath'],
+    ],
+  );
+  const app = JSON.parse(readFileSync(join(base, 'app/app.json'), 'utf8'));
+  assert.deepEqual(app, {
+    contract: 1,
+    id: 'blueprints',
+    name: 'Blueprints',
+    icon: '🏗️',
+    what: app.what,
+    version: (await health(get)).version,
+    source: { checkout: repo, commit: FIRST },
+    address: `http://127.0.0.1:${options.port}`,
+    runs: 'on-demand',
+    data: 'elsewhere',
+  });
+  assert.deepEqual(Object.keys(app.what), ['en', 'it']);
+});
+
+test('start and stop go through launchd; a stopped page does not answer', async (t) => {
+  const { mac, options, get } = await scratch(t);
+  await install(options);
+  mac.calls.length = 0;
+  await stop(options);
+  await assert.rejects(get('/'));
+  await start(options);
+  assert.equal((await health(get)).app, 'blueprints');
+  assert.deepEqual(
+    mac.calls.filter((call) => !/^launchctl (?:print|bootstrap|bootout) /.test(call)),
+    [],
+  );
+});
+
+test('an update adds a version beside the old one; the one before stays, older ones go', async (t) => {
+  const { mac, options, get, base, plist } = await scratch(t);
+  await install(options);
+  const old = (await health(get)).version;
+  mac.commit = SECOND;
+  await install(options);
+  assert.notEqual((await health(get)).version, old);
+  assert.match(plist(), new RegExp(`/versions/${SECOND}/`));
+  assert.deepEqual(readdirSync(base).sort(), ['agent.plist', 'app', 'logs', 'versions']);
+  mac.commit = THIRD;
+  await stop(options);
+  await install(options);
+  assert.equal(mac.child, undefined, 'it was off, so it is off again');
+  assert.deepEqual(readdirSync(join(base, 'versions')).sort(), [SECOND, THIRD]);
+  assert.equal(existsSync(join(base, 'app')), false);
+});
+
+test('an update that does not answer leaves the version before running', async (t) => {
+  const { repo, data, mac, options, get, base, plist } = await scratch(t);
+  await install(options);
+  const [old, agent, before] = [(await health(get)).version, plist(), contents(data)];
+  mac.commit = SECOND;
+  writeFileSync(join(repo, 'src/page-server.ts'), 'process.exit(1);');
+  await assert.rejects(install({ ...options, patienceMs: 1500 }), /did not answer.*The version before runs again/s);
+  assert.equal((await health(get)).version, old);
+  assert.equal(plist(), agent);
+  assert.equal(existsSync(join(base, 'versions', SECOND)), false);
+  assert.deepEqual(contents(data), before);
+});
+
+test('a first install that does not answer leaves nothing behind but its log', async (t) => {
+  const { repo, mac, options, base } = await scratch(t);
+  writeFileSync(join(repo, 'src/page-server.ts'), 'process.exit(1);');
+  await assert.rejects(install({ ...options, patienceMs: 1000 }), /did not answer.*Nothing is installed/s);
+  assert.equal(mac.child, undefined);
+  assert.deepEqual(readdirSync(base), ['logs']);
+});
+
+test('the same version again builds nothing, and can name another data folder', async (t) => {
+  const { dir, data, mac, options, get } = await scratch(t);
+  await install(options);
+  const other = join(dir, 'other data');
+  mkdirSync(join(other, 'blueprints'), { recursive: true });
+  await install({ ...options, data: other });
+  assert.equal(mac.builds, 1);
+  assert.deepEqual(await (await get('/api/blueprints')).json(), []);
+  assert.equal(existsSync(join(data, 'blueprints/toy/blueprint.json')), true);
+});
+
+test('an install that cannot be right is refused before anything is built or stopped', async (t) => {
+  const { dir, mac, options, base } = await scratch(t);
+  await assert.rejects(install({ ...options, data: join(dir, 'nowhere') }), /no blueprints folder in/);
+  mac.dirty = ' M src/page.ts';
+  await assert.rejects(install(options), /changes that are not committed/);
+  mac.dirty = '';
+  const other = createServer();
+  await new Promise<void>((done) => other.listen(options.port, '127.0.0.1', done));
+  await assert.rejects(install(options), /port \d+ is used by another program/);
+  await new Promise((done) => other.close(done));
+  mkdirSync(base, { recursive: true });
+  writeFileSync(join(base, 'diary.txt'), 'someone else’s');
+  await assert.rejects(install(options), /\.blueprints exists and is not this app's/);
+  assert.equal(mac.builds, 0);
+  assert.equal(readFileSync(join(base, 'diary.txt'), 'utf8'), 'someone else’s');
+});
+
+test('an uninstall stops it, removes the copy and leaves the data', async (t) => {
+  const { data, mac, options, get, base } = await scratch(t);
+  await install(options);
+  const before = contents(data);
+  await uninstall(options);
+  assert.equal(mac.child, undefined);
+  await assert.rejects(get('/'));
+  assert.equal(existsSync(base), false);
+  assert.deepEqual(contents(data), before);
+});

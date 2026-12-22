@@ -380,3 +380,67 @@ test('a data file that is broken is reported without the machine folder', async 
   assert.match(text, /not valid JSON/);
   assert.equal(text.includes(root), false);
 });
+
+test('the health answer says the app, its version and the last use, and holds nothing of the data (F-028-T01)', async (t) => {
+  const { root } = dataFolder(t);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 22, 14) });
+  const server = pageServer(root, root, '1.2.3');
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const { port } = server.address() as AddressInfo;
+  const ask = (path: string, init?: RequestInit) => fetch(`http://127.0.0.1:${port}${path}`, init);
+  const health = async () => (await ask('/app/health')).json();
+  const at = (minute: number) => new Date(Date.UTC(2026, 11, 22, 14, minute)).toISOString();
+
+  t.mock.timers.setTime(Date.parse(at(5)));
+  assert.deepEqual(await health(), { app: 'blueprints', version: '1.2.3', lastUse: at(0), busy: false });
+  const answer = await ask('/app/health');
+  assert.equal(answer.headers.get('cache-control'), 'no-store');
+  assert.equal(answer.headers.get('access-control-allow-origin'), null);
+
+  // The health question is no use; an open page's ping, a read and a page are.
+  assert.equal((await ask('/app/ping', { method: 'POST' })).status, 200);
+  assert.equal((await health()).lastUse, at(5));
+  t.mock.timers.setTime(Date.parse(at(9)));
+  await ask('/api/blueprints');
+  assert.equal((await health()).lastUse, at(9));
+  assert.equal((await ask('/app/ping')).status, 405);
+
+  // Another site's page neither reads the data nor counts as use.
+  t.mock.timers.setTime(Date.parse(at(12)));
+  for (const site of ['cross-site', 'same-site']) {
+    assert.equal((await ask('/api/blueprints', { headers: { 'sec-fetch-site': site } })).status, 403, site);
+    assert.equal((await ask('/app/ping', { method: 'POST', headers: { 'sec-fetch-site': site } })).status, 403, site);
+  }
+  assert.equal((await health()).lastUse, at(9));
+  // NERV's own page, on another port, may open the page by a link.
+  assert.notEqual((await ask('/', { headers: { 'sec-fetch-site': 'same-site' } })).status, 403);
+});
+
+test('a save on its way in is busy, and a stop lets it finish', async (t) => {
+  const { root, read } = dataFolder(t);
+  const page = openPage(root, 'trail-rover');
+  const child = spawn(process.execPath, [join(import.meta.dirname, '../src/page-server.ts')], {
+    env: { BLUEPRINTS_DATA: root, BLUEPRINTS_PORT: '0', BLUEPRINTS_PAGE: root },
+  });
+  t.after(() => child.kill('SIGKILL'));
+  const [line] = (await once(child.stdout, 'data')) as [Buffer];
+  const port = /:(\d+)$/.exec(String(line).trim())![1]!;
+  const body = JSON.stringify({ version: '2', base: page.base, notes: 'Last words', rows: page.rows });
+  const headers = { 'content-type': 'application/json' };
+  const saving = request({ port, host: '127.0.0.1', method: 'PUT', path: '/api/blueprints/trail-rover', headers });
+  const answered = once(saving, 'response') as Promise<[IncomingMessage]>;
+  saving.write(body.slice(0, 20));
+  const busy = async () =>
+    ((await (await fetch(`http://127.0.0.1:${port}/app/health`)).json()) as { busy: boolean }).busy;
+  while (!(await busy())) await new Promise((resolve) => setTimeout(resolve, 20));
+  const ended = once(child, 'exit');
+  child.kill('SIGTERM');
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  saving.end(body.slice(20));
+  const [response] = await answered;
+  assert.equal(response.statusCode, 200);
+  response.resume();
+  assert.deepEqual(await ended, [0, null]);
+  assert.equal(read('version.json').notes, 'Last words');
+});
