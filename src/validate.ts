@@ -84,6 +84,13 @@ function checkBomParts(bom: Bom, parts: Map<string, Part>, label: string, proble
   });
 }
 
+// `foot-left` and `foot-right` are both `foot`.
+const withoutSide = ({ id, side }: Part) =>
+  id
+    .split('-')
+    .filter((word) => word !== side)
+    .join('-');
+
 // One problem per alias that names a second part of a blueprint (F-025-T01, F-025-T03): another part's alias, id or
 // name, in any case. A part's own id or name as its alias is fine.
 export function aliasClashes(parts: Part[]): string[] {
@@ -94,7 +101,7 @@ export function aliasClashes(parts: Part[]): string[] {
       const others = owners.get(alias) ?? [];
       for (const other of others) {
         // A pair's left and right part have the same nicknames (B-011): "piedini" is both.
-        const pair = [other.side, part.side].sort().join(' ') === 'left right';
+        const pair = other.side && part.side && other.side !== part.side && withoutSide(other) === withoutSide(part);
         if (other.id !== part.id && !pair) problems.push(`alias "${alias}" is on both ${other.id} and ${part.id}`);
       }
       owners.set(alias, [...others, part]);

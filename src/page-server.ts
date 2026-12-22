@@ -78,6 +78,8 @@ export function pageServer(root: string, webFolder: string, version = '0.0.0'): 
         'content-type': type,
         'x-content-type-options': 'nosniff',
         'cache-control': 'no-store',
+        // In a hidden frame the page would ping as itself and never stop.
+        'content-security-policy': "frame-ancestors 'none'",
       });
       response.end(body);
     };
@@ -93,13 +95,15 @@ export function pageServer(root: string, webFolder: string, version = '0.0.0'): 
         return json(200, { app: 'blueprints', version, lastUse: lastUse.toISOString(), busy: saving > 0 });
       }
       // The browser says when another site's page asks; a link from there may open the page, and no more.
-      const elsewhere = ['cross-site', 'same-site'].includes(String(request.headers['sec-fetch-site']));
+      const site = request.headers['sec-fetch-site'];
+      const elsewhere = site === 'cross-site' || site === 'same-site';
       if (elsewhere && (path.startsWith('/api/') || request.method !== 'GET')) {
         throw new Refused(403, 'only the page on this Mac may ask');
       }
-      lastUse = new Date();
       if (path === '/app/ping') {
         if (request.method !== 'POST') throw new Refused(405, 'not allowed');
+        // The only use: the open page's own ping. Another site can load a page or an image here, not send this Origin.
+        if (origin !== undefined) lastUse = new Date();
         return json(200, {});
       }
       if (path.startsWith('/api/')) {

@@ -13,7 +13,8 @@
     "No service of this page runs on the Mac today (checked 2026-12-22), so nothing has to be stopped first; NERV on 4320 is not touched"
   ],
   "dependsOn": [
-    "F-028-T01"
+    "F-028-T01",
+    "F-025-T04"
   ],
   "resources": [
     "README.md"

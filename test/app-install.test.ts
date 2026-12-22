@@ -273,7 +273,7 @@ test('an install that cannot be right is refused before anything is built or sto
 });
 
 test('another program’s ~/.blueprints is never written to or deleted', async (t) => {
-  const { mac, options, base } = await scratch(t);
+  const { mac, options, base, plist } = await scratch(t);
   const theirs = {
     'an app folder': ['app/their-data.db'],
     'an app of another name': ['app/app.json'],
@@ -300,6 +300,14 @@ test('another program’s ~/.blueprints is never written to or deleted', async (
   await install(options);
   rmSync(join(base, 'app/app.json'));
   await assert.rejects(uninstall(options), /is not this app's: look at .*\/app first/);
+  rmSync(join(base, 'app'), { recursive: true });
+  // The label alone proves nothing: the file must run from that folder.
+  const agent = plist();
+  mkdirSync(join(base, 'app'));
+  writeFileSync(join(base, 'app/their-data.db'), 'theirs');
+  writeFileSync(join(base, 'agent.plist'), agent.replaceAll(join(base, 'versions', SECOND), '/elsewhere'));
+  await assert.rejects(uninstall(options), /is not this app's: look at .*\/app first/);
+  writeFileSync(join(base, 'agent.plist'), agent);
   rmSync(join(base, 'app'), { recursive: true });
   // Nor is a link followed, whatever it leads to.
   symlinkSync(join(base, 'versions', SECOND), join(base, 'app'));
@@ -347,7 +355,7 @@ test('a first install killed while it copies can be made again, or taken away', 
   assert.equal((await health(get)).app, 'blueprints');
 });
 
-test('a data folder inside ~/.blueprints is refused, also through a link', async (t) => {
+test('a data folder inside or around ~/.blueprints is refused, also through a link', async (t) => {
   const { dir, mac, options, base } = await scratch(t);
   await install(options);
   const inside = join(base, 'versions/data');
@@ -355,8 +363,9 @@ test('a data folder inside ~/.blueprints is refused, also through a link', async
   writeFileSync(join(inside, 'blueprints/note.txt'), 'mine');
   symlinkSync(inside, join(dir, 'link'));
   mac.commit = SECOND;
-  for (const data of [inside, join(dir, 'link')])
-    await assert.rejects(install({ ...options, data }), /data folder is inside/);
+  mkdirSync(join(options.home, 'blueprints'));
+  for (const data of [inside, join(dir, 'link'), options.home])
+    await assert.rejects(install({ ...options, data }), /data folder and .* may not hold one another/);
   assert.equal(readFileSync(join(inside, 'blueprints/note.txt'), 'utf8'), 'mine');
 });
 
@@ -395,7 +404,13 @@ test('a copy that is gone is said plainly, installed again or taken away', async
   await assert.rejects(start(options), /not complete: install it again/);
   await install(options);
   assert.equal((await health(get)).app, 'blueprints');
-  rmSync(join(base, 'app/app.json')); // an uninstall that ended halfway
+  // An uninstall that ended halfway: the launchd file goes first and app.json last.
+  await stop(options);
+  rmSync(join(base, 'agent.plist'));
+  rmSync(join(base, 'app/src'), { recursive: true });
+  await install(options);
+  assert.equal((await health(get)).app, 'blueprints');
+  rmSync(join(base, 'app/app.json'));
   await uninstall(options);
   assert.equal(existsSync(base), false);
 });

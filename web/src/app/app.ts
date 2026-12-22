@@ -57,6 +57,7 @@ export class App {
         error: () => this.stopped.set(true),
       });
     };
+    ping();
     const timer = setInterval(ping, MINUTE);
     document.addEventListener('visibilitychange', ping);
     inject(DestroyRef).onDestroy(() => {

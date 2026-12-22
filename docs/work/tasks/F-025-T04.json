@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-025-T04",
+  "parent": "F-025",
+  "title": "🧑 Owner: give 𖣂 NERV's Blueprints tool the new code",
+  "goal": "The tool NERV runs reads nicknames and the new part fields",
+  "status": "planned",
+  "acceptance": [
+    "Do it once B-011-T01 is on main, and before the first Save in the page (F-028-T02): the running tool still has the code of 8c3e839, which refuses a blueprint with nicknames, a supplier or a link. This is also the restart the F-004 note of 2026-12-22 asks for. NERV itself keeps running",
+    "1. Paste in Terminal on the Mac: `git -C ~/Projects/NERV/Blueprints pull --ff-only && git -C ~/Projects/NERV/Blueprints grep -c aliasClashes HEAD -- src/validate.ts`. Expected as the last line: `HEAD:src/validate.ts:` and a number of 1 or more. Anything else: stop here",
+    "2. Paste: `pkill -f 'NERV/Blueprints/src/mcp.ts'; nerv tools regrant`. Expected: a line `blueprints/part_file regranted (…)`; its description changed, so NERV holds it back until this. The first command prints nothing",
+    "3. Ask Misato for the parts of one of your blueprints. Expected: the parts, as before. NERV starts the tool again by itself when it needs it; if the first question says the tool is not connected or ended, ask once more",
+    "4. Paste: `ps -axo lstart,command | grep '[B]lueprints/src/mcp.ts'`. Expected: one line, with a start time after step 2",
+    "To undo: `git -C ~/Projects/NERV/Blueprints switch --detach 8c3e839`, then step 2 again. To come forward again: `git -C ~/Projects/NERV/Blueprints switch main`, then step 2. Undo only while no nickname, supplier or link has been saved in blueprints-data: the old code cannot read them",
+    "Then tell the agent it is done: the nicknames' data PR follows (F-025-T01)"
+  ],
+  "dependsOn": [
+    "B-011-T01"
+  ],
+  "resources": [
+    "README.md"
+  ],
+  "capabilities": [
+    "owner-check"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}

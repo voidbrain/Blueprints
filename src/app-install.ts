@@ -1,9 +1,21 @@
 // The page as an installed app (F-028-T01), as NERV's app contract asks (nerv:F-265-T02): a built copy in
 // ~/.blueprints that launchd starts on demand, without a terminal, npm or this checkout. The owner's data folder is
 // served where it is; nothing here reads or writes it.
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer } from 'node:net';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
 import { writeAtomic } from './atomic.ts';
@@ -39,8 +51,47 @@ const pathsOf = (home: string) => {
   };
 };
 
-// A killed install may leave its trial file or a half-written launchd file.
-const isOurs = (name: string) => ['app', 'versions', 'logs'].includes(name) || /^agent\..*(?:plist|tmp)$/.test(name);
+const labelOf = (label: string) => `<key>Label</key><string>${escapeXml(label)}</string>`;
+
+// Finder's file, or a launchd file a kill left half-written.
+const isLitter = (name: string) => name === '.DS_Store' || /^agent\.(?:trial\.)?plist\.\d+\.tmp$/.test(name);
+const namesIn = (folder: string) => (existsSync(folder) ? readdirSync(folder).filter((name) => !isLitter(name)) : []);
+
+// Something in ~/.blueprints that is not this app's, or undefined. Whoever writes or deletes there asks this first.
+// A copy is proven by its own app.json, or by this app's launchd file running from it; its place alone proves nothing.
+function foreign({ home, label }: AppOptions): string | undefined {
+  const { base, first, versions, agent, trial } = pathsOf(home);
+  // lstat: a link is neither a file nor a folder here, whatever it leads to.
+  const isFolder = (path: string) => lstatSync(path).isDirectory();
+  if (lstatSync(base, { throwIfNoEntry: false })?.isDirectory() === false) return base;
+  const isAgent = (path: string) => lstatSync(path).isFile() && readFileSync(path, 'utf8').includes(labelOf(label));
+  const runs = [agent, trial].filter((path) => existsSync(path) && isAgent(path)).map((path) => versionIn(home, path));
+  const isCopy = (folder: string) => {
+    if (!isFolder(folder)) return false;
+    if (runs.includes(folder) || readdirSync(folder).length === 0) return true;
+    try {
+      return appFile(folder).id === 'blueprints';
+    } catch {
+      return false;
+    }
+  };
+  const isOurs = (name: string): boolean => {
+    const path = join(base, name);
+    if (path === agent || path === trial) return isAgent(path);
+    if (path === first || path === `${first}.new`) return isCopy(path);
+    if (!isFolder(path)) return false;
+    if (path === versions)
+      return namesIn(path).every((commit) => /^[0-9a-f]{40}(?:\.new)?$/.test(commit) && isCopy(join(path, commit)));
+    return name === 'logs' && namesIn(path).every((log) => log === 'page.log');
+  };
+  const name = namesIn(base).find((entry) => !isOurs(entry));
+  return name && join(base, name);
+}
+
+function refuseForeign(options: AppOptions): void {
+  const path = foreign(options);
+  if (path) throw new Error(`${pathsOf(options.home).base} exists and is not this app's: look at ${path} first`);
+}
 
 // Homebrew removes Cellar/node/<version> at an upgrade; its opt/node link moves to the new one.
 function stableNode(node: string): string {
@@ -62,7 +113,7 @@ function agentOf(options: AppOptions, version: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>Label</key>${text(options.label)}
+  ${labelOf(options.label)}
   <key>ProgramArguments</key><array>${text(stableNode(options.node))}${text(join(version, 'src/page-server.ts'))}</array>
   <key>WorkingDirectory</key>${text(base)}
   <key>EnvironmentVariables</key><dict>${variables.join('')}</dict>
@@ -73,24 +124,38 @@ function agentOf(options: AppOptions, version: string): string {
 `;
 }
 
-type AppFile = { version: string; source: { commit: string } };
+type AppFile = { id: string; version: string; source: { commit: string } };
 const appFile = (version: string): AppFile => JSON.parse(readFileSync(join(version, 'app.json'), 'utf8')) as AppFile;
 
-// The version folder the launchd file starts.
+// The version folder the installed launchd file starts.
 function currentVersion(home: string): string | undefined {
-  const { agent, first, versions } = pathsOf(home);
-  if (!existsSync(agent)) return undefined;
-  const text = readFileSync(agent, 'utf8');
-  const commit = /\/versions\/([0-9a-f]{40})\/src\/page-server\.ts</.exec(text)?.[1];
-  return commit ? join(versions, commit) : first;
+  const { agent } = pathsOf(home);
+  return existsSync(agent) ? versionIn(home, agent) : undefined;
 }
 
-function build({ repo, port, run }: AppOptions, folder: string, commit: string): void {
-  if (run('npm', ['run', 'build:web'], repo).status !== 0) throw new Error('npm run build:web failed');
+// The app's own folder that a launchd file runs from; undefined when it runs something else.
+function versionIn(home: string, agent: string): string | undefined {
+  const { first, versions } = pathsOf(home);
+  const text = readFileSync(agent, 'utf8');
+  const commit = /\/versions\/([0-9a-f]{40})\/src\/page-server\.ts</.exec(text)?.[1];
+  const folder = commit ? join(versions, commit) : first;
+  return text.includes(`<string>${escapeXml(join(folder, 'src/page-server.ts'))}</string>`) ? folder : undefined;
+}
+
+// app.json goes last, so that a copy half deleted by a kill still says whose it is.
+function removeCopy(folder: string): void {
+  if (!existsSync(folder)) return;
+  for (const name of readdirSync(folder))
+    if (name !== 'app.json') rmSync(join(folder, name), { recursive: true, force: true });
+  rmSync(folder, { recursive: true });
+}
+
+const isComplete = (version: string) => existsSync(join(version, 'app.json'));
+
+function copy({ repo, port }: AppOptions, folder: string, commit: string): void {
   const next = `${folder}.new`;
-  rmSync(next, { recursive: true, force: true });
-  for (const part of ['src', 'package.json']) cpSync(join(repo, part), join(next, part), { recursive: true });
-  cpSync(join(repo, 'dist/web/browser'), join(next, 'page'), { recursive: true });
+  removeCopy(next);
+  mkdirSync(next, { recursive: true });
   const { version } = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')) as { version: string };
   const app = {
     contract: 1,
@@ -104,8 +169,11 @@ function build({ repo, port, run }: AppOptions, folder: string, commit: string):
     runs: 'on-demand',
     data: 'elsewhere',
   };
+  // First: it says whose folder this is if the copy is killed.
   writeFileSync(join(next, 'app.json'), `${JSON.stringify(app, null, 2)}\n`);
-  rmSync(folder, { recursive: true, force: true });
+  for (const part of ['src', 'package.json']) cpSync(join(repo, part), join(next, part), { recursive: true });
+  cpSync(join(repo, 'dist/web/browser'), join(next, 'page'), { recursive: true });
+  removeCopy(folder);
   renameSync(next, folder);
 }
 
@@ -148,6 +216,7 @@ export async function stop(options: AppOptions): Promise<void> {
 export async function start(options: AppOptions): Promise<void> {
   const version = currentVersion(options.home);
   if (!version) throw new Error('Blueprints is not installed');
+  if (!isComplete(version)) throw new Error('The installed copy is not complete: install it again');
   await startFrom(options, pathsOf(options.home).agent, version);
 }
 
@@ -164,8 +233,11 @@ async function check(options: AppOptions): Promise<string> {
   const { repo, home, data, port, run } = options;
   const { base } = pathsOf(home);
   if (!existsSync(join(data, 'blueprints'))) throw new Error(`no blueprints folder in ${data}`);
-  if (existsSync(base) && readdirSync(base).some((name) => !isOurs(name)))
-    throw new Error(`${base} exists and is not this app's: look at it first`);
+  // An update or an uninstall would delete data inside it.
+  const [own, theirs] = [base, data].map((folder) => (existsSync(folder) ? realpathSync.native(folder) : folder) + sep);
+  if (theirs!.startsWith(own!) || own!.startsWith(theirs!))
+    throw new Error(`the data folder and ${base} may not hold one another: move the data first`);
+  refuseForeign(options);
   // The copy names its commit, so it is made from that commit only.
   if (run('git', ['status', '--porcelain'], repo).stdout.trim() !== '')
     throw new Error(`${repo} has changes that are not committed`);
@@ -179,51 +251,65 @@ async function check(options: AppOptions): Promise<string> {
 export async function install(options: AppOptions): Promise<{ version: string; running: boolean }> {
   const paths = pathsOf(options.home);
   const commit = await check(options);
-  const old = currentVersion(options.home);
+  const installed = currentVersion(options.home);
+  const old = installed && isComplete(installed) ? installed : undefined;
   const same = old !== undefined && appFile(old).source.commit === commit;
   const next = same ? old : old ? join(paths.versions, commit) : paths.first;
+  if (!same && options.run('npm', ['run', 'build:web'], options.repo).status !== 0)
+    throw new Error('npm run build:web failed');
+  mkdirSync(paths.base, { recursive: true, mode: 0o700 });
+  // First of all, so that whatever a kill leaves here is known as this app's.
+  writeAtomic(paths.trial, agentOf(options, next));
   mkdirSync(join(paths.base, 'logs'), { recursive: true, mode: 0o700 });
-  if (!same) build(options, next, commit);
+  if (!same) copy(options, next, commit);
 
   const oldAgent = old && readFileSync(paths.agent, 'utf8');
   const wasRunning = isLoaded(options);
   try {
     await stop(options);
-    writeAtomic(paths.trial, agentOf(options, next));
     await startFrom(options, paths.trial, next);
     renameSync(paths.trial, paths.agent);
     // Once more if it stays on, so that launchd has it from the file that stays.
     await stop(options);
     if (!old || wasRunning) await start(options);
   } catch (error) {
-    await stop(options);
-    rmSync(paths.trial, { force: true });
+    // The files first: the port may be another program's by now, and then neither a stop nor a start succeeds.
     if (oldAgent) writeAtomic(paths.agent, oldAgent);
     else rmSync(paths.agent, { force: true });
-    if (!same) rmSync(next, { recursive: true, force: true });
-    if (oldAgent && wasRunning) await start(options);
-    const now = !oldAgent
-      ? 'Nothing is installed'
-      : wasRunning
-        ? 'The version before runs again'
-        : 'The version before is installed again, and off as it was';
+    let now = oldAgent ? 'The version before is installed again, and off as it was' : 'Nothing is installed';
+    try {
+      await stop(options);
+      if (oldAgent && wasRunning) {
+        await start(options);
+        now = 'The version before runs again';
+      }
+    } catch (failure) {
+      if (oldAgent && wasRunning)
+        now = `The version before is installed again, but does not run: ${(failure as Error).message}`;
+    }
+    if (!same) removeCopy(next);
+    rmSync(paths.trial, { force: true });
     throw new Error(`${(error as Error).message}. ${now}.`, { cause: error });
   }
   // The version before stays beside the new one; older ones go.
   if (!same)
     for (const folder of [paths.first, ...versionFolders(paths.versions)])
-      if (folder !== next && folder !== old) rmSync(folder, { recursive: true, force: true });
+      if (folder !== next && folder !== old) removeCopy(folder);
   return { version: appFile(next).version, running: !old || wasRunning };
 }
 
-const versionFolders = (versions: string) =>
-  existsSync(versions) ? readdirSync(versions).map((name) => join(versions, name)) : [];
+const versionFolders = (versions: string) => namesIn(versions).map((name) => join(versions, name));
 
 /** Stops the page and removes its copy, its launchd file and its log. The data folder stays as it is. */
 export async function uninstall(options: AppOptions): Promise<void> {
-  const { base } = pathsOf(options.home);
+  const { base, first, versions, agent, trial } = pathsOf(options.home);
+  refuseForeign(options);
   await stop(options);
   if (!existsSync(base)) return;
-  for (const name of readdirSync(base).filter(isOurs)) rmSync(join(base, name), { recursive: true, force: true });
-  if (readdirSync(base).length === 0) rmSync(base, { recursive: true });
+  // The launchd file first: should this end halfway, nothing starts a copy that is half gone.
+  for (const file of [agent, trial]) rmSync(file, { force: true });
+  for (const folder of [first, `${first}.new`, ...versionFolders(versions)]) removeCopy(folder);
+  for (const name of ['versions', 'logs']) rmSync(join(base, name), { recursive: true, force: true });
+  for (const name of readdirSync(base)) rmSync(join(base, name));
+  rmdirSync(base);
 }
