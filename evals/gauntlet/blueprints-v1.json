@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "blueprints",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "cases": [
     {
       "id": "lookup-count-it-regression",
@@ -377,6 +377,436 @@
         "value": {
           "action": "ask",
           "need": "blueprint"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-between-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: aquila-5. mostrami le connessioni tra fc e gps Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "wiring_lookup",
+          "arguments": {
+            "blueprint": "aquila-5",
+            "between": [
+              "fc",
+              "gps"
+            ]
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-between-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: aquila-5. show me the connections between fc and gps Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "wiring_lookup",
+          "arguments": {
+            "blueprint": "aquila-5",
+            "between": [
+              "fc",
+              "gps"
+            ]
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-first-pad-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: aquila-5. l'alimentazione è il primo da sinistra nell'uart del fc? e del buzzer? Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tools",
+          "calls": [
+            {
+              "tool": "wiring_lookup",
+              "arguments": {
+                "blueprint": "aquila-5",
+                "connectorsOf": "fc"
+              }
+            },
+            {
+              "tool": "wiring_lookup",
+              "arguments": {
+                "blueprint": "aquila-5",
+                "connectorsOf": "buzzer"
+              }
+            }
+          ]
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-first-pad-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: aquila-5. is the power the first from the left in the fc's uart? and in the buzzer's? Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tools",
+          "calls": [
+            {
+              "tool": "wiring_lookup",
+              "arguments": {
+                "blueprint": "aquila-5",
+                "connectorsOf": "fc"
+              }
+            },
+            {
+              "tool": "wiring_lookup",
+              "arguments": {
+                "blueprint": "aquila-5",
+                "connectorsOf": "buzzer"
+              }
+            }
+          ]
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-no-blueprint-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: none. mostrami le connessioni tra esc e fc Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask",
+          "need": "blueprint"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-no-blueprint-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: none. show me the connections between esc and fc Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask",
+          "need": "blueprint"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-other-pair-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: none. che fili vanno dal vtx alla camera nel Falco 3 versione 2.1? Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "wiring_lookup",
+          "arguments": {
+            "blueprint": "falco-3",
+            "version": "2.1",
+            "between": [
+              "vtx",
+              "camera"
+            ]
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-other-pair-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: none. which wires go from the vtx to the camera in the Falco 3 version 2.1? Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "wiring_lookup",
+          "arguments": {
+            "blueprint": "falco-3",
+            "version": "2.1",
+            "between": [
+              "vtx",
+              "camera"
+            ]
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-back-side-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: aquila-5. che pin ci sono da sinistra sul connettore dietro dell'esc? Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "wiring_lookup",
+          "arguments": {
+            "blueprint": "aquila-5",
+            "connectorsOf": "esc",
+            "side": "back"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-back-side-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: aquila-5. which pins are there from the left on the connector on the back of the esc? Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "wiring_lookup",
+          "arguments": {
+            "blueprint": "aquila-5",
+            "connectorsOf": "esc",
+            "side": "back"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-not-parts-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: aquila-5. quali parti elettroniche ha? Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "blueprint_lookup",
+          "arguments": {
+            "blueprint": "aquila-5"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "wiring-not-parts-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": false,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: blueprint_lookup(blueprint, version?), bom_check(blueprint, version?), part_file(blueprint, version?, part?, position?), wiring_lookup(blueprint, version?, and exactly one of between: [part, part] for the wires joining two parts, in the order named, or connectorsOf: part for the pads of its connectors, left to right; with connectorsOf also connector?: a connector id such as connector-1, and side?: front or back). Part names are lowercase. Give an optional argument only when the user names it. Known blueprints: aquila-5, falco-3. Open blueprint: aquila-5. which electronic parts does it have? Return only the tool decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for one call, {\"action\":\"use-tools\",\"calls\":[{\"tool\":...,\"arguments\":{...}},...]} in the order asked when the request needs more than one, or {\"action\":\"ask\",\"need\":\"blueprint\"} when neither the request nor the open blueprint names exactly one known blueprint."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "blueprint_lookup",
+          "arguments": {
+            "blueprint": "aquila-5"
+          }
         }
       },
       "area": "tools",

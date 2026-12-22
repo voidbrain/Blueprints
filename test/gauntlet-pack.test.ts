@@ -16,7 +16,7 @@ type Call = { tool: string; arguments: Record<string, unknown> };
 // The calls a case expects, in order: one (`use-tool`), several (`use-tools`) or none (`ask`).
 const callsOf = (c: Case): Call[] => {
   const v = c.expected.value as Partial<Call> & { calls?: Call[] };
-  return v.calls ?? (v.tool ? [v as Call] : []);
+  return v.calls ?? (v.tool ? [{ tool: v.tool, arguments: v.arguments ?? {} }] : []);
 };
 
 const toolOf = (c: Case): string | undefined => {
@@ -67,7 +67,7 @@ test('every expected tool call names a tool and arguments of the snapshot', () =
     for (const call of callsOf(c)) {
       const tool = tools.find((t) => t.name === call.tool);
       assert.ok(tool, `${c.id}: unknown tool ${call.tool}`);
-      for (const arg of Object.keys(call.arguments ?? {})) {
+      for (const arg of Object.keys(call.arguments)) {
         assert.ok(arg in tool.inputSchema.properties, `${c.id}: ${call.tool} has no argument ${arg}`);
       }
     }
