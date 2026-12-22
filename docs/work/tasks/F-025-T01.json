@@ -43,6 +43,10 @@
     {
       "pr": 98,
       "note": "records: the code landed with #78; not to be closed yet, the AOS 5 foot aliases (piede, piedino, braccetto, feet, arm) are still missing from blueprints-data main (checked 2026-12-22 at ec931f7)"
+    },
+    {
+      "pr": 104,
+      "note": "derived closing 2026-12-22"
     }
   ],
   "areas": [
