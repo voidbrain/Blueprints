@@ -125,17 +125,27 @@ test('blueprint_drawing warns of plus joined to ground, also when a kind is stor
     { from: 'fc.gnd', to: 'gps.pps' },
     { from: 'fc.5v', to: 'esc.g' },
     { from: 'esc.v', to: 'fc.gnd' },
+    { from: 'battery-1.minus', to: 'battery-2.plus' },
   ];
+  const battery = (id: string) => ({
+    id,
+    name: 'Toy battery',
+    pads: [
+      { id: 'plus', label: '+' },
+      { id: 'minus', label: '-' },
+    ],
+  });
   const esc = { id: 'esc', name: 'Toy ESC', pads: ['V', 'G'].map((label) => ({ id: label.toLowerCase(), label })) };
-  const wiring = { ...WIRING, parts: [...WIRING.parts, esc], wires };
+  const wiring = { ...WIRING, parts: [...WIRING.parts, esc, battery('battery-1'), battery('battery-2')], wires };
   const out = await drawing({ 'wiring.json': wiring }, { blueprint: 'toy-quad' });
   assert.deepEqual((out.structuredContent as { wiring: { wires: unknown } }).wiring.wires, [
-    { ...wires[0], kind: 'unsure', plusToGround: true },
-    { ...wires[1], kind: 'plus', plusToGround: true },
+    { ...wires[0], kind: 'unsure', plusToGround: 'certain' },
+    { ...wires[1], kind: 'plus', plusToGround: 'certain' },
     { ...wires[2], kind: 'plus' },
     { ...wires[3], kind: 'unsure' },
-    { ...wires[4], kind: 'unsure', plusToGround: true },
-    { ...wires[5], kind: 'unsure', plusToGround: true },
+    { ...wires[4], kind: 'unsure', plusToGround: 'possible' },
+    { ...wires[5], kind: 'unsure', plusToGround: 'possible' },
+    { ...wires[6], kind: 'unsure', plusToGround: 'possible' },
   ]);
 });
 
