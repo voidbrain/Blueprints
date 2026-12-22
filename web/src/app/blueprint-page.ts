@@ -313,5 +313,5 @@ function reasons(e: HttpErrorResponse): string[] {
   const said = (e.error as { error?: unknown } | null)?.error;
   return typeof said === 'string'
     ? said.split('\n')
-    : ['Could not reach the blueprint service. Start it with npm run page, then reload.'];
+    : ['Could not reach the blueprint service. Start it again with npm run app -- start, then try once more.'];
 }

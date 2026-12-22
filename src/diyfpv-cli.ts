@@ -15,8 +15,9 @@ if (!page || !folder || (flag !== undefined && (flag !== '--motors' || offsets.l
   process.exit(2);
 }
 
-const { wiring, skipped } = importDiyfpv(readFileSync(page, 'utf8'));
+const { wiring, skipped, notes } = importDiyfpv(readFileSync(page, 'utf8'));
 for (const line of skipped) console.error(`skipped ${line}`);
+for (const line of notes) console.error(line);
 const outputs: [string, unknown, { ok: boolean; problems?: string[] }][] = [
   ['wiring.json', wiring, parseWiring(wiring)],
 ];
