@@ -470,7 +470,10 @@ export type WiringPad = {
 };
 export type WiringConnector = { id: string; kind: string; side: WiringSide; pads: string[] };
 export type WiringPart = { id: string; name: string; pads: WiringPad[]; connectors?: WiringConnector[] };
-export type WiringWire = { from: string; to: string };
+// What a wire carries (F-005-T07), optional: without it the drawing reads it from the pad and part names.
+const WIRE_KINDS = ['plus', 'ground', 'signal', 'motor'] as const;
+export type WireKind = (typeof WIRE_KINDS)[number];
+export type WiringWire = { from: string; to: string; kind?: WireKind };
 export type Wiring = { schema: 1; parts: WiringPart[]; wires: WiringWire[] };
 
 // layout.json (F-005-T01): the top view. `positions` are the motors m1 to m4 in Betaflight order
@@ -623,7 +626,10 @@ export function parseWiring(input: unknown): Result<Wiring> {
           problems.push(`wires[${i}]: must be an object`);
           return;
         }
-        checkKeys(wire, path, ['from', 'to'], [], problems);
+        checkKeys(wire, path, ['from', 'to'], ['kind'], problems);
+        if ('kind' in wire && !WIRE_KINDS.some((kind) => kind === wire.kind)) {
+          problems.push(`${path}kind: must be "plus", "ground", "signal" or "motor"`);
+        }
         for (const end of ['from', 'to']) {
           checkString(wire, end, path, problems, PAD_REF);
           if (typeof wire[end] === 'string' && PAD_REF.test(wire[end]) && !pads.has(wire[end])) {

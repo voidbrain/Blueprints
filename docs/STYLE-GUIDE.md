@@ -63,6 +63,7 @@ Blueprints draws every family with 🧱 Bricks parts; Bricks keeps the family li
 | Empty state | Bricks `bx-empty-state` (`@voidbrain/bricks/patterns`) | title and hint | none |
 | Table | Bricks `bx-edit-table` to edit (`@voidbrain/bricks/components`), `bx-data-table` to read (`@voidbrain/bricks/patterns`) | one size each | none |
 | Group of things | Bricks `bx-card` | with a heading | none |
+| Note in the page | Bricks `bx-alert` (`@voidbrain/bricks/components`) | `warn`, read politely: the service has stopped | none |
 
 ## Accessibility
 

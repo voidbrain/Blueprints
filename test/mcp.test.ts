@@ -75,7 +75,7 @@ async function call(root: string, name: string, args: unknown) {
   };
 }
 
-test('tools/list offers the four read tools (wiring_lookup: F-026-T02) and the four write tools (F-003-T06); initialize answers; a notification gets no reply', async () => {
+test('tools/list offers the five read tools (wiring_lookup: F-026-T02; blueprint_drawing: F-005-T07) and the four write tools (F-003-T06); initialize answers; a notification gets no reply', async () => {
   const list = await handleMessage('/x', '/y', '{"jsonrpc":"2.0","id":1,"method":"tools/list"}');
   assert.deepEqual(
     (list?.result as { tools: { name: string }[] }).tools.map((t) => t.name),
@@ -84,6 +84,7 @@ test('tools/list offers the four read tools (wiring_lookup: F-026-T02) and the f
       'bom_check',
       'part_file',
       'wiring_lookup',
+      'blueprint_drawing',
       'upload_file',
       'unlink_file',
       'purge_file',
@@ -277,8 +278,50 @@ test("an alias that is another part's id or name fails the folder check, and a r
   assert.deepEqual(aliasClashes([one('rib', 'Wing rib'), one('fin', 'Tail fin', ['rib'])]), [
     'alias "rib" of fin is the id of rib',
   ]);
+  // B-011: the left and the right one of a pair share their nicknames; nothing else does.
+  const sided = (id: string, side: 'left' | 'right') => ({ ...one(id, id, ['piede', 'piedini']), side });
+  const pair = [sided('foot-left', 'left'), sided('foot-right', 'right')];
+  assert.deepEqual(aliasClashes(pair), []);
+  const third = one('stand', 'Stand', ['piede']);
+  const both = ['alias "piede" is on both foot-left and stand', 'alias "piede" is on both foot-right and stand'];
+  assert.deepEqual(aliasClashes([...pair, third]), both);
+  assert.deepEqual(
+    aliasClashes([third, ...pair]),
+    both.map((clash) => clash.replace(/(foot-\w+) and stand/, 'stand and $1')),
+  );
+  // A pair is one id with its side in it, not any left and any right part.
+  assert.deepEqual(
+    aliasClashes([...pair, sided('old-foot-left', 'left')]),
+    ['piede', 'piedini'].flatMap((alias) =>
+      ['foot-left', 'foot-right'].map((foot) => `alias "${alias}" is on both ${foot} and old-foot-left`),
+    ),
+  );
   const tool = TOOLS.find(({ name }) => name === 'part_file');
   assert.match(tool?.description ?? '', /by part id, name or alias/);
+});
+
+test('a nickname a left and a right part share names both, and the part or its position picks one (B-011)', async () => {
+  await withData(async (root) => {
+    const pair = { 'wing-rib': 'left', 'tail-fin': 'right' };
+    for (const [id, side] of Object.entries(pair))
+      write(root, `parts/${id}/part.json`, {
+        schema: 1,
+        id,
+        name: id,
+        side,
+        aliases: ['piedini'],
+        revisions: [1, 2].map((revision) => ({ revision, files: [{ sha256: `sha256:${HEX}`, name: 'p.stl' }] })),
+      });
+    const ask = (query: object) => call(root, 'part_file', { blueprint: 'toy-glider', part: 'Piedini', ...query });
+    const both = await ask({});
+    assert.equal(both.isError, true);
+    assert.match(both.content[0].text, /^ambiguous: wing-rib, tail-fin/);
+    for (const [part, side] of Object.entries(pair)) {
+      const { structuredContent } = await ask({ part });
+      assert.deepEqual([structuredContent.part, structuredContent.side], [part, side]);
+    }
+    assert.equal((await ask({ position: 'm1' })).structuredContent.part, 'wing-rib');
+  });
 });
 
 test("part_file returns one file's bytes as base64 when asked, capped in size (F-002-T04)", async () => {

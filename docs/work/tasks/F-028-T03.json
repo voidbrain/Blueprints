@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-028-T03",
+  "parent": "F-028",
+  "title": "A build file in the installed copy, so NERV's Update button can make the next version",
+  "goal": "An update from NERV's Apps page works for Blueprints",
+  "status": "planned",
+  "acceptance": [
+    "app.json names a `build` file in the version folder; run as `<node> <version folder>/<build file> <new folder> <commit>` with HOME, PATH and LANG only, it builds that commit in a temporary folder and never pulls, switches or writes in the checkout (nerv:F-265-T02, \"Update\")",
+    "Only `version` and `source.commit` of app.json differ from the version before",
+    "Tests committed failing first, with an invented repository",
+    "Not needed to start, stop or open the app from NERV; adding it later means registering the app once more, so it goes in before the owner registers it"
+  ],
+  "dependsOn": [
+    "F-028-T01"
+  ],
+  "resources": [
+    "src/**",
+    "test/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "app"
+  ]
+}

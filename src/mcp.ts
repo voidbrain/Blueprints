@@ -1,11 +1,12 @@
 // MCP server over stdio (F-002-T01): newline-delimited JSON-RPC 2.0 with `initialize`, `tools/list` and
-// `tools/call` for `blueprint_lookup`, `bom_check` (F-002-T02), `part_file`, `wiring_lookup` (F-026-T02) and the write tools of mcp-writes.ts (F-003-T06).
+// `tools/call` for `blueprint_lookup`, `bom_check` (F-002-T02), `part_file`, `wiring_lookup` (F-026-T02), `blueprint_drawing` (F-005-T07) and the write tools of mcp-writes.ts (F-003-T06).
 // Run: `node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]`; BLUEPRINTS_PYTHON names the interpreter
 // revise_model runs a model with. Replies may come out of order (bom_check
 // waits on FPVBuddy); JSON-RPC matches them by id.
 import { createInterface } from 'node:readline';
 
 import { bomCheck } from './bom.ts';
+import { blueprintDrawing } from './drawing.ts';
 import { runModelScript, type RunModel } from './files.ts';
 import { callWrite, WRITE_NAMES, WRITE_TOOLS } from './mcp-writes.ts';
 import { blueprintLookup, partFile, ToolError } from './store.ts';
@@ -88,6 +89,17 @@ export const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'blueprint_drawing',
+    description:
+      "A version's whole drawing, for a page that draws it: wiring (parts with their pads, and wires pad to pad, each with its kind: plus, ground, signal, motor, or unsure when the names at its two ends do not say) and, when the version has one, layout (motor positions in millimetres from the frame centre, x forward, y right, and stacks). To answer a question about a wire or a connector, use wiring_lookup.",
+    inputSchema: {
+      type: 'object',
+      properties: TARGET,
+      required: ['blueprint'],
+      additionalProperties: false,
+    },
+  },
   ...WRITE_TOOLS,
 ];
 
@@ -106,7 +118,9 @@ async function callTool(root: string, filesRoot: string, links: Links, args: unk
           ? await bomCheck(root, links.fpvbuddy, args ?? {})
           : name === 'wiring_lookup'
             ? wiringLookup(root, args ?? {})
-            : partFile(root, filesRoot, args ?? {});
+            : name === 'blueprint_drawing'
+              ? blueprintDrawing(root, args ?? {})
+              : partFile(root, filesRoot, args ?? {});
     return { content: [{ type: 'text', text: JSON.stringify(output) }], structuredContent: output };
   } catch (error) {
     if (!(error instanceof ToolError)) throw error;

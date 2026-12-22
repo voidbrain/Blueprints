@@ -127,6 +127,27 @@
       }
     },
     {
+      "name": "blueprint_drawing",
+      "description": "A version's whole drawing, for a page that draws it: wiring (parts with their pads, and wires pad to pad, each with its kind: plus, ground, signal, motor, or unsure when the names at its two ends do not say) and, when the version has one, layout (motor positions in millimetres from the frame centre, x forward, y right, and stacks). To answer a question about a wire or a connector, use wiring_lookup.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "blueprint": {
+            "type": "string",
+            "description": "Blueprint id, for example \"toy-glider\""
+          },
+          "version": {
+            "type": "string",
+            "description": "Version id, for example \"1.0\"; the newest when omitted"
+          }
+        },
+        "required": [
+          "blueprint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "upload_file",
       "description": "Adds a file as a part's next revision, stored by SHA-256 and never overwriting one. Needs the owner's approval card.",
       "inputSchema": {

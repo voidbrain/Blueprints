@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-010-T01",
+  "parent": "B-010",
+  "title": "The DIYFPV import reads a pad's function as the wire's kind, never as its colour",
+  "goal": "The DIYFPV import reads a pad's function as the wire's kind, never as its colour",
+  "status": "implemented",
+  "acceptance": [
+    "A test with an invented page, committed failing first: a function word is no longer stored or answered as a colour, a real colour still is; where both ends give the same function, the import writes the wire's kind (F-005-T07: plus, ground, signal or motor); README.md says what the field holds. No wiring.json is in voidbrain/blueprints-data yet, so no stored data needs changing.",
+    "2026-12-22 (clay-agent): done with F-005-T07, tests failing first (f62cd10). A function word is never stored as a colour, a word nobody knows is named in the import's skipped list, and a wire gets its kind only when both ends do the same and the names do not say otherwise. The same tests found one guess in F-005-T07's rules (any pad of a motor counted as a phase, also GND) and it is fixed. On the owner's saved page the page's own functions and the names agree on 39 of 39 wires; only the count is written here",
+    "2026-12-22, after a review (CHANGES at 241b798), tests failing first (72590f7): names that contradict each other are told apart from names nobody knows, so the import writes no kind and says `kind left out`; the page's word motor counts only on a wire with a motor or a phase pad; both word lists ignore case and spaces around, with more colours"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/diyfpv.ts",
+    "src/drawing.ts",
+    "test/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 105,
+      "note": "two batteries in series are no short"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}

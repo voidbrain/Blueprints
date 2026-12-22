@@ -4,19 +4,27 @@
   "parent": "F-028",
   "title": "Install, start and stop the page's service without npm",
   "goal": "Install, start and stop the page's service without npm",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "One command installs a built copy outside the checkout with a launchd label; start and stop go through launchd, not at login (NERV starts it on the owner's tap), with no terminal and no npm once installed",
     "It listens on the loopback address only, on a port of its own, and answers only its own page there; no new address on the network",
     "An update that does not answer leaves the version that ran before running; an install or uninstall never changes or deletes the owner's data",
     "NERV's app contract (nerv:F-265-T02) names the file and the health answer. This step does not wait for it: until it is written, the file and the answer hold the app's id, name, version, loopback address, launchd label and last use, an open page counting as use",
     "Tests first, with a fake launchctl and a scratch home; the real launchd once under a scratch label with invented data",
-    "The port changes from 4320 (NERV listens on that number on its tailnet address) and README.md says the new one; the data folder is served in place, named at the install"
+    "The port changes from 4320 (NERV listens on that number on its tailnet address) to 4340, which NERV's app contract gives Blueprints (nerv:F-265-T02, docs/decisions/app-contract.md, \"Ports\", approved 2026-12-22 and not on NERV's main yet), and README.md says it; the data folder is served in place, named at the install",
+    "2026-12-22 (clay-agent): done as `npm run app -- install <data-folder>`, `start`, `stop`, `uninstall` (src/app-install.ts), tests failing first with a stand-in launchctl and a scratch home. The real launchd ran once under the label com.voidbrain.blueprints-scratch on port 4391 with invented data: install, health, data, page, stop, start and uninstall answered as they should, and nothing was left behind. Nothing was installed for the owner: that is F-028-T02",
+    "Choice: `busy` covers a save coming in, not edits still in the page. Those stay in the open tab, which says that the app has stopped and can save once it runs again; an edit forgotten in a closed tab would otherwise keep the app busy for ever",
+    "2026-12-22 (clay-agent), after the review by a67cd08a15c39e4f4 and the changed app contract: the installer writes and deletes only what is proven to be this app's (a real folder at its exact place whose app.json has the id blueprints, or that this app's launchd file runs from) and names anything else; data inside or around ~/.blueprints is refused; Finder's and half-written files block nothing; a port taken during an update leaves the version before installed; a copy that is gone is said plainly. Only the open page's own ping counts as use, at once and each minute, and no page may frame it",
+    "2026-12-22 (clay-agent): installs killed halfway with SIGKILL on the Mac, under a scratch launchd label and folder with invented data. On this code 25 kills: 14 of a first install, 11 of an update to a good or a broken version. Each time a complete version started or the install could be made again or taken away, and the data was unchanged. An install made again after a kill in its last moment stays off until `npm run app -- start`"
   ],
   "dependsOn": [],
   "resources": [
-    "src/page-server.ts",
-    "README.md"
+    "src/**",
+    "test/**",
+    "web/src/app/**",
+    "package.json",
+    "README.md",
+    "docs/STYLE-GUIDE.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -33,7 +41,7 @@
     "estimate": "1.25 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. The page server exists; the install is new and follows the shape of Hobo's service. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1.25,
+    "agentHours": 0,
     "baselineAgentHours": 1.25,
     "estimateAgentHours": 1.25
   },
@@ -42,6 +50,10 @@
     {
       "pr": 103,
       "note": "recorded"
+    },
+    {
+      "pr": 105,
+      "note": "the installed page"
     }
   ],
   "areas": [

@@ -1,8 +1,10 @@
 // The blueprint page's local service (F-004-T01): the built page (web/) and its data over HTTP, for this Mac only. It
 // listens on the loopback address, answers only a loopback Host (a DNS-rebinding page comes under its own name), and
-// takes a save only from its own page.
+// takes a save only from its own page. F-028-T01: it also answers how it is (`/app/health`), and it is the program of the
+// installed app (app-install.ts), which names its folders and port in BLUEPRINTS_DATA, _PAGE and _PORT.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
 
 import { listBlueprints, openPage, savePage } from './page.ts';
@@ -64,14 +66,20 @@ function pageFile(web: string, path: string): string {
 }
 
 /** The service over the data folder `root` and the built page's folder `webFolder`; the caller listens and closes. */
-export function pageServer(root: string, webFolder: string): Server {
+export function pageServer(root: string, webFolder: string, version = '0.0.0'): Server {
   const web = resolve(webFolder);
+  let lastUse = new Date();
+  // Saves on their way in: what a stop would lose. Edits not saved yet stay in the open page, which can save them
+  // once the service runs again.
+  let saving = 0;
   return createServer((request, response) => {
     const send = (status: number, type: string, body: string | Buffer) => {
       response.writeHead(status, {
         'content-type': type,
         'x-content-type-options': 'nosniff',
         'cache-control': 'no-store',
+        // In a hidden frame the page would ping as itself and never stop.
+        'content-security-policy': "frame-ancestors 'none'",
       });
       response.end(body);
     };
@@ -83,7 +91,30 @@ export function pageServer(root: string, webFolder: string): Server {
         throw new Refused(403, 'only the page on this Mac may ask');
       }
       const path = (request.url ?? '/').split('?')[0]!;
-      if (path.startsWith('/api/')) return json(200, await answer(root, request, path));
+      if (path === '/app/health' && request.method === 'GET') {
+        return json(200, { app: 'blueprints', version, lastUse: lastUse.toISOString(), busy: saving > 0 });
+      }
+      // The browser says when another site's page asks; a link from there may open the page, and no more.
+      const site = request.headers['sec-fetch-site'];
+      const elsewhere = site === 'cross-site' || site === 'same-site';
+      if (elsewhere && (path.startsWith('/api/') || request.method !== 'GET')) {
+        throw new Refused(403, 'only the page on this Mac may ask');
+      }
+      if (path === '/app/ping') {
+        if (request.method !== 'POST') throw new Refused(405, 'not allowed');
+        // The only use: the open page's own ping. Another site can load a page or an image here, not send this Origin.
+        if (origin !== undefined) lastUse = new Date();
+        return json(200, {});
+      }
+      if (path.startsWith('/api/')) {
+        const save = request.method === 'PUT' ? 1 : 0;
+        saving += save;
+        try {
+          return json(200, await answer(root, request, path));
+        } finally {
+          saving -= save;
+        }
+      }
       if (request.method !== 'GET') throw new Refused(405, 'not allowed');
       const file = pageFile(web, path);
       send(200, TYPES[extname(file)] ?? 'application/octet-stream', readFileSync(file));
@@ -98,17 +129,28 @@ export function pageServer(root: string, webFolder: string): Server {
 }
 
 if (import.meta.main) {
-  const [root, port = '4320'] = process.argv.slice(2);
-  const web = join(import.meta.dirname, '../dist/web/browser');
+  const { BLUEPRINTS_DATA, BLUEPRINTS_PAGE, BLUEPRINTS_PORT = '4340' } = process.env;
+  const [root = BLUEPRINTS_DATA, port = BLUEPRINTS_PORT] = process.argv.slice(2);
+  const web = BLUEPRINTS_PAGE ?? join(import.meta.dirname, '../dist/web/browser');
   if (!root || !existsSync(join(root, 'blueprints')) || !/^\d+$/.test(port)) {
     process.stderr.write('usage: npm run page -- <data-folder> [<port>]\n');
     process.exit(2);
   }
-  if (!existsSync(join(web, 'index.html'))) {
+  if (!BLUEPRINTS_PAGE && !existsSync(join(web, 'index.html'))) {
     process.stderr.write('The page is not built: run npm run build:web first.\n');
     process.exit(2);
   }
-  pageServer(root, web).listen(Number(port), '127.0.0.1', () => {
-    process.stdout.write(`Blueprints on http://localhost:${port}\n`);
+  // Only an installed copy has this file.
+  const app = join(import.meta.dirname, '../app.json');
+  const { version } = (existsSync(app) ? JSON.parse(readFileSync(app, 'utf8')) : {}) as { version?: string };
+  const server = pageServer(root, web, version);
+  server.listen(Number(port), '127.0.0.1', () => {
+    process.stdout.write(`Blueprints on http://127.0.0.1:${(server.address() as AddressInfo).port}\n`);
+  });
+  // A save in hand is finished; a browser's idle connection is not waited for. launchd allows 20 seconds.
+  process.once('SIGTERM', () => {
+    server.close(() => process.exit(0));
+    server.closeIdleConnections();
+    setTimeout(() => server.closeAllConnections(), 15_000).unref();
   });
 }

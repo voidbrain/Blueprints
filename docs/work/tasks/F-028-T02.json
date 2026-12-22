@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-028-T02",
+  "parent": "F-028",
+  "title": "🧑 Owner: install the page on the Mac and open it on its new address",
+  "goal": "The blueprint page opens on the Mac without a terminal",
+  "status": "planned",
+  "acceptance": [
+    "Paste in Terminal on the Mac: `cd ~/Projects/NERV/Blueprints && git pull --ff-only && npm ci && npm run app -- install ~/Projects/NERV/blueprints-data`",
+    "Expected, as the last two lines: `Blueprints 0.0.0+<7 characters> is installed and runs on http://127.0.0.1:4340` and `It serves /Users/<you>/Projects/NERV/blueprints-data in place`",
+    "Then open http://127.0.0.1:4340. Expected: the list of your blueprints; one opens with its parts and notes as before",
+    "To take it away again: `npm run app -- uninstall`. Expected: `Blueprints is removed; the data folder is as it was`",
+    "No service of this page runs on the Mac today (checked 2026-12-22), so nothing has to be stopped first; NERV on 4320 is not touched"
+  ],
+  "dependsOn": [
+    "F-028-T01",
+    "F-025-T04"
+  ],
+  "resources": [
+    "README.md"
+  ],
+  "capabilities": [
+    "owner-check"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "app"
+  ]
+}
