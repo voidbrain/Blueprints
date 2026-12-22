@@ -232,7 +232,8 @@ test("an alias that is another part's id or name is refused, by the folder check
       revisions: [1, 2].map((revision) => ({ revision, files: [{ sha256: `sha256:${HEX}`, name: 'p.stl' }] })),
     });
   const clash = async (root: string, said: RegExp) => {
-    assert.equal(validateFolder(root).filter((problem) => said.test(problem)).length, 1, String(validateFolder(root)));
+    // once for each of the two versions that use the parts
+    assert.equal(validateFolder(root).filter((problem) => said.test(problem)).length, 2, String(validateFolder(root)));
     const reply = await call(root, 'part_file', { blueprint: 'toy-glider', part: 'wing-rib' });
     assert.equal(reply.isError, true);
     assert.match(reply.content[0].text, said);
