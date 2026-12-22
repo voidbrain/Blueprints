@@ -67,19 +67,23 @@ export function isPhase(end: End, beside: End): boolean {
   return categoryOf(end.part) === 'motor' || meaning(end, beside).certain === 'motor';
 }
 
-// Plus on one end and ground on the other, one certain and the other able to be it (5V to G): soldered, it may be a
-// short circuit.
-function plusToGround(a: End, b: End): boolean {
+// Plus on one end and ground on the other: `certain` when both names say so, a short circuit; `possible` when one is
+// a short name that can mean it (5V to G), or for two batteries, whose - to + is a right joint in series.
+function plusToGround(a: End, b: End): 'certain' | 'possible' | undefined {
   const [x, y] = [meaning(a, b), meaning(b, a)];
   const joins = (one: typeof x, two: typeof x): boolean =>
     (one.certain === 'plus' && two.can.includes('ground')) || (one.certain === 'ground' && two.can.includes('plus'));
-  return joins(x, y) || joins(y, x);
+  if (!joins(x, y) && !joins(y, x)) return undefined;
+  const batteries = [a, b].every((end) => categoryOf(end.part) === 'battery');
+  return x.certain && y.certain && !batteries ? 'certain' : 'possible';
 }
 
 type Drawing = {
   blueprint: string;
   version: string;
-  wiring: Omit<Wiring, 'wires'> & { wires: { from: string; to: string; kind: KnownKind; plusToGround?: true }[] };
+  wiring: Omit<Wiring, 'wires'> & {
+    wires: { from: string; to: string; kind: KnownKind; plusToGround?: 'certain' | 'possible' }[];
+  };
   layout?: Layout;
 };
 
@@ -99,11 +103,8 @@ export function blueprintDrawing(root: string, input: unknown): Drawing {
   const wires = wiring.wires.map((wire) => {
     const [a, b] = [ends.get(wire.from)!, ends.get(wire.to)!];
     // The warning stands whatever kind is stored: the owner may solder from the drawing.
-    return {
-      ...wire,
-      kind: wire.kind ?? wireKind(a, b),
-      ...(plusToGround(a, b) ? { plusToGround: true as const } : {}),
-    };
+    const joined = plusToGround(a, b);
+    return { ...wire, kind: wire.kind ?? wireKind(a, b), ...(joined ? { plusToGround: joined } : {}) };
   });
   const layoutFile = join(folder, 'layout.json');
   return {
