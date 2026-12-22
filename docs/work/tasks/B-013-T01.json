@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "The status names what is built and links the backlog for the rest; the nightly paragraph names B-003-T01.",
-    "2026-12-23, implemented: checked against src/mcp.ts (5 read tools), src/mcp-writes.ts (4 write tools), web/ and the steps."
+    "2026-12-23, implemented: checked against src/mcp.ts (5 read tools), src/mcp-writes.ts (4 write tools), web/ and the steps.",
+    "2026-12-23: test/backup-job.test.ts failed in CI on #110 because the nightly paragraph no longer named F-003-T04; the README names it again, as the step that prepared the job. The test is unchanged."
   ],
   "dependsOn": [],
   "resources": [
