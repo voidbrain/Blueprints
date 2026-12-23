@@ -18,7 +18,7 @@ Detailed rules and lessons for each part of the project, kept out of AGENTS.md s
 ## Page and installed app
 
 - Code: `web/` ([Angular rules](angular.md)), `src/page-server.ts` (the page's service), `src/app-install.ts` and `src/app-cli.ts` (the installed app). How each behaves is in the README, "Run it".
-- Verify: `npm run build:web && npm run test:web && npm run test:axe`.
+- Verify: `npm run build:web && npm run test:web && npm run test:axe` (`test:axe` needs Chrome installed).
 
 ## Repository and harness
 

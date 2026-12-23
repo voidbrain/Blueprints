@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-23T09:18:15.828Z",
+  "reviewed": "2026-12-23T10:08:48.545Z",
   "policy": "1f65410b464c75aa91f9cc5c67edd9d81c7cd61e8e6128889b86ee00ea5e1eba",
   "inputs": {
     "AGENTS.md": "5e43bd71a76fb5ec8b310a7416de48b0ae238dd8213902029ab38f30fab67678",
     "docs/BACKLOG-RULES.md": "fc60f66857d2ee3db46a7f50f7574539fb28701e7bb8111fa0afa2d755417edb",
     "docs/agents/architecture-review.md": "85b25c304497685212f58599b92df3d85bf0d947ec231736feab00ae63610fb6",
-    "docs/agents/areas.md": "e5ed9ca274094325c1706eb7b63be3a326bd439a429fad7848f20bdc1c3d30d4",
+    "docs/agents/areas.md": "691d23887fa1cf5528d27c98163dca00df0882db7ca498acd2dd03d7b9ea1be7",
     "docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
     "docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
     "docs/agents/behaviour-checks.md": "83e85b2aac7707839d4577dcca5394f41091222ccd6e2f36a2d779b74581b2ec",
@@ -105,7 +105,7 @@
       "kind": "rule",
       "disposition": "implemented",
       "target": "AGENTS.md",
-      "evidence": "B-014-T01 (2026-12-23): the branch protection line states the setting as it is on GitHub and keeps never push to main; the MCP server and the page are described as built, with two area rows; two lines in areas.md that repeat AGENTS.md removed."
+      "evidence": "B-014-T01 (2026-12-23): the branch protection line states the setting as it is on GitHub and keeps never push to main; the MCP server and the page are described as built, with two area rows; two lines in areas.md that repeat AGENTS.md removed. Follow-up: the area note says that test:axe needs Chrome."
     },
     {
       "kind": "rule",
