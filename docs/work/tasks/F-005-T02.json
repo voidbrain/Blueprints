@@ -10,7 +10,6 @@
     "`blueprint_drawing` returns wiring.json and layout.json: moved to F-005-T07",
     "The wiring and top views on the page from 🧱 Bricks' boards (pads on a box, wires pad to pad, a kind per wire), beside the approved drawing at 1440 and 390 px, light and dark",
     "Drawing approved by the owner 2026-12-22 in chat, \"yes\" (passed on by the coordinating session): docs/design/wiring/wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png, an invented toy build. The kind words were still a sketch there: this page takes them from F-005-T07",
-    "Waits for a 🧱 Bricks release with F-090-T01 to F-090-T03 (names above parts and the drawing's own height, wire kinds with a legend, lanes and picking a wire): an upstream release, named here in words until those steps are on Bricks' main",
     "A wire with plusToGround has its own clear warning on the page, in words and in the danger tone: \"Plus goes to ground: a short circuit\" when plusToGround is certain, \"May join plus and ground: check before soldering\" when it is possible, never only \"not sure\" (review of F-005-T07, 2026-12-22); the board's part of it is a line in bricks F-090-T02",
     "The owner checks the AOS 5 v5.1 views"
   ],
@@ -18,9 +17,18 @@
     "F-005-T01",
     "F-002-T01",
     "F-004-T01",
-    "F-005-T07"
+    "F-005-T07",
+    "bricks:F-090-T01",
+    "bricks:F-090-T02",
+    "bricks:F-090-T03"
+  ],
+  "externalMet": [
+    "bricks:F-090-T01",
+    "bricks:F-090-T02",
+    "bricks:F-090-T03"
   ],
   "resources": [
+    "web/**",
     "src/**",
     "test/**",
     "docs/**",

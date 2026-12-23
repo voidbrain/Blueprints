@@ -12,12 +12,42 @@ import { pageServer } from '../../src/page-server.ts';
 import { axeReport, axeRoutes } from '../../tools/axe-routes.mjs';
 
 // The main routes (web/src/app/app.routes.ts): add a main page here when it is added there.
-const ROUTES = ['/', '/b/trail-rover', '/b/old-rover'];
+const ROUTES = ['/', '/b/trail-rover', '/b/old-rover', '/b/toy-quad'];
 const WEB = new URL('../../dist/web/browser/', import.meta.url).pathname;
 let server;
 let browser;
 let origin;
 let root;
+
+// The approved drawing (F-005-T02), an invented toy build: its parts and wires are the test's data, its places what the
+// page must draw.
+const approved = (width) => {
+  const url = new URL(`../../docs/design/wiring/wiring-and-top-view-${width}.page.json`, import.meta.url);
+  const inputs = (id) => JSON.parse(readFileSync(url, 'utf8')).parts.find((part) => part.id === id).inputs;
+  return { wiring: inputs('wiring').board, top: inputs('top').surface.props };
+};
+const toyWiring = () => {
+  const { items, links } = approved(1440).wiring;
+  return {
+    schema: 1,
+    parts: items.map(({ id, label, pads }) => ({
+      id,
+      name: label,
+      pads: pads.map((p) => ({ id: p.id, label: p.label })),
+    })),
+    wires: links.map((k) => ({ from: `${k.from}.${k.fromPad}`, to: `${k.to}.${k.toPad}` })),
+  };
+};
+const toyLayout = {
+  schema: 1,
+  positions: [
+    { id: 'm1', x: -80, y: 90 },
+    { id: 'm2', x: 80, y: 90 },
+    { id: 'm3', x: -80, y: -90 },
+    { id: 'm4', x: 80, y: -90 },
+  ],
+  stacks: [{ id: 'main', parts: ['esc', 'fc'] }],
+};
 
 const bought = (model, qty, supplier, more = {}) => ({ kind: 'bought', model, qty, supplier, ...more });
 const versionFile = (blueprint, name) => join(root, 'blueprints', blueprint, 'v3', name);
@@ -41,6 +71,9 @@ before(async () => {
   const notes = '# Build order\n\nFit the motors **before** the driver boards.\n\n- check the wheel grip';
   put('trail-rover', 'Trail rover R2', { status: 'draft', notes });
   put('old-rover', 'Trail rover R1', { status: 'frozen', bomSha256: `sha256:${'a'.repeat(64)}`, notes });
+  put('toy-quad', 'Toy quad R1', { status: 'draft', notes });
+  writeFileSync(versionFile('toy-quad', 'wiring.json'), JSON.stringify(toyWiring()));
+  writeFileSync(versionFile('toy-quad', 'layout.json'), JSON.stringify(toyLayout));
   server = pageServer(root, WEB);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   origin = `http://127.0.0.1:${server.address().port}`;
@@ -59,6 +92,7 @@ test('@axe every main route passes axe', async () => {
     open: async (route) => {
       await page.goto(origin + route);
       await page.waitForSelector(route === '/' ? 'main a' : 'main table');
+      if (route === '/b/toy-quad') await page.waitForSelector('bx-board-card [data-board-id]');
     },
     evaluate: (expression) => page.evaluate(expression),
   });
@@ -136,3 +170,44 @@ test('a half-typed number is not saved, and leaving with unsaved edits asks firs
   await dialog.getByRole('button', { name: 'Leave' }).click();
   await page.waitForURL(`${origin}/`);
 });
+
+// F-005-T02: from wiring.json and layout.json to the drawing the owner approved, part by part.
+for (const width of [1440, 390]) {
+  test(`the wiring and top view stand as in the approved drawing at ${width} px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 1000 } });
+    await page.goto(`${origin}/b/toy-quad`);
+    await page.waitForSelector('bx-board-card [data-board-id]');
+    const places = (selector) =>
+      page.locator(selector).evaluateAll((groups) =>
+        Object.fromEntries(
+          groups.map((g) => {
+            const shape = g.querySelector('rect, foreignObject');
+            return [g.dataset.boardId, ['x', 'y', 'width', 'height'].map((name) => Number(shape.getAttribute(name)))];
+          }),
+        ),
+      );
+    const { wiring, top } = approved(width);
+    const boxes = (items) => Object.fromEntries(items.map((i) => [i.id, [i.x, i.y, i.w, i.h]]));
+    assert.deepEqual(await places('bx-wiring-board [data-board-id]'), boxes(wiring.items));
+    const solid = top.items.filter((i) => i.kind !== 'line');
+    const drawn = await places('bx-board-card [data-board-id]:has(foreignObject)');
+    for (const [id, place] of Object.entries(boxes(solid))) assert.deepEqual(drawn[id], place, id);
+    const pads = await page
+      .locator('bx-wiring-board [data-pad]')
+      .evaluateAll((all) => all.map((pad) => `${pad.dataset.pad} ${pad.getAttribute('aria-label')}`).sort());
+    const sides = { n: 'north', s: 'south', e: 'east', w: 'west' };
+    assert.deepEqual(
+      pads,
+      wiring.items
+        .flatMap((i) => i.pads.map((p) => `${i.id} ${p.id} Pad ${p.label} of ${i.label}, ${sides[p.side]}`))
+        .sort(),
+    );
+    await page.locator('[data-pad="fc p22"] circle').click();
+    await page
+      .getByRole('status')
+      .filter({ hasText: 'Flight controller M1 to 4-in-1 ESC M1: signal and data' })
+      .waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.close();
+  });
+}

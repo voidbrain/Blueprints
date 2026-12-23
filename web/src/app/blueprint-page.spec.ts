@@ -167,4 +167,23 @@ describe('BlueprintPage', () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('Could not reach the blueprint service');
   });
+
+  it('draws the wiring with its warning, and says why a wrong file is not drawn', async () => {
+    const pads = [{ id: 'p', label: 'P' }];
+    const drawing: PageData['drawing'] = {
+      parts: [
+        { id: 'pack', name: 'Pack', pads },
+        { id: 'board', name: 'Board', pads },
+      ],
+      wires: [{ from: 'pack.p', to: 'board.p', kind: 'unsure', plusToGround: 'certain' }],
+    };
+    const drawn: HTMLElement = (await open({ ...PAGE, drawing })).nativeElement;
+    expect(drawn.querySelector('bx-wiring-board')?.textContent).toContain('Plus goes to ground: a short circuit');
+    expect(drawn.querySelector('bx-board-card')).toBeNull();
+
+    const wrong: HTMLElement = (await open({ ...PAGE, drawingProblem: 'wires[0].to: unknown pad' })).nativeElement;
+    expect(wrong.textContent).toContain('Could not draw the wiring');
+    expect(wrong.textContent).toContain('wires[0].to: unknown pad');
+    expect(wrong.querySelector('bx-edit-table')).not.toBeNull();
+  });
 });

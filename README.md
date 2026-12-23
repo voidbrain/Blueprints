@@ -4,7 +4,7 @@ Designs, builds and ideas in one place. A **blueprint** is a versioned design: i
 
 This repository holds the **code**: the folder format, its schemas and validator, the MCP server (Node 24 TypeScript on the Mac, like FPVBuddy's) and a page built from 🧱 [Bricks](https://github.com/voidbrain/bricks) parts. The owner's blueprints are not here: their text lives in a private data repository and their big files (STL, 3MF, STEP, GLB, PDFs, photos) in a folder on the Mac, outside Git, named by SHA-256. Nothing private is ever copied into this public repository.
 
-Status: working. The folder format and its validator, the MCP server's read and write tools, the files folder with its backup command, and the page for a blueprint's parts list and notes are built and described below. What is still open, such as wiring and top views on the page, is in the [backlog](https://github.com/voidbrain/Blueprints/blob/backlog-views/docs/BACKLOG.md).
+Status: working. The folder format and its validator, the MCP server's read and write tools, the files folder with its backup command, and the page for a blueprint's parts list, wiring, top view and notes are built and described below. What is still open is in the [backlog](https://github.com/voidbrain/Blueprints/blob/backlog-views/docs/BACKLOG.md).
 
 ## Run it
 
@@ -18,7 +18,9 @@ npm run validate -- <data-folder>  # check a blueprint data folder (the private 
 npm run check:fast  # format, lint, type check and the backlog and harness checks
 ```
 
-The page (`web/`, Angular on 🧱 Bricks): a blueprint's parts list, edited row by row or pasted from a spreadsheet, and its notes in Markdown.
+The page (`web/`, Angular on 🧱 Bricks): a blueprint's parts list, edited row by row or pasted from a spreadsheet, its wiring and top view when the version has a `wiring.json` and a `layout.json`, and its notes in Markdown.
+
+The two drawings (F-005-T02) are read only; the page places the parts itself, because the files hold no places. A wire picked by a press or with the keyboard is followed, with its two ends in words. A wire that joins plus and ground, or may, is marked and named under the drawing. What the board cannot draw is said in words under it: pads and parts with no wire, a bridge between two pads of one part, a name cut short, and every wire of a wiring too big for a board (more than 32 wired pads on a part). The top view shows which motor is where, with the distances in words; it is not to scale. A wrong wiring file is named on the page, and the rest still opens and saves.
 
 ```bash
 npm run build:web   # production build in dist/web

@@ -1,9 +1,21 @@
 import { HttpClient, type HttpErrorResponse } from '@angular/common/http';
-import { afterRenderEffect, Component, computed, effect, ElementRef, inject, input, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BxButton, BxCard, BxDialog, BxEditTable, BxMarkdownEditor, type EditRow } from '@voidbrain/bricks/components';
 import { BxDataTable, BxEmptyState, BxStatusRow, type TableColumn } from '@voidbrain/bricks/patterns';
+import { BxBoardCard, BxWiringBoard } from '@voidbrain/bricks/surfaces';
 import type { BlueprintLink, PageData, PageSave } from '../../../src/page-types';
+import { drawingBoards } from './drawing-boards';
 import { COLUMNS, edited, fromSaved, pasted, type PartsRow, toSave } from './parts-table';
 
 const API = '/api/blueprints';
@@ -14,10 +26,11 @@ const WHEN = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // One blueprint's page (F-004-T01): its parts list, edited in place or pasted from a spreadsheet, and its notes in
-// Markdown. Without a blueprint it lists the ones to open. Files and the Clay board are later steps of F-004.
+// Markdown, and the version's wiring and top view (F-005-T02). Without a blueprint it lists the ones to open. Files and the Clay board are later steps of F-004.
 @Component({
   selector: 'bp-blueprint-page',
   imports: [
+    BxBoardCard,
     BxButton,
     BxCard,
     BxDataTable,
@@ -26,6 +39,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     BxEmptyState,
     BxMarkdownEditor,
     BxStatusRow,
+    BxWiringBoard,
     RouterLink,
   ],
   host: { '(window:beforeunload)': 'keepUnsaved($event)' },
@@ -69,6 +83,44 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
             <bx-data-table label="Parts" [columns]="readColumns" [rows]="readRows()" />
           }
         </bx-card>
+        @if (page.drawingProblem; as problem) {
+          <bx-empty-state title="Could not draw the wiring" [hint]="problem" />
+        }
+        @defer (when boards()) {
+        @if (boards(); as boards) {
+          <div>
+            @if (boards.wiring; as wiring) {
+              <bx-wiring-board [board]="wiring" />
+              <p class="page-hint">
+                Each wire's kind is stored with it, or read from the pad and part names; "not sure" where they do not
+                say.
+              </p>
+            }
+            @if (boards.undrawn.length) {
+              <p>{{ boards.wiring ? 'Wires inside one part, not drawn:' : 'The wiring, in words:' }}</p>
+              <ul>
+                @for (wire of boards.undrawn; track $index) {
+                  <li>
+                    {{ wire.text }}
+                    @if (wire.warning) {
+                      <strong class="page-danger">{{ wire.warning }}</strong>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+            @for (note of boards.notes; track $index) {
+              <p class="page-hint">{{ note }}</p>
+            }
+          </div>
+          @if (boards.top; as top) {
+            <div>
+              <bx-board-card [surface]="top" />
+              <p class="page-hint">The top view shows which motor is where. It is not to scale.</p>
+            </div>
+          }
+        }
+        }
         <bx-card heading="Notes">
           @if (page.status === 'draft') {
             <bx-markdown-editor label="Notes in Markdown" [(value)]="notes" />
@@ -112,6 +164,10 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--bx-space-4);
     }
+    /* As large as the approved drawing; the card's own height is for a board that is edited. */
+    bx-board-card {
+      --bx-board-height: min(34rem, 110vw);
+    }
     .page-note,
     .page-hint {
       margin: var(--bx-space-2) 0;
@@ -127,6 +183,9 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     .page-errors {
       margin: 0 0 var(--bx-space-3);
       padding-inline-start: var(--bx-space-5);
+      color: var(--bx-danger);
+    }
+    .page-danger {
       color: var(--bx-danger);
     }
     .page-notes {
@@ -181,6 +240,11 @@ export class BlueprintPage {
     if (!page) return '';
     return `${count(page.parts, 'part')}, ${count(page.files, 'file')}, saved ${WHEN.format(new Date(page.saved))}`;
   });
+  private readonly narrow = signal(false);
+  protected readonly boards = computed(() => {
+    const drawing = this.page()?.drawing;
+    return drawing && drawingBoards(drawing, this.narrow());
+  });
   protected readonly readRows = computed(() =>
     this.rows().map(({ part, quantity, supplier, link, owned, count }, i) => ({
       id: String(i),
@@ -214,6 +278,12 @@ export class BlueprintPage {
       this.typed();
       this.unread.set(this.unreadCells());
     });
+    // The specs' DOM has no matchMedia.
+    const phone = window.matchMedia?.('(max-width: 48rem)');
+    const measure = () => this.narrow.set(phone?.matches ?? false);
+    measure();
+    phone?.addEventListener('change', measure);
+    inject(DestroyRef).onDestroy(() => phone?.removeEventListener('change', measure));
     this.element.addEventListener('input', () => this.typed.update((n) => n + 1));
     // Before Bricks' own paste: Owned takes a count here, headings may be Italian, and a removed part comes back.
     this.element.addEventListener('paste', (event) => this.paste(event), true);
