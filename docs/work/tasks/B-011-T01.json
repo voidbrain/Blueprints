@@ -4,11 +4,12 @@
   "parent": "B-011",
   "title": "Failing test first: a left and a right part may share a nickname",
   "goal": "Failing test first: a left and a right part may share a nickname",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A test committed failing first: a left and a right part may share an alias, any other two parts may not, a third part with it is refused beside both; part_file by a shared nickname names both parts and asks for the part or a position; README.md says it.",
     "2026-12-22 (clay-agent): done, test failing first. On a scratch copy of the private data the foot's nicknames, singular and plural, pass the folder check on both feet",
-    "2026-12-22, after the review by a8e226c617c3215c1: a pair is one id with its side in it (`foot-left`, `foot-right`), not any left and any right part; tested in the folder check, and in part_file with a shared nickname"
+    "2026-12-22, after the review by a8e226c617c3215c1: a pair is one id with its side in it (`foot-left`, `foot-right`), not any left and any right part; tested in the folder check, and in part_file with a shared nickname",
+    "2026-12-23, closed (closing sweep): #105 merged on green CI; test failing first"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
     "agentHours": 0
@@ -38,6 +39,10 @@
     {
       "pr": 105,
       "note": "a pair's nicknames"
+    },
+    {
+      "pr": 112,
+      "note": "closing sweep 2026-12-23"
     }
   ],
   "areas": [
