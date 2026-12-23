@@ -632,7 +632,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Owner: pick the motor model and DJI O3 or O4 Pro | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-009-T03](#f-009-t03) | designs-and-mcp | [🤔](work/records/F-009.md#decision-gremlin-choices) | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note; [PR #17](https://github.com/voidbrain/Blueprints/pull/17) firmware and board answer |
+| 🟢 Small | <a id="f-009-t02"></a>F-009-T02 — Owner: pick the motor model and DJI O3 or O4 Pro | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-009-T03](#f-009-t03) | designs-and-mcp | [🤔](work/records/F-009.md#decision-gremlin-choices) | [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note; [PR #17](https://github.com/voidbrain/Blueprints/pull/17) firmware and board answer; [PR #115](https://github.com/voidbrain/Blueprints/pull/115) recorded |
 | 🟢 Small | <a id="f-009-t03"></a>F-009-T03 — Owner: fly the first ArduPlane mission, after the maiden flight | — | 0 h | 0 h agent + 1 h owner | Planned | [F-009-T02](#f-009-t02) | — | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #17](https://github.com/voidbrain/Blueprints/pull/17) recorded |
 | 🟢 Small | **Total** | 1 h (1 of 4 steps) | 0 h (0 of 4 steps recorded) | 1.25 h owner | 2 of 4 completed | | | | | |
 
@@ -652,7 +652,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-009-T01: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded · F-009-T02: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note; [PR #17](https://github.com/voidbrain/Blueprints/pull/17) firmware and board answer · F-009-T03: [PR #17](https://github.com/voidbrain/Blueprints/pull/17) recorded · F-009-T04: [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded; [PR #89](https://github.com/voidbrain/Blueprints/pull/89) set ready; [PR #91](https://github.com/voidbrain/Blueprints/pull/91) implemented in blueprints-data, recorded; [PR #95](https://github.com/voidbrain/Blueprints/pull/95) closed, recorded. — |
+| PR / evidence | Steps: F-009-T01: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded · F-009-T02: [PR #10](https://github.com/voidbrain/Blueprints/pull/10) recorded; [PR #11](https://github.com/voidbrain/Blueprints/pull/11) board choice note; [PR #17](https://github.com/voidbrain/Blueprints/pull/17) firmware and board answer; [PR #115](https://github.com/voidbrain/Blueprints/pull/115) recorded · F-009-T03: [PR #17](https://github.com/voidbrain/Blueprints/pull/17) recorded · F-009-T04: [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded; [PR #89](https://github.com/voidbrain/Blueprints/pull/89) set ready; [PR #91](https://github.com/voidbrain/Blueprints/pull/91) implemented in blueprints-data, recorded; [PR #95](https://github.com/voidbrain/Blueprints/pull/95) closed, recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
