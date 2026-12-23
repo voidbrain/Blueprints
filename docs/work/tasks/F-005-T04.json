@@ -7,10 +7,12 @@
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
-    "Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's part of F-005-T02: check the wiring and top views on the page"
+    "Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's part of F-005-T02: check the wiring and top views on the page",
+    "2026-12-23: after F-005-T06, for only then does the AOS 5 v5.1 folder have a wiring.json and a layout.json to look at. In the Blueprints folder: `git pull --ff-only && npm ci && npm run app -- install <data-folder>`, then open http://127.0.0.1:4340 and the blueprint. Expected: under the bill of materials the wiring, with every wire of the build and its two ends in words when it is picked, and the top view with M4 front left, M2 front right, M3 rear left and M1 rear right. Answer `F-005-T04 ok`, or say which wire or motor is wrong"
   ],
   "dependsOn": [
-    "F-005-T02"
+    "F-005-T02",
+    "F-005-T06"
   ],
   "resources": [
     "src/**",

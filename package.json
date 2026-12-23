@@ -90,7 +90,7 @@
     "@angular/core": "22.3.2",
     "@angular/platform-browser": "22.3.2",
     "@angular/router": "22.3.2",
-    "@voidbrain/bricks": "0.40.0",
+    "@voidbrain/bricks": "0.41.0",
     "rxjs": "7.8.2",
     "tslib": "2.9.1"
   }
