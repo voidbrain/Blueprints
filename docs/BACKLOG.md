@@ -4,7 +4,7 @@ Current work ledger, reviewed 22 December 2026 against main `9f6524a`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 26.25 h agent + 4.75 h owner across 44 open steps of 12 features and 5 other records. Generated from the task files.
+**Remaining effort:** 26.75 h agent + 4.75 h owner across 45 open steps of 12 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -330,7 +330,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | [F-027-T01](#f-027-t01) | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | [F-027-T01](#f-027-t01) | 🤖 | — | — |
 
 💻 **→** Next: F-029-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
 
@@ -345,7 +345,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-029-t01"></a>F-029-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | — | [F-027-T01](#f-027-t01) | maintenance | [PR #107](https://github.com/voidbrain/Blueprints/pull/107) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | | | |
+| 🟢 Small | <a id="f-029-t02"></a>F-029-T02 — Harness 14.13.0 to 14.14.0: cleaning up worktrees loses no commit | — | 0 h | 0.5 h | Implemented; verification pending | — | — | maintenance | [PR #111](https://github.com/voidbrain/Blueprints/pull/111) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -354,7 +355,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-029-T01: [PR #107](https://github.com/voidbrain/Blueprints/pull/107) recorded. — |
+| PR / evidence | Steps: F-029-T01: [PR #107](https://github.com/voidbrain/Blueprints/pull/107) recorded · F-029-T02: [PR #111](https://github.com/voidbrain/Blueprints/pull/111) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
