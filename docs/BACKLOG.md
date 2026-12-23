@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 22.75 h agent + 4.5 h owner across 35 open steps of 10 features and 3 other records. Generated from the task files.
+**Remaining effort:** 22.75 h agent + 4.5 h owner across 37 open steps of 10 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -134,6 +134,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-014-T01: [PR #114](https://github.com/voidbrain/Blueprints/pull/114) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="b-016"></a>[🐞 B-016](#top)
+
+**The browser test of a half-typed number fails on a Mac**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-016-T01 — The half-typed number test needs no caret and waits until the page has heard of each answer (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | "a half-typed number is not saved, and leaving with unsaved edits asks first" (`web/e2e/axe.test.mjs`) fails on a Mac. The page is right both times; the test has two faults: - It adds an "e" where its click put the caret, for the End key moves no caret on a Mac. Since Bricks 0.41.0 the field is narrower and the click lands between the digits of 24: that gives 2e4, a number, and the page saves 20000, as it should. - It goes Back again a few milliseconds after it answered "Leave without saving?". The browser reports a closed dialog a moment after hiding it, and Bricks' dialog takes that late report for the question just opened, which shuts (bricks:B-110). The page stays, as if the answer was Stay; no edit is lost. Seen on Bricks 0.40.0 when the test runs alone. |
+| **Reproduce** | On a Mac, `npm run test:axe`: waits for "Qty, row 1: not a number". The second fault: the test alone, a new process each time; the events of a failed run are `showModal`, `close` of the earlier dialog while the new one is open, `history.go`. |
+| **Check** | The test puts an "e" in place of the whole cell, and goes Back only after the close event. At least 20 runs in a row pass. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-016-t01"></a>B-016-T01 — The half-typed number test needs no caret and waits until the page has heard of each answer | — | 0 h | 0 h | Implemented; verification pending | app | [PR #119](https://github.com/voidbrain/Blueprints/pull/119) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-016.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-016-T01: [PR #119](https://github.com/voidbrain/Blueprints/pull/119) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
@@ -339,6 +380,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-015"></a>[🐞 B-015](#top)
+
+**The file tests leave their temporary folders on the Mac**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-015-T01 — The test run removes the temporary folders it makes (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | `test/files.test.ts` (line 28) makes a `bp-files-` folder per test and never removes it. On 2026-12-23 the owner's Mac held 1,022 older than two days; every scan of its temporary folder is slow. |
+| **Reproduce** | Count `bp-files-*` in the temporary folder, run the test file, count again. |
+| **Check** | After the test run the temporary folder holds no new folder of ours, also when a test fails. NERV's way, one temporary folder for each test file's process (nerv:B-596), covers every file at once. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-015-t01"></a>B-015-T01 — The test run removes the temporary folders it makes | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #119](https://github.com/voidbrain/Blueprints/pull/119) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-015.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-015-T01: [PR #119](https://github.com/voidbrain/Blueprints/pull/119) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 

@@ -148,22 +148,34 @@ test('a half-typed number is not saved, and leaving with unsaved edits asks firs
   const page = await browser.newPage();
   await page.goto(`${origin}/`);
   await page.getByRole('link', { name: 'Trail rover R2' }).click();
-  const qty = page.getByLabel('Qty, row 1', { exact: true });
-  await qty.click();
-  await page.keyboard.press('End');
-  await page.keyboard.type('e');
+  const saved = readFileSync(versionFile('trail-rover', 'bom.json'), 'utf8');
+  // An "e" in place of the whole cell: added where a click put the caret, it can make 2e4 of 24, a number that is saved.
+  await page.getByLabel('Qty, row 1', { exact: true }).selectText();
+  await page.keyboard.press('e');
   await page.getByRole('button', { name: 'Save' }).click();
   await page.getByText('Qty, row 1: not a number').waitFor();
+  assert.equal(readFileSync(versionFile('trail-rover', 'bom.json'), 'utf8'), saved);
 
   const dialog = page.getByRole('dialog', { name: 'Leave without saving?' });
+  // The browser tells the page that a dialog closed a moment after hiding it. A Back in between closes the next question
+  // too (bricks:B-110), so the next Back waits until the page has heard of the last answer.
+  const heard = () =>
+    page.evaluate(() => {
+      window.heard = new Promise((resolve) => addEventListener('close', resolve, { capture: true, once: true }));
+    });
   await page.goBack();
+  await heard();
   await dialog.getByRole('button', { name: 'Stay' }).click();
   await dialog.waitFor({ state: 'hidden' });
+  await page.evaluate(() => window.heard.then(() => {}));
   await page.waitForURL(`${origin}/b/trail-rover`);
   await page.getByLabel('Notes in Markdown').fill('Not saved');
   await page.goBack();
+  await dialog.waitFor();
+  await heard();
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'hidden' });
+  await page.evaluate(() => window.heard.then(() => {}));
   await page.waitForURL(`${origin}/b/trail-rover`);
   assert.equal(await page.getByLabel('Notes in Markdown').inputValue(), 'Not saved');
   await page.goBack();
