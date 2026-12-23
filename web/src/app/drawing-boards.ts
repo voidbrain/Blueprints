@@ -40,13 +40,14 @@ const PAD_ROOM = 22;
 // Motors as the top view has them, front first; any other part after them.
 const FRONT_FIRST = ['4', '2', '3', '1'];
 
-// Where a column of parts stands, and how many letters of a name fit above one.
+// Where a column of parts stands, and how many letters of a name fit above one,
+// clear of the wires beside it.
 type Column = { x: number; w: number; letters: number };
 const WIDE: [Column, Column, Column, Column] = [
-  { x: 0, w: 150, letters: 33 },
+  { x: 0, w: 150, letters: 20 },
   { x: 280, w: 190, letters: 34 },
   { x: 570, w: 190, letters: 38 },
-  { x: 890, w: 150, letters: 24 },
+  { x: 890, w: 150, letters: 20 },
 ];
 const STACKED: [Column, Column] = [
   { x: 52, w: 104, letters: 18 },
@@ -170,7 +171,8 @@ function place(parts: Part[], wires: Wire[], narrow: boolean): { items: BoardIte
       list.map((pad): BoardPad => ({ id: pad.id, label: clip(pad.label, 40), side: side as BoardSide })),
     );
     // Four motors of one model share a name, and so may two names cut short: those say which one they are.
-    const same = wired.some((other) => other !== part && clip(other.name, letters) === clip(part.name, letters));
+    const shown = (one: Part) => clip(one.name, letters).toLowerCase();
+    const same = wired.some((other) => other !== part && shown(other) === shown(part));
     const motor = motorOf(part);
     const label = clip(!same ? part.name : motor ? `Motor M${motor}` : part.id, letters);
     names.set(part.id, label);

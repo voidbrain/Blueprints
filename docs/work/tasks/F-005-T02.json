@@ -4,14 +4,15 @@
   "parent": "F-005",
   "title": "The wiring and top views on the blueprint page",
   "goal": "The page draws the blueprint's wiring and top view as the approved drawing shows",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "`blueprint_drawing` returns wiring.json and layout.json: moved to F-005-T07",
     "The wiring and top views on the page from 🧱 Bricks' boards (pads on a box, wires pad to pad, a kind per wire), beside the approved drawing at 1440 and 390 px, light and dark",
     "Drawing approved by the owner 2026-12-22 in chat, \"yes\" (passed on by the coordinating session): docs/design/wiring/wiring-and-top-view-1440-drawing.png, -1440-drawing-dark.png, -1440-drawing-wire-picked.png, -390-drawing.png and -390-drawing-wire-picked.png, an invented toy build. The kind words were still a sketch there: this page takes them from F-005-T07",
     "A wire with plusToGround has its own clear warning on the page, in words and in the danger tone: \"Plus goes to ground: a short circuit\" when plusToGround is certain, \"May join plus and ground: check before soldering\" when it is possible, never only \"not sure\" (review of F-005-T07, 2026-12-22); the board's part of it is a line in bricks F-090-T02",
-    "The owner checks the AOS 5 v5.1 views"
+    "The owner checks the AOS 5 v5.1 views",
+    "2026-12-23, on Bricks 0.41.0: `web/src/app/drawing-boards.ts` places the parts and the page draws them with `bx-wiring-board` and `bx-board-card`. In a browser the approved toy build, written as wiring.json and layout.json, gives the approved places of all 12 wiring parts and of the top view at 1440 and 390 px. Differences from the pictures: the camera's VID to CAM wire is \"not sure\", as F-005-T07 reads the names; the line on the kinds stands under the card, for the board has no place for it; the top view is drawn smaller than approved at 390 px, because Bricks' board keeps its own margins and does not take the height of its drawing. The page has no light mode switch yet: light was checked by setting the theme's mode by hand. The saved page of the real build was drawn on this Mac only, with no wire left out; its pictures stay outside Git"
   ],
   "dependsOn": [
     "F-005-T01",
@@ -50,10 +51,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent + 0.25 h owner",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's 0.25 h moved to F-005-T04.",
-    "reviewed": "2026-12-10",
-    "agentHours": 2,
+    "reviewed": "2026-12-23",
+    "agentHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
     "ownerHours": 0

@@ -42,7 +42,7 @@ describe('drawingBoards', () => {
           part('motor-1', ['a'], 'Example motor'),
           part('motor-2', ['a'], 'Example motor'),
           part('radio-1', ['R'], 'Radio'),
-          part('radio-2', ['R'], 'Radio'),
+          part('radio-2', ['R'], 'RADIO'),
           part('spare', ['x'], 'Spare board'),
         ],
         wires: [
@@ -60,6 +60,24 @@ describe('drawingBoards', () => {
     expect(labels).toEqual(['radio-1', 'radio-2', 'Example Works fli…', 'Motor M4', 'Motor M3', 'ESC']);
     expect(boards.notes.join(' ')).toContain('Parts with no wire: Spare board.');
     expect(boards.notes.join(' ')).toContain(`Example Works fli… is ${long}`);
+  });
+
+  it('cuts a long name beside a hub on a wide screen, clear of the wires, and gives it in full', () => {
+    const long = 'Example Works long range radio';
+    const boards = drawingBoards(
+      {
+        parts: [
+          part('fc', ['S', 'T'], 'Flight controller'),
+          part('esc', ['S', 'M1A'], 'ESC'),
+          part('radio', ['R'], long),
+          part('motor', ['a'], 'Example motor'),
+        ],
+        wires: [wire('fc.p1', 'esc.p1'), wire('fc.p2', 'radio.p1'), wire('esc.p2', 'motor.p1', { kind: 'motor' })],
+      },
+      false,
+    );
+    expect(boards.wiring?.items.find((i) => i.id === 'radio')?.label).toBe('Example Works long…');
+    expect(boards.notes).toContain(`Names in full: Example Works long… is ${long}.`);
   });
 
   it('draws three hubs one under the other, with no part on another', () => {
