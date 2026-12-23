@@ -56,5 +56,12 @@
   ],
   "areas": [
     "maintenance"
+  ],
+  "relates": [
+    {
+      "step": "F-029-T01",
+      "kind": "distinct",
+      "why": "An earlier Harness release, already on main; this step takes only 14.14.0"
+    }
   ]
 }
