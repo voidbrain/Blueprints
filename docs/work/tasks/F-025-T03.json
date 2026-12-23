@@ -4,13 +4,14 @@
   "parent": "F-025",
   "title": "Failing test first: an alias equal to another part's id fails the folder check",
   "goal": "A nickname never makes another part unreachable by its own id or name",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Today aliasClashes (src/validate.ts) compares aliases only with aliases, so an alias equal to another part's id passes the folder check; part_file (src/store.ts) then matches both parts for that id and answers 'ambiguous' (review of PR #78)",
     "The folder check refuses, within one blueprint version, an alias equal to another part's id or name in any case, and names both parts; a part's alias equal to its own id or name stays allowed",
     "The part_file tool description and its part input say id, name or alias (src/mcp.ts says 'id or name' today)",
     "A committed test fails without the fix: an alias equal to another part's id, and one equal to another part's name",
-    "2026-12-22, implemented, tests failing first, corrected after the review of #102 at a882123: the folder check and the page's save refuse such an alias and name both parts, whichever part comes first. A version that already has one still opens: the page, blueprint_lookup and part_file warn, only the shared word is ambiguous, and the save that removes the clash works. Two equal aliases, refused on every read before, are treated the same way. The owner's data was checked with this branch's folder check (node src/cli.ts) over the private data repository at its newest main: no alias problem"
+    "2026-12-22, implemented, tests failing first, corrected after the review of #102 at a882123: the folder check and the page's save refuse such an alias and name both parts, whichever part comes first. A version that already has one still opens: the page, blueprint_lookup and part_file warn, only the shared word is ambiguous, and the save that removes the clash works. Two equal aliases, refused on every read before, are treated the same way. The owner's data was checked with this branch's folder check (node src/cli.ts) over the private data repository at its newest main: no alias problem",
+    "2026-12-23, closed (closing sweep): #102 merged on green CI; tests failing first"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,7 +37,7 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
     "agentHours": 0,

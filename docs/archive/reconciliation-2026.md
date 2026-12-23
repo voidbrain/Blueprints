@@ -113,3 +113,7 @@ B-006 (#76) and B-007 (#77) had every step closed on 2026-12-21; both fixes and 
 ## 2026-12-22 — merge train #99
 
 Merge train #99: #72, #98, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-23 — main `bf43aff`
+
+Closing sweep, records only: PRs #78, #96, #97, #99–#103, #105–#108, #110 and #111 merged on green CI. Closed B-008, B-010, B-011, B-013, F-029 and five more steps. Replaces the derived-closing PR #109.

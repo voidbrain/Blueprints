@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 0 | 3 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 1 | 7 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 2 |
 <!-- archive-recap:end -->
 
@@ -776,6 +776,188 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-20 |
 | Verification | 2026-12-22: CI on main 9f6524a runs test/files.test.ts (unlink held open during an upload) |
 | Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+## Closed 2026-12-23
+
+### B-008
+
+**The blueprint page: a renamed part, an emptied list and a read-only folder**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-23: #106 merged on green CI, B-008-T01 closed.
+
+| | |
+|---|---|
+| **Issue** | Found in the second review of #100. A part renamed in its row keeps its hidden category, so it is still checked against FPVBuddy as the old one; a printed part keeps the old part's motor positions. An emptied parts list is saved without a question. In a read-only folder Save answers that the service failed. |
+| **Reproduce** | Rename an fpv part in its row and save: bom.json keeps category fpv. Remove every row and save: the file is empty at once. Make the version's folder read-only and save. |
+| **Check** | A renamed part leaves the category and positions of the old one; saving an emptied list asks first; a read-only folder is named in plain words and nothing changes. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-23: #106 merged on green CI, B-008-T01 closed. 2026-12-22: opened; first step B-008-T01. 2026-12-22: 2026-12-22: B-008-T01 closed; replaces the closing bot's #104, which would also have closed F-025-T01 too early.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-010
+
+**A pad's wireColor from the DIYFPV import holds what the wire carries, not its colour**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-23: #105 merged on green CI, B-010-T01 closed.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-22 while reading wire kinds (F-005-T07): a DIYFPV page's wireColor field can name a pad's function (words such as power or ground), not a colour. The import (F-026-T01) stores it as wireColor and wiring_lookup answers it as the wire's colour. |
+| **Reproduce** | Import a page whose pad says wireColor ground, then ask wiring_lookup for the wires between two parts: the answer gives ground as the colour. |
+| **Check** | A test with an invented page, committed failing first: a function word is no longer stored or answered as a colour, a real colour still is; where both ends give the same function, the import writes the wire's kind (F-005-T07: plus, ground, signal or motor); README.md says what the field holds. No wiring.json is in voidbrain/blueprints-data yet, so no stored data needs changing. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-23: #105 merged on green CI, B-010-T01 closed. 2026-12-22: opened; first step B-010-T01. 2026-12-22: 2026-12-22: B-010-T01 implemented on the F-005-T07 branch, one PR for both.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-011
+
+**The left and the right part of a pair cannot share their nicknames**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-23: #105 merged on green CI, B-011-T01 closed.
+
+| | |
+|---|---|
+| **Issue** | Found 2026-12-22 while adding the AOS 5 foot's nicknames (F-025-T01): the foot is a left and a right part, and the folder check refuses one alias on two parts of a blueprint, so piede or piedini can stand on neither both nor usefully on one. F-025-T01's own acceptance asks for them on the foot. |
+| **Reproduce** | Give two parts of one blueprint, one side left and one side right, the alias piede and run npm run validate on the folder: alias piede is on both. |
+| **Check** | A test committed failing first: a left and a right part may share an alias, any other two parts may not, a third part with it is refused beside both; part_file by a shared nickname names both parts and asks for the part or a position; README.md says it. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-23: #105 merged on green CI, B-011-T01 closed. 2026-12-22: opened; first step B-011-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-013
+
+**README says what is built and which nightly step is still open**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-23: #110 merged on green CI, B-013-T01 closed.
+
+| | |
+|---|---|
+| **Issue** | README.md says the code is empty and lists F-001 to F-005 as the plan, although the validator, store, MCP server, files folder and page are built; it calls the page a later one, and names F-003-T04 as the step that writes the nightly job file (B-003-T01 does). |
+| **Reproduce** | Read README.md beside the code, npm and the step records on origin/main (2026-12-23); compare with src/, web/ and docs/work/tasks/. |
+| **Check** | The status names what is built and links the backlog for the rest; the nightly paragraph names B-003-T01. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-23: #110 merged on green CI, B-013-T01 closed. 2026-12-22: opened; first step B-013-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-029
+
+**Reconcile 🦺 Harness 14.8.1 to 14.13.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-23: #107 and #111 merged on green CI, check-harness --strict matched.
+
+| | |
+|---|---|
+| **Issue** | 🦺 Harness 14.13.0 is out: a safer lander and sweep, claims recovered before they expire, records-only PRs that skip the heavy CI steps. Blueprints is on 14.8.1. |
+| **Reproduce** | npm run check:freshness lists the template files changed since v14.8.1. |
+| **Check** | check-harness --strict matches v14.13.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-23: #107 and #111 merged on green CI, check-harness --strict matched. 2026-12-22: opened; first step F-029-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 

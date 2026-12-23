@@ -4,7 +4,7 @@
   "parent": "F-005",
   "title": "The kind of each wire, read from pad and part names, and the blueprint_drawing read tool",
   "goal": "A page that draws the wiring gets every wire with what it carries",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Split from F-005-T02 on 2026-12-22: the part that needs nothing new from 🧱 Bricks",
     "A wire's kind (plus, ground, signal, motor) is read from its pad and part names; it is unsure when the two ends disagree or neither is certain. A short name that means more than one thing counts only beside a certain one",
@@ -12,7 +12,8 @@
     "`blueprint_drawing {blueprint, version?}` returns wiring.json, each wire with its kind, and layout.json when there is one",
     "2026-12-22 (clay-agent): done, tests failing first in test/wire-kind.test.ts on an invented build. A local run on the owner's saved page leaves 0 of its 39 wires unsure (13 with the drawing's first word list); only the count is written here",
     "2026-12-22: every certain name is tested against every other (test/wire-kind.test.ts): different kinds, two short names, or a name nobody knows stay unsure; README.md lists the rules",
-    "2026-12-22, after the same review: 0V is ground, VIN and B- beside a buzzer are not certain, M1 is a signal on every kind of flight controller, and a wire from plus to ground comes back with plusToGround (certain, or possible when a name is short or two batteries are in series), since the owner may solder from the drawing"
+    "2026-12-22, after the same review: 0V is ground, VIN and B- beside a buzzer are not certain, M1 is a signal on every kind of flight controller, and a wire from plus to ground comes back with plusToGround (certain, or possible when a name is short or two batteries are in series), since the owner may solder from the drawing",
+    "2026-12-23, closed (closing sweep): #105 merged on green CI; tests failing first"
   ],
   "dependsOn": [
     "F-002-T01"
@@ -36,7 +37,7 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
     "agentHours": 0
