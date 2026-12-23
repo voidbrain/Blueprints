@@ -16,7 +16,7 @@ for (const name of ['test', 'test:coverage', 'test:axe']) {
     t.after(() => rmSync(root, { recursive: true, force: true }));
     const preloads = scripts[name]!.match(/--import[ =]\S+/g) ?? [];
     // As a run starts outside any other: no folder of its own yet, and not a child of this test run.
-    const env = { ...process.env, TMPDIR: root, TEMP: root, TMP: root };
+    const env: NodeJS.ProcessEnv = { ...process.env, TMPDIR: root, TEMP: root, TMP: root };
     delete env['BLUEPRINTS_TEST_TEMP'];
     delete env['NODE_TEST_CONTEXT'];
     const run = spawnSync(
