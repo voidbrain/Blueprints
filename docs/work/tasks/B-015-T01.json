@@ -4,10 +4,11 @@
   "parent": "B-015",
   "title": "The test run removes the temporary folders it makes",
   "goal": "The test run removes the temporary folders it makes",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "After the test run the temporary folder holds no new folder of ours, also when a test fails. NERV's way, one temporary folder for each test file's process (nerv:B-596), covers every file at once.",
-    "2026-12-23: `test/fixtures/temp-folder.ts`, loaded by `npm test`, `test:coverage` and `test:axe`, gives each test process one temporary folder and removes it at the end. `test/temp-folder.test.ts` failed for all three before it. 106 tests, among them the files that left folders, left no new one. A test process that is killed still leaves its one folder; the folders already on the Mac are not touched"
+    "2026-12-23: `test/fixtures/temp-folder.ts`, loaded by `npm test`, `test:coverage` and `test:axe`, gives each test process one temporary folder and removes it at the end. `test/temp-folder.test.ts` failed for all three before it. 106 tests, among them the files that left folders, left no new one. A test process that is killed still leaves its one folder; the folders already on the Mac are not touched",
+    "2026-12-24, closed (derived closing, F-034-T02): #119 merged 2026-12-23, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
