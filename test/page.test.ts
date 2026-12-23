@@ -454,3 +454,30 @@ test('a save on its way in is busy, and a stop lets it finish', async (t) => {
   assert.deepEqual(await ended, [0, null]);
   assert.equal(read('version.json').notes, 'Last words');
 });
+
+// F-005-T02: the page draws the version's wiring and top view.
+test('the page has the drawing, says why a wrong one is missing, and still opens and saves', (t) => {
+  const { root } = dataFolder(t);
+  assert.equal('drawing' in openPage(root, 'trail-rover'), false);
+  const folder = join(root, 'blueprints/trail-rover/v2');
+  const parts = [
+    { id: 'pack', name: 'Pack', pads: [{ id: 'plus', label: 'BAT' }] },
+    { id: 'board', name: 'Board', pads: [{ id: 'gnd', label: 'GND' }] },
+  ];
+  const wires = [{ from: 'pack.plus', to: 'board.gnd' }];
+  writeFileSync(join(folder, 'wiring.json'), JSON.stringify({ schema: 1, parts, wires }));
+  const { drawing } = openPage(root, 'trail-rover');
+  assert.equal(drawing?.parts.length, 2);
+  assert.equal(drawing?.wires[0]?.plusToGround, 'certain');
+  assert.equal(drawing?.layout, undefined);
+
+  writeFileSync(
+    join(folder, 'wiring.json'),
+    JSON.stringify({ schema: 1, parts, wires: [{ from: 'pack.plus', to: 'x.y' }] }),
+  );
+  const page = openPage(root, 'trail-rover');
+  assert.equal(page.drawing, undefined);
+  assert.match(page.drawingProblem ?? '', /^invalid data file blueprints.*unknown pad "x.y"/);
+  const { version, base, notes, rows } = page;
+  assert.equal(savePage(root, 'trail-rover', { version, base, notes: `${notes}!`, rows }).notes, '!');
+});

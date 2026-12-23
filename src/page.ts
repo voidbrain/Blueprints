@@ -2,9 +2,10 @@
 // bom.json and version.json. A save keeps what the page does not show (positions, category) unless the part is
 // renamed, and writes nothing when any row is wrong or a file cannot be written.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 
 import { writeAtomic } from './atomic.ts';
+import { blueprintDrawing } from './drawing.ts';
 import type { BlueprintLink, PageData, PageRow } from './page-types.ts';
 import { isHttpLink, PART_REF } from './refs.ts';
 import { parseBlueprint, parseBom, parsePart, splitPartRef, type BomRow, type Part } from './schemas.ts';
@@ -41,6 +42,18 @@ function filesOf(root: string, blueprint: string, version: string) {
 const repair = (clash: string) =>
   `${clash}. Take one of the two parts out of the list, or change the alias in its part.json.`;
 
+// A wrong wiring file is said on the page and closes nothing else: a save answers with this page too.
+function drawingOf(root: string, blueprint: string, version: string): Pick<PageData, 'drawing' | 'drawingProblem'> {
+  if (!existsSync(join(root, 'blueprints', blueprint, `v${version}`, 'wiring.json'))) return {};
+  try {
+    const { wiring, layout } = blueprintDrawing(root, { blueprint, version });
+    return { drawing: { parts: wiring.parts, wires: wiring.wires, ...(layout && { layout }) } };
+  } catch (error) {
+    if (!(error instanceof ToolError)) throw error;
+    return { drawingProblem: error.message.replaceAll(`${root}${sep}`, '') };
+  }
+}
+
 export function openPage(root: string, id: string, wanted?: string): PageData {
   const blueprintId = checkText({ blueprint: id }, 'blueprint', SLUG);
   const { blueprint, meta, bom, parts, version, warnings } = load(root, blueprintId, wanted);
@@ -69,6 +82,7 @@ export function openPage(root: string, id: string, wanted?: string): PageData {
     base,
     notes: meta.notes ?? '',
     rows,
+    ...drawingOf(root, blueprint.id, version),
     ...(warnings.length > 0 && { notices: warnings.map(repair) }),
   };
 }

@@ -26,6 +26,22 @@ export type PageData = {
   rows: PageRow[];
   // What the owner has to do, one sentence each: two parts one word names, or what a save changed.
   notices?: string[];
+  // The version's wiring.json and layout.json, when it has them (F-005-T02).
+  drawing?: PageDrawing;
+  // Why they cannot be shown, when a file is wrong: the parts list and the notes still open.
+  drawingProblem?: string;
+};
+export type PageDrawing = {
+  parts: { id: string; name: string; pads: { id: string; label: string }[] }[];
+  // `from` and `to` are `<part id>.<pad id>`.
+  wires: {
+    from: string;
+    to: string;
+    kind: 'plus' | 'ground' | 'signal' | 'motor' | 'unsure';
+    plusToGround?: 'certain' | 'possible';
+  }[];
+  // Motors m1 to m4 in millimetres from the frame centre, x forward and y right; a stack's parts from the bottom up.
+  layout?: { positions: { id: string; x: number; y: number }[]; stacks: { id: string; parts: string[] }[] };
 };
 export type PageSave = Pick<PageData, 'version' | 'base' | 'notes' | 'rows'>;
 export type BlueprintLink = { blueprint: string; name: string };
