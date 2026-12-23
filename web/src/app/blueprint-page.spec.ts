@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { PageData } from '../../../src/page-types';
 import { BlueprintPage } from './blueprint-page';
@@ -166,5 +166,27 @@ describe('BlueprintPage', () => {
     http.expectOne(URL).error(new ProgressEvent('error'));
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('Could not reach the blueprint service');
+  });
+
+  it('draws the wiring with its warning, and says why a wrong file is not drawn', async () => {
+    const drawing: PageData['drawing'] = {
+      parts: [
+        { id: 'pack', name: 'Pack', pads: [{ id: 'p', label: 'P' }] },
+        { id: 'board', name: 'Board', pads: [{ id: 'p', label: 'P' }] },
+      ],
+      wires: [{ from: 'pack.p', to: 'board.p', kind: 'unsure', plusToGround: 'certain' }],
+    };
+    const fixture = await open({ ...PAGE, drawing });
+    // The boards load after the page.
+    await (await fixture.getDeferBlocks())[0]!.render(DeferBlockState.Complete);
+    await fixture.whenStable();
+    const drawn: HTMLElement = fixture.nativeElement;
+    expect(drawn.querySelector('bx-wiring-board')?.textContent).toContain('Plus goes to ground: a short circuit');
+    expect(drawn.querySelector('bx-board-card')).toBeNull();
+
+    const wrong: HTMLElement = (await open({ ...PAGE, drawingProblem: 'wires[0].to: unknown pad' })).nativeElement;
+    expect(wrong.textContent).toContain('Could not draw the wiring');
+    expect(wrong.textContent).toContain('wires[0].to: unknown pad');
+    expect(wrong.querySelector('bx-edit-table')).not.toBeNull();
   });
 });
