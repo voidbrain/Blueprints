@@ -1,10 +1,10 @@
 ## Project conventions (Blueprints)
 
-The project is **Blueprints** 🏗️: designs, builds and ideas in one place. A **blueprint** is a versioned design (a parts list, part files by revision, print profiles, wiring, a top-view layout and notes), for example AOS 5 v5.1; a **build** made from it (Smoke, Supernova, Butter) lives in 🚁 FPVBuddy, never here. 𖣂 NERV reads blueprints over MCP read tools (`blueprint_lookup`, `part_file`, `blueprint_drawing`) to print a part or draw a drone. The repository is `https://github.com/voidbrain/Blueprints` (public); the default branch is `main`. It is Node 24 native TypeScript (type stripping: `.ts` files run as they are, no build step), with an MCP server on the Mac like FPVBuddy's planned (F-002); the page comes later on 🧱 Bricks (F-004). Nothing is deployed or published yet.
+The project is **Blueprints** 🏗️: designs, builds and ideas in one place. A **blueprint** is a versioned design (a parts list, part files by revision, print profiles, wiring, a top-view layout and notes), for example AOS 5 v5.1; a **build** made from it (Smoke, Supernova, Butter) lives in 🚁 FPVBuddy, never here. 𖣂 NERV reads blueprints over MCP read tools (`blueprint_lookup`, `part_file`, `blueprint_drawing`) to print a part or draw a drone. The repository is `https://github.com/voidbrain/Blueprints` (public); the default branch is `main`. It is Node 24 native TypeScript (type stripping: `.ts` files run as they are, no build step), with an MCP server over stdio (`src/mcp.ts`) and a page for a blueprint's parts list and notes (`web/`, Angular on 🧱 Bricks), served on this Mac only by `src/page-server.ts`. Nothing is hosted or published; the page can also be installed as a local app that runs from its own copy in `~/.blueprints` (README, "The page as an installed app").
 
 ### Architecture
 
-- This repository holds the **code only**: the folder format, its schemas and validator (F-001-T03), the read and write tools (F-002, F-003) and later the page. The owner's blueprint text (`blueprint.json`, `bom.json`, `wiring.json`, `layout.json`, Markdown notes) lives in the private repository `voidbrain/blueprints-data`; big files (STL, 3MF, STEP, GLB, PDFs, photos) live outside Git in a folder on the Mac, named by SHA-256 (owner 2026-12-10, Q1a).
+- This repository holds the **code only**: the folder format, its schemas and validator, the read and write tools and the page. The owner's blueprint text (`blueprint.json`, `bom.json`, `wiring.json`, `layout.json`, Markdown notes) lives in the private repository `voidbrain/blueprints-data`; big files (STL, 3MF, STEP, GLB, PDFs, photos) live outside Git in a folder on the Mac, named by SHA-256 (owner 2026-12-10, Q1a).
 - `src/` is plain TypeScript run by Node 24 directly (`erasableSyntaxOnly`: no enums, namespaces or parameter properties); tests in `test/` run with `node --test`.
 - A blueprint stores the drawing, never a build's state: a damaged part is a crash in 🚁 FPVBuddy, drawn on the blueprint's drawing by FPVBuddy's view.
 - A file is never overwritten: a new upload is a new hash and a new part revision; deleting bytes for good is a purge the owner approves on a NERV card (F-003-T01).
@@ -23,7 +23,7 @@ The project is **Blueprints** 🏗️: designs, builds and ideas in one place. A
 
 ### Checks before you finish
 
-No branch protection yet: protecting `main` with the `check` job of the `CI` workflow required is an owner setting (asked first). Until then the rules below still apply: never push to `main`, every change goes through a PR. <!-- project -->
+Branch protection on `main` (owner setting): a PR is required and the `check` job of the `CI` workflow must pass. Never push to `main`: every change goes through a PR. <!-- project -->
 Before you open, update or merge a PR, read [pull requests](docs/agents/pull-requests.md).
 
 <!-- safety:start -->
@@ -108,6 +108,8 @@ Before changing an area, read its section in [docs/agents/areas.md](docs/agents/
 | Area | Covers |
 |---|---|
 | Format and validator | `src/`, `test/`: the folder format, schemas and validator (F-001) |
+| MCP tools | `src/mcp.ts`, `src/mcp-writes.ts`: the read and write tools |
+| Page and installed app | `web/`, `src/page-server.ts`, `src/app-install.ts`: the page, its service and the local app |
 | Repository and harness | `tools/`, `.github/`, `docs/`: checks, CI, backlog sources |
 
 Reviewers: `.claude/agents/mechanical-reviewer.md` (byte copies, version bumps, reformats) and `.claude/agents/design-reviewer.md` (behaviour, design, safety, security).
