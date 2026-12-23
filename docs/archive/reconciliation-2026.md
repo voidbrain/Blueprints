@@ -116,4 +116,4 @@ Merge train #99: #72, #98, merged together from main and tested by one CI run; e
 
 ## 2026-12-23 — main `bf43aff`
 
-Closing sweep, records only: PRs #78, #96, #97, #99–#103, #105–#108, #110 and #111 merged on green CI. Closed B-008, B-010, B-011, B-013, F-029 and five more steps. Replaces the derived-closing PR #109.
+Closing sweep #112, records only: PRs #78, #96, #97, #99–#103, #105–#108, #110 and #111 merged on green CI. Closed B-008, B-010, B-011, B-013, F-029 and five more steps. Replaces the derived-closing PR #109.
