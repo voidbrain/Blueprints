@@ -4,13 +4,14 @@
   "parent": "F-009",
   "title": "Owner: pick DJI O3 or O4 Pro",
   "goal": "Owner: pick DJI O3 or O4 Pro",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Answered 2026-12-14, owner: \"ArduPlane, missions asap\": firmware ArduPlane, board a Matek H743-Wing class board (~€70–80, ~25 g, estimates; the F405 Wing Mini cannot run full ArduPlane with missions and scripting, so it is superseded), missions wanted as early as possible (F-009-T03). Recorded in blueprints-data#4 (v0.1 version.json, bom.json, notes).",
     "2026-12-23, approved by the owner: the board is the CoreWing F405 Wing Mini V2 in place of the Matek H743-Wing class board. Correction: a 1 MB F405 board does run ArduPlane missions; only Lua scripting is missing, so \"missions asap\" is met. Recorded in blueprints-data#27 (v0.1 bom.json and notes)",
     "2026-12-23, owner: \"yes, record the T-Motor V1507 M5 2700 KV\": the motor is the T-Motor Velox V1507, 5 mm shaft, 2700KV. Recorded in blueprints-data#28 (v0.1 bom.json and notes)",
     "2026-12-23, owner: \"yes, record the Corona SB6033\": the servos are the Corona SB6033. Recorded in blueprints-data#28 (v0.1 bom.json and notes)",
-    "2026-12-23, owner: \"will be 03\": the video unit is the DJI O3, the last open choice. Recorded in blueprints-data#28 (v0.1 bom.json and notes); closes once that PR is merged"
+    "2026-12-23, owner: \"will be 03\": the video unit is the DJI O3, the last open choice. Recorded in blueprints-data#28 (v0.1 bom.json and notes); closes once that PR is merged",
+    "Closed 2026-12-23: blueprints-data#28 is merged with its checks green; every open choice is answered and recorded in v0.1"
   ],
   "dependsOn": [
     "F-009-T01"
