@@ -8,7 +8,7 @@
   "acceptance": [
     "Answered 2026-12-14, owner: \"ArduPlane, missions asap\": firmware ArduPlane, board a Matek H743-Wing class board (~€70–80, ~25 g, estimates; the F405 Wing Mini cannot run full ArduPlane with missions and scripting, so it is superseded), missions wanted as early as possible (F-009-T03). Recorded in blueprints-data#4 (v0.1 version.json, bom.json, notes).",
     "2026-12-23, approved by the owner: the board is the CoreWing F405 Wing Mini V2 in place of the Matek H743-Wing class board. Correction: a 1 MB F405 board does run ArduPlane missions; only Lua scripting is missing, so \"missions asap\" is met. Recorded in blueprints-data#27 (v0.1 bom.json and notes)",
-    "Still open: the motor model (proposed 1507 ~2600–2800 KV for 3S) and DJI O3 or O4 Pro; not answered yet. The owner answers both; the agent records them in v0.1's version.json, bom.json and notes"
+    "Still open: the motor model (proposed 2026-12-23: EMAX E3 1507 2700KV) and DJI O3 or O4 Pro; not answered yet. The owner answers both; the agent records them in v0.1's version.json, bom.json and notes"
   ],
   "dependsOn": [
     "F-009-T01"
