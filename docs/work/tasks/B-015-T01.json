@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-015-T01",
+  "parent": "B-015",
+  "title": "The test run removes the temporary folders it makes",
+  "goal": "The test run removes the temporary folders it makes",
+  "status": "implemented",
+  "acceptance": [
+    "After the test run the temporary folder holds no new folder of ours, also when a test fails. NERV's way, one temporary folder for each test file's process (nerv:B-596), covers every file at once.",
+    "2026-12-23: `test/fixtures/temp-folder.ts`, loaded by `npm test`, `test:coverage` and `test:axe`, gives each test process one temporary folder and removes it at the end. `test/temp-folder.test.ts` failed for all three before it. 106 tests, among them the files that left folders, left no new one. A test process that is killed still leaves its one folder; the folders already on the Mac are not touched"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "package.json",
+    "test/temp-folder.test.ts",
+    "test/fixtures/temp-folder.ts",
+    "test/fixtures/leaves-folder.probe.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 119,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

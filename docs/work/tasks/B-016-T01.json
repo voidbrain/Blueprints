@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-016-T01",
+  "parent": "B-016",
+  "title": "The half-typed number test needs no caret and waits until the page has heard of each answer",
+  "goal": "The browser test fails only when the page is wrong",
+  "status": "implemented",
+  "acceptance": [
+    "The checks stay as strict: the bad number is refused, and the test now also compares the file on disk",
+    "2026-12-23 on a Mac, Bricks 0.41.0: the whole file 25 of 25 and the test alone 91 of 91, each in a new process; before it, the whole file failed 8 of 8. On Bricks 0.40.0 the test alone 95 of 95; before it, 3 of 6 failed"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "web/e2e/axe.test.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 119,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "app"
+  ]
+}
