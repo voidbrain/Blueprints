@@ -7,10 +7,12 @@
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
-    "Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's part of F-005-T01: check the DIYFPV import of the AOS 5 v5.1 build (stacks, positions m1 to m4)"
+    "Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's part of F-005-T01: check the DIYFPV import of the AOS 5 v5.1 build (stacks, positions m1 to m4)",
+    "2026-12-23 (owner-step check): done after F-005-T06: the values given there run the import again, so it is checked once, complete"
   ],
   "dependsOn": [
-    "F-005-T01"
+    "F-005-T01",
+    "F-005-T06"
   ],
   "resources": [
     "src/**",
@@ -49,6 +51,10 @@
     {
       "pr": 4,
       "note": "split"
+    },
+    {
+      "pr": 113,
+      "note": "recorded"
     }
   ],
   "relates": [
