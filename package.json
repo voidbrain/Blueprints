@@ -9,8 +9,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test --test-reporter=./tools/quiet-reporter.mjs --test-reporter-destination=stdout --test-reporter=spec --test-reporter-destination=.test-report.txt test/*.test.ts",
-    "test:coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include='src/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/*.test.ts && node tools/lcov-summary.mjs",
+    "test": "node --test --import ./test/fixtures/temp-folder.ts --test-reporter=./tools/quiet-reporter.mjs --test-reporter-destination=stdout --test-reporter=spec --test-reporter-destination=.test-report.txt test/*.test.ts",
+    "test:coverage": "mkdir -p coverage && node --test --import ./test/fixtures/temp-folder.ts --experimental-test-coverage --test-coverage-include='src/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/*.test.ts && node tools/lcov-summary.mjs",
     "coverage": "npm run test:coverage && node tools/coverage-table.mjs --write",
     "validate": "node src/cli.ts",
     "page": "node src/page-server.ts",
@@ -20,7 +20,7 @@
     "check:gauntlet": "gauntlet validate --pack=evals/gauntlet/blueprints-v1.json",
     "build:web": "ng build",
     "test:web": "ng test --watch=false",
-    "test:axe": "node --test web/e2e/axe.test.mjs",
+    "test:axe": "node --test --import ./test/fixtures/temp-folder.ts web/e2e/axe.test.mjs",
     "check:conventions": "node tools/check-conventions.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
