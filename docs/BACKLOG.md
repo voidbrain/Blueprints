@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 24.5 h agent + 4.75 h owner across 35 open steps of 10 features and 2 other records. Generated from the task files.
+**Remaining effort:** 24.75 h agent + 4.75 h owner across 36 open steps of 10 features and 3 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -98,6 +98,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-18 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-014"></a>[🐞 B-014](#top)
+
+**Agent rules describe the project as it is on main**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-014-T01 — Agent rules describe the project as it is on main (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | AGENTS.md says main has no branch protection and calls the MCP server and the page planned; areas.md says src/ is empty; the MCP tools, the page and the installed app have no area, and two rules are written twice. |
+| **Reproduce** | Read the lines named in the Issue at the commit before this fix, against the files, scripts, records and GitHub settings they describe (prompt audit, 2026-12-23). |
+| **Check** | Each of these lines matches main and GitHub's branch protection; the MCP tools and the page have a row and a section; each repeated rule stands once. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-014-t01"></a>B-014-T01 — Agent rules describe the project as it is on main | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #114](https://github.com/voidbrain/Blueprints/pull/114) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-014.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-014-T01: [PR #114](https://github.com/voidbrain/Blueprints/pull/114) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 
