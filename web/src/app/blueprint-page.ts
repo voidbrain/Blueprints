@@ -18,6 +18,7 @@ import type { BlueprintLink, PageData, PageError, PagePicture, PageSave } from '
 import { drawingBoards } from './drawing-boards';
 import { isDay, isOld } from '../../../src/costs';
 import { PART_REF } from '../../../src/refs';
+import { DesignEvaluation } from './design-evaluation';
 import { PartModels } from './part-models';
 import { PartsCost } from './parts-cost';
 import { COLUMNS, edited, fromSaved, pasted, type PartsRow, toCost, toSave } from './parts-table';
@@ -44,6 +45,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     BxMarkdownEditor,
     BxStatusRow,
     BxWiringBoard,
+    DesignEvaluation,
     PartModels,
     PartsCost,
     RouterLink,
@@ -116,6 +118,15 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         }
         @if (page.picturesProblem; as problem) {
           <bx-empty-state title="Could not show every picture" [hint]="problem" />
+        }
+        @if (page.evaluation; as evaluation) {
+          <bx-card heading="Evaluation">
+            <bp-design-evaluation [evaluation]="evaluation" />
+          </bx-card>
+        } @else if (page.evaluationProblem; as problem) {
+          <bx-empty-state title="Could not show the evaluation" [hint]="problem" />
+        } @else {
+          <p class="page-hint">No evaluation of this version yet.</p>
         }
         <bx-card heading="Bill of materials">
           <bp-parts-cost [rows]="cost()" [printed]="printed()" />

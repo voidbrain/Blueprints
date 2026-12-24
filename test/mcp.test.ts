@@ -228,6 +228,20 @@ test('blueprint_lookup and bom_check give prices, and the lookup what the versio
   });
 });
 
+test('blueprint_lookup gives the evaluation, and warns of a wrong one (F-031-T04)', async () => {
+  await withData(async (root) => {
+    const lookup = async () => (await call(root, 'blueprint_lookup', { blueprint: 'toy-glider' })).structuredContent;
+    const known = { verdict: 'It should glide.', measured: [], assumed: ['The nose is heavy enough.'], stops: [] };
+    write(root, 'blueprints/toy-glider/v1.10/evaluation.json', { schema: 1, ...known });
+    assert.deepEqual((await lookup()).evaluation, known);
+    write(root, 'blueprints/toy-glider/v1.10/evaluation.json', { schema: 1 });
+    const wrong = await lookup();
+    assert.equal('evaluation' in wrong, false);
+    assert.match(wrong.warnings?.join() ?? '', /v1\.10\/evaluation\.json: verdict: required/);
+    assert.equal(wrong.bought.length, 1);
+  });
+});
+
 test("a part's aliases come back from blueprint_lookup and match in part_file like its name (F-025-T01)", async () => {
   const withAliases = (root: string, id: string, name: string, aliases: string[]) =>
     write(root, `parts/${id}/part.json`, {

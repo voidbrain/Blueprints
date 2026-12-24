@@ -33,6 +33,18 @@ export type BomRow =
       // What one piece costs (F-031-T03); a part FPVBuddy counts has none here.
       price?: Price;
     };
+/** Whether a version works (F-031-T04): `measured` is what somebody tested, `assumed` what nobody has yet. */
+export type Evaluation = {
+  schema: 1;
+  // One sentence.
+  verdict: string;
+  measured: string[];
+  assumed: string[];
+  // What would stop it.
+  stops: string[];
+  // The next test and the mark it has to reach.
+  next?: { test: string; pass: string };
+};
 export type Bom = { schema: 1; rows: BomRow[] };
 // A version's pictures (F-031-T01), the first one first; `text` says what a picture shows.
 export type Images = { schema: 1; images: { file: string; text: string }[] };
@@ -260,6 +272,32 @@ export function parseImages(input: unknown): Result<Images> {
     if ('file' in image && seen.has(image.file)) problems.push(`${path}file: "${String(image.file)}" is there twice`);
     seen.add(image.file);
   });
+  return finish(problems, input);
+}
+
+export function parseEvaluation(input: unknown): Result<Evaluation> {
+  if (!isObject(input)) return { ok: false, problems: ['evaluation.json: must be an object'] };
+  const problems: Problems = [];
+  // An empty list is an answer; a missing one was forgotten.
+  checkKeys(input, '', ['schema', 'verdict', 'measured', 'assumed', 'stops'], ['next'], problems);
+  checkSchemaVersion(input, '', problems);
+  checkString(input, 'verdict', '', problems);
+  for (const key of ['measured', 'assumed', 'stops']) {
+    if (!(key in input)) continue;
+    const list = input[key];
+    if (!Array.isArray(list)) problems.push(`${key}: must be a list`);
+    else if (list.some((line) => typeof line !== 'string' || line.trim() === '')) {
+      problems.push(`${key}: every line must be a non-empty string`);
+    }
+  }
+  if ('next' in input) {
+    if (!isObject(input.next)) problems.push('next: must be an object');
+    else {
+      checkKeys(input.next, 'next.', ['test', 'pass'], [], problems);
+      checkString(input.next, 'test', 'next.', problems);
+      checkString(input.next, 'pass', 'next.', problems);
+    }
+  }
   return finish(problems, input);
 }
 

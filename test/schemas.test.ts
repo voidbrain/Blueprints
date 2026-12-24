@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import {
   parseBlueprint,
   parseBom,
+  parseEvaluation,
   parseMachine,
   parsePart,
   parseTool,
@@ -412,4 +413,29 @@ test('a bought row may carry what one piece costs, when that was seen, and wheth
   for (const amount of [-1, '12', null, Infinity, 1e9]) assert.equal(bom({ price: { ...price, amount } }).ok, false);
   const printed = parseBom({ schema: 1, rows: [{ kind: 'printed', part: 'toy-wing@1', qty: 1, price }] });
   assert.deepEqual(problemsOf(printed), ['rows[0].price: unknown field']);
+});
+
+test('an evaluation has a verdict, three lists that may be empty, and perhaps a next test with its mark (F-031-T04)', () => {
+  const good = { schema: 1, verdict: 'It should float.', measured: [], assumed: ['The tape holds.'], stops: [] };
+  assert.equal(parseEvaluation(good).ok, true);
+  assert.equal(
+    parseEvaluation({ ...good, next: { test: 'Ten minutes in a bowl.', pass: 'It is dry inside.' } }).ok,
+    true,
+  );
+  assert.deepEqual(problemsOf(parseEvaluation([])), ['evaluation.json: must be an object']);
+  assert.deepEqual(problemsOf(parseEvaluation({ schema: 1, verdict: ' ' })), [
+    'measured: required',
+    'assumed: required',
+    'stops: required',
+    'verdict: must be a non-empty string',
+  ]);
+  const wrong = { ...good, schema: 2, measured: 'much', stops: [''], next: { test: 'Shake it.' }, score: 7 };
+  assert.deepEqual(problemsOf(parseEvaluation(wrong)), [
+    'score: unknown field',
+    'schema: must be 1',
+    'measured: must be a list',
+    'stops: every line must be a non-empty string',
+    'next.pass: required',
+  ]);
+  assert.deepEqual(problemsOf(parseEvaluation({ ...good, next: 'soon' })), ['next: must be an object']);
 });

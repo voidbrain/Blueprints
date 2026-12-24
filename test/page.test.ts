@@ -1150,3 +1150,45 @@ test('the running service outlives a reader who leaves while a file is checked',
   const reply = await fetch(`http://127.0.0.1:${port}${modelAt(hashOf(big))}`);
   assert.equal((await reply.arrayBuffer()).byteLength, big.length);
 });
+
+test('the evaluation is shown as it was written, and a wrong one closes nothing else (F-031-T04)', (t) => {
+  const { root } = dataFolder(t);
+  const file = join(root, 'blueprints/trail-rover/v2/evaluation.json');
+  const none = openPage(root, 'trail-rover');
+  assert.equal('evaluation' in none || 'evaluationProblem' in none, false);
+  assert.deepEqual(validateFolder(root), []);
+
+  const known = { verdict: 'It should roll.', measured: ['It stands.'], assumed: ['It turns.'], stops: [] };
+  const next = { test: 'Push it down a ramp.', pass: 'It rolls one metre.' };
+  writeFileSync(file, JSON.stringify({ schema: 1, ...known, next }));
+  const { evaluation, version, base, notes, rows } = openPage(root, 'trail-rover');
+  assert.deepEqual(evaluation, { ...known, next });
+  assert.deepEqual(validateFolder(root), []);
+  const before = readFileSync(file);
+  assert.deepEqual(savePage(root, 'trail-rover', { version, base, notes, rows }).evaluation, evaluation);
+  assert.deepEqual(readFileSync(file), before);
+
+  const outside = join(root, 'outside.json');
+  writeFileSync(outside, before);
+  const spoiled: [RegExp, () => void][] = [
+    [/evaluation\.json: not valid JSON/, () => writeFileSync(file, '{')],
+    [
+      /evaluation\.json: measured: required/,
+      () => writeFileSync(file, '{"schema":1,"verdict":"x","assumed":[],"stops":[]}'),
+    ],
+    [/evaluation\.json: cannot be read/, () => shut(file)],
+    [/evaluation\.json: not a file of this version/, () => (rmSync(file), symlinkSync(outside, file))],
+    [/evaluation\.json: not a file of this version/, () => (rmSync(file), mkdirSync(file))],
+  ];
+  for (const [why, spoil] of spoiled) {
+    spoil();
+    const page = openPage(root, 'trail-rover');
+    assert.match(page.evaluationProblem ?? '', why);
+    assert.equal('evaluation' in page || page.evaluationProblem?.includes(root), false);
+    assert.equal(
+      savePage(root, 'trail-rover', { version, base: page.base, notes, rows: page.rows }).parts,
+      rows.length,
+    );
+    assert.match(validateFolder(root).join(), why);
+  }
+});

@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 37.75 h agent + 4.5 h owner across 48 open steps of 12 features and 6 other records. Generated from the task files.
+**Remaining effort:** 35.75 h agent + 4.5 h owner across 48 open steps of 12 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -283,7 +283,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-031-T01 — A design's pictures on its page (Implemented; verification pending).
 
@@ -300,9 +300,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="f-031-t01"></a>F-031-T01 — A design's pictures on its page | — | 0 h | 0 h | Implemented; verification pending | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #124](https://github.com/voidbrain/Blueprints/pull/124) recorded |
 | 🟢 Small | <a id="f-031-t02"></a>F-031-T02 — A design's printed parts in 3D on its page | — | 0 h | 0 h | Implemented; verification pending | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #125](https://github.com/voidbrain/Blueprints/pull/125) recorded |
 | 🟢 Small | <a id="f-031-t03"></a>F-031-T03 — Prices in the parts list, with a total | — | 0 h | 0 h | Implemented; verification pending | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #126](https://github.com/voidbrain/Blueprints/pull/126) recorded |
-| 🟡 Medium | <a id="f-031-t04"></a>F-031-T04 — What is known about whether a design works | — | 0 h | 2 h | Planned | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded |
+| 🟢 Small | <a id="f-031-t04"></a>F-031-T04 — What is known about whether a design works | — | 0 h | 0 h | Implemented; verification pending | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #127](https://github.com/voidbrain/Blueprints/pull/127) recorded |
 | 🟢 Small | <a id="f-031-t05"></a>F-031-T05 — The page says which parts of a design are missing | — | 0 h | 1 h | Planned | [F-031-T01](#f-031-t01), [F-031-T02](#f-031-t02), [F-031-T03](#f-031-t03), [F-031-T04](#f-031-t04) | — | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 5 steps recorded) | 3 h | 0 of 5 completed | | | | |
+| 🟢 Small | **Total** | — | 0 h (0 of 5 steps recorded) | 1 h | 0 of 5 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -311,7 +311,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-031-T01: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #124](https://github.com/voidbrain/Blueprints/pull/124) recorded · F-031-T02: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #125](https://github.com/voidbrain/Blueprints/pull/125) recorded · F-031-T03: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #126](https://github.com/voidbrain/Blueprints/pull/126) recorded · F-031-T04: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded · F-031-T05: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded. — |
+| PR / evidence | Steps: F-031-T01: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #124](https://github.com/voidbrain/Blueprints/pull/124) recorded · F-031-T02: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #125](https://github.com/voidbrain/Blueprints/pull/125) recorded · F-031-T03: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #126](https://github.com/voidbrain/Blueprints/pull/126) recorded · F-031-T04: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #127](https://github.com/voidbrain/Blueprints/pull/127) recorded · F-031-T05: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-24 |

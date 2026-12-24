@@ -4,7 +4,7 @@
   "parent": "F-031",
   "title": "What is known about whether a design works",
   "goal": "The owner reads at the top if it is worth building",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A version may carry an evaluation: verdict in a sentence, what was measured, what is only assumed, what would stop it, and the next test with its pass mark",
     "It stands above the parts list; measured and assumed are told apart in words, not by colour alone",
@@ -29,15 +29,19 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
     "reviewed": "2026-12-24",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 122,
+      "note": "recorded"
+    },
+    {
+      "pr": 127,
       "note": "recorded"
     }
   ],
