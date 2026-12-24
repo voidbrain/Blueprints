@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { request, type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -480,4 +480,55 @@ test('the page has the drawing, says why a wrong one is missing, and still opens
   assert.match(page.drawingProblem ?? '', /^invalid data file blueprints.*unknown pad "x.y"/);
   const { version, base, notes, rows } = page;
   assert.equal(savePage(root, 'trail-rover', { version, base, notes: `${notes}!`, rows }).notes, '!');
+});
+
+test("notes that name a file in the version's notes folder are read from it and saved into it (B-017)", (t) => {
+  const named = { schema: 1, id: '2', status: 'draft', positions: ['m1', 'm2'], notes: 'notes/draft.md' };
+  const { root, read } = dataFolder(t, named);
+  const folder = join(root, 'blueprints/trail-rover/v2');
+  // No such file: the words are shown as they are.
+  assert.equal(openPage(root, 'trail-rover').notes, 'notes/draft.md');
+
+  mkdirSync(join(folder, 'notes'));
+  const file = join(folder, 'notes/draft.md');
+  writeFileSync(file, '# Rover\n\nFirst idea.\n');
+  const page = openPage(root, 'trail-rover');
+  assert.equal(page.notes, '# Rover\n\nFirst idea.\n');
+  const { version, base, rows } = page;
+  const saved = savePage(root, 'trail-rover', { version, base, notes: '# Rover\n\nSecond idea.\n', rows });
+  assert.equal(saved.notes, '# Rover\n\nSecond idea.\n');
+  assert.equal(readFileSync(file, 'utf8'), '# Rover\n\nSecond idea.\n');
+  assert.deepEqual(read('version.json'), named);
+
+  // Written by someone else meanwhile: the save is refused and their words stay.
+  writeFileSync(file, 'Theirs');
+  const late = { version, base: saved.base, notes: 'Mine', rows };
+  assert.throws(() => savePage(root, 'trail-rover', late), /changed since you opened it/);
+  assert.equal(readFileSync(file, 'utf8'), 'Theirs');
+
+  // Emptied: the file is empty and still named.
+  savePage(root, 'trail-rover', { ...late, base: openPage(root, 'trail-rover').base, notes: '' });
+  assert.equal(readFileSync(file, 'utf8'), '');
+  assert.equal(read('version.json').notes, 'notes/draft.md');
+});
+
+test('notes never open a file outside the notes folder (B-017)', (t) => {
+  const named = (notes: string) => ({ schema: 1, id: '2', status: 'draft', positions: ['m1', 'm2'], notes });
+  for (const notes of ['notes/../bom.json', '../v2/notes/draft.md', '/etc/hosts', 'See notes/draft.md']) {
+    const { root } = dataFolder(t, named(notes));
+    mkdirSync(join(root, 'blueprints/trail-rover/v2/notes'));
+    writeFileSync(join(root, 'blueprints/trail-rover/v2/notes/draft.md'), 'Private');
+    assert.equal(openPage(root, 'trail-rover').notes, notes);
+  }
+  // A link in the place of the file, or of the folder, is not followed.
+  const outside = mkdtempSync(join(tmpdir(), 'blueprint outside '));
+  t.after(() => rmSync(outside, { recursive: true, force: true }));
+  writeFileSync(join(outside, 'draft.md'), 'Outside');
+  const file = dataFolder(t, named('notes/draft.md')).root;
+  mkdirSync(join(file, 'blueprints/trail-rover/v2/notes'));
+  symlinkSync(join(outside, 'draft.md'), join(file, 'blueprints/trail-rover/v2/notes/draft.md'));
+  assert.equal(openPage(file, 'trail-rover').notes, 'notes/draft.md');
+  const folder = dataFolder(t, named('notes/draft.md')).root;
+  symlinkSync(outside, join(folder, 'blueprints/trail-rover/v2/notes'));
+  assert.equal(openPage(folder, 'trail-rover').notes, 'notes/draft.md');
 });

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-031-T04",
+  "parent": "F-031",
+  "title": "What is known about whether a design works",
+  "goal": "The owner reads at the top if it is worth building",
+  "status": "planned",
+  "acceptance": [
+    "A version may carry an evaluation: verdict in a sentence, what was measured, what is only assumed, what would stop it, and the next test with its pass mark",
+    "It stands above the parts list; measured and assumed are told apart in words, not by colour alone",
+    "Written by whoever designs, never computed by the page"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "web/**",
+    "src/**",
+    "test/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 122,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "app"
+  ]
+}

@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 30.75 h agent + 4.5 h owner across 40 open steps of 11 features and 5 other records. Generated from the task files.
+**Remaining effort:** 42.75 h agent + 4.5 h owner across 46 open steps of 12 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -185,6 +185,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-017"></a>[🐞 B-017](#top)
+
+**The page shows the name of the notes file instead of the notes**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-017-T01 — The page reads the notes from the file they name and saves into it (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-24 in chat: "notes/draft.md Preview shows notes/draft.md". A version whose `version.json` names its notes file (`"notes": "notes/draft.md"`) shows that name as its notes. A save from the page would keep the name or write over it, never the file. |
+| **Reproduce** | A version with `"notes": "notes/draft.md"` and that file beside it: open its page. |
+| **Check** | The page shows the file's text, and Save writes it back into the file; `version.json` keeps the name. A name that leads outside the version's `notes` folder, or a link, is never opened. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-017-t01"></a>B-017-T01 — The page reads the notes from the file they name and saves into it | — | 0 h | 0 h | Implemented; verification pending | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-017.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-017-T01: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
 ### <a id="f-028"></a>[✨ F-028](#top)
 
 **The blueprint page runs as an installed app on the Mac**
@@ -230,6 +271,51 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-031"></a>[✨ F-031](#top)
+
+**A design page with pictures, 3D models, prices and whether it can work**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟣 Very large | 12 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-031-T01 — A design's pictures on its page (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-24 in chat, looking at the page: "i see BILL OF MATERIALS and notes. no images / 3d model ? schema? fattibility evaluation? pricing?" The page has the parts list, the notes, and the wiring and top view, but those only for a version with a `wiring.json`. Pictures, models, prices and an evaluation are not shown, and a design's page does not say that they are missing. |
+| **Reproduce** | Open any design without a `wiring.json`: a parts list and notes, nothing else. |
+| **Check** | One page per design shows its pictures, its printed parts in 3D, its drawings, what it costs and what is known about whether it works. What a version does not have is said in one quiet line, not left out in silence. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-031-t01"></a>F-031-T01 — A design's pictures on its page | — | 0 h | 3 h | Planned | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded |
+| 🟡 Medium | <a id="f-031-t02"></a>F-031-T02 — A design's printed parts in 3D on its page | — | 0 h | 3 h | Planned | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded |
+| 🟡 Medium | <a id="f-031-t03"></a>F-031-T03 — Prices in the parts list, with a total | — | 0 h | 3 h | Planned | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded |
+| 🟡 Medium | <a id="f-031-t04"></a>F-031-T04 — What is known about whether a design works | — | 0 h | 2 h | Planned | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded |
+| 🟢 Small | <a id="f-031-t05"></a>F-031-T05 — The page says which parts of a design are missing | — | 0 h | 1 h | Planned | [F-031-T01](#f-031-t01), [F-031-T02](#f-031-t02), [F-031-T03](#f-031-t03), [F-031-T04](#f-031-t04) | — | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded |
+| 🟣 Very large | **Total** | — | 0 h (0 of 5 steps recorded) | 12 h | 0 of 5 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-031.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-031-T01: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded · F-031-T02: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded · F-031-T03: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded · F-031-T04: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded · F-031-T05: [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
 
 </details>
 
