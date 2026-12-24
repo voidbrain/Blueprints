@@ -134,6 +134,21 @@ describe('the parts table', () => {
     expect(later[0]).toMatchObject({ price: '13 EUR', seen: '2026-12-24' });
   });
 
+  it('keeps them away when the next key comes before the table is drawn again', () => {
+    const old = fromSaved([saved({ price: '12.50 EUR', seen: '2026-12-01', checked: true })]);
+    const first = edited([{ ...old[0]!, price: '3' }], old);
+    // The table still holds the day and the tick it was drawn with.
+    expect(edited([{ ...old[0]!, price: '3 EUR' }], first)[0]).toMatchObject({ seen: '', checked: false });
+  });
+
+  it('leaves the other prices as they are when a row is removed', () => {
+    const old = fromSaved([
+      saved({ price: '12.50 EUR', seen: '2026-12-01', checked: true }),
+      saved({ row: 1, part: 'Wheel', price: '3 EUR', seen: '2026-12-02', checked: true }),
+    ]);
+    expect(edited([old[1]!], old)).toEqual([old[1]]);
+  });
+
   it('counts the bought rows, with a price only once it can be read', () => {
     const rows = fromSaved([
       saved({ price: '7.90 EUR', seen: '2026-12-01', checked: false, owned: 1 }),

@@ -257,9 +257,13 @@ for (const width of [1440, 390]) {
     assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).rows[1].price, price);
     // Another price typed over a checked one was seen by nobody yet: its day and its tick go, and a save asks for the day.
     await page.getByLabel('Price checked, row 2').check();
+    await page.getByText('Not saved yet').waitFor();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByText('Saved', { exact: true }).waitFor();
+    assert.equal(JSON.parse(readFileSync(file, 'utf8')).rows[1].price.basis, 'checked');
     await page.getByLabel('Price, row 2', { exact: true }).selectText();
     await page.keyboard.type('3,10 €');
-    assert.equal(await page.getByLabel('Price checked, row 2').isChecked(), false);
+    await page.getByRole('checkbox', { name: 'Price checked, row 2', checked: false }).waitFor({ timeout: 5000 });
     assert.equal(await page.getByLabel('Price seen, row 2').inputValue(), '');
     await page.getByRole('button', { name: 'Save' }).click();
     await page.getByRole('alert').filter({ hasText: 'Row 2, Price seen: write the day' }).waitFor();
