@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 42.75 h agent + 4.5 h owner across 46 open steps of 12 features and 6 other records. Generated from the task files.
+**Remaining effort:** 46.75 h agent + 4.5 h owner across 47 open steps of 12 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -725,11 +725,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ### <a id="f-030"></a>[✨ F-030](#top)
 
-**Draft design: a mosquito tracker with two cameras and a harmless light dot**
+**Draft design: portable units that find, follow and in the end kill mosquitoes**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 8 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 12 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-030-T01 — Draft design with a parts list, and finding software tried on invented flights (Implemented; verification pending).
 
@@ -743,10 +743,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-030-t01"></a>F-030-T01 — Draft design with a parts list, and finding software tried on invented flights | — | 0 h | 3 h | Implemented; verification pending | — | [F-030-T02](#f-030-t02) | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded |
+| 🟡 Medium | <a id="f-030-t01"></a>F-030-T01 — Draft design with a parts list, and finding software tried on invented flights | — | 0 h | 3 h | Implemented; verification pending | — | [F-030-T02](#f-030-t02), [F-030-T04](#f-030-t04) | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded |
 | 🟡 Medium | <a id="f-030-t02"></a>F-030-T02 — Dust is not taken for a mosquito, and the finder is timed on small computers | — | 0 h | 3 h | Planned | [F-030-T01](#f-030-t01) | [F-030-T03](#f-030-t03) | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded |
-| 🟡 Medium | <a id="f-030-t03"></a>F-030-T03 — A list to buy for step 1, with checked prices, for the owner's yes | — | 0 h | 2 h | Planned | [F-030-T02](#f-030-t02) | — | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded |
-| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 8 h | 0 of 3 completed | | | | |
+| 🟡 Medium | <a id="f-030-t04"></a>F-030-T04 — More range without a reflective sheet, and where units stand to meet insects on their way | — | 0 h | 4 h | Planned | [F-030-T01](#f-030-t01) | [F-030-T03](#f-030-t03) | designs-and-mcp | [PR #123](https://github.com/voidbrain/Blueprints/pull/123) recorded |
+| 🟡 Medium | <a id="f-030-t03"></a>F-030-T03 — A list to buy for the first head unit without mirrors and laser, with checked prices, for the owner's yes | — | 0 h | 2 h | Planned | [F-030-T02](#f-030-t02), [F-030-T04](#f-030-t04) | — | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded |
+| 🟣 Very large | **Total** | — | 0 h (0 of 4 steps recorded) | 12 h | 0 of 4 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -755,7 +756,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-030-T01: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded · F-030-T02: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded · F-030-T03: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded. — |
+| PR / evidence | Steps: F-030-T01: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded · F-030-T02: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded · F-030-T03: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded · F-030-T04: [PR #123](https://github.com/voidbrain/Blueprints/pull/123) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-24 |
