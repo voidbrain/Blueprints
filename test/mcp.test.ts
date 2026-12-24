@@ -112,22 +112,25 @@ test('a malformed request, an unknown tool and an unexpected failure are protoco
     await code('{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"nope","arguments":{}}}'),
     -32602,
   );
+  const lookup = JSON.stringify({
+    jsonrpc: '2.0',
+    id: 5,
+    method: 'tools/call',
+    params: { name: 'blueprint_lookup', arguments: { blueprint: 'toy-glider' } },
+  });
+  // No data folder at all is a fault of the program, not of the data.
+  const reply = await handleMessage(undefined as unknown as string, '/files', lookup);
+  assert.deepEqual(reply?.error, { code: -32603, message: 'internal error' });
   await withData(async (root) => {
-    // A blueprint folder that can be entered but not listed makes the store throw something that is not a tool error.
+    // A blueprint folder that can be entered but not listed is a data problem: the model gets it in words.
     const base = join(root, 'blueprints/toy-glider');
     chmodSync(base, 0o100);
     try {
-      const reply = await handleMessage(
-        root,
-        '/files',
-        JSON.stringify({
-          jsonrpc: '2.0',
-          id: 5,
-          method: 'tools/call',
-          params: { name: 'blueprint_lookup', arguments: { blueprint: 'toy-glider' } },
-        }),
-      );
-      assert.deepEqual(reply?.error, { code: -32603, message: 'internal error' });
+      const { isError, content } = (await handleMessage(root, '/files', lookup))?.result as {
+        isError?: boolean;
+        content: { text: string }[];
+      };
+      assert.deepEqual([isError, content[0]?.text], [true, 'the folder of blueprint "toy-glider" cannot be read']);
     } finally {
       chmodSync(base, 0o755);
     }

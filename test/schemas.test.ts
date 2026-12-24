@@ -404,12 +404,12 @@ test('a bought row may carry what one piece costs, when that was seen, and wheth
   const wrong = { amount: 1.255, currency: 'euro', seen: '2026-02-30', basis: 'sure', shop: 'x' };
   assert.deepEqual(problemsOf(bom({ price: wrong })), [
     'rows[0].price.shop: unknown field',
-    'rows[0].price.amount: must be 0 or more, with at most 2 decimals',
+    'rows[0].price.amount: must be 0 or more and under 1000000000, with at most 2 decimals',
     'rows[0].price.currency: "euro" does not match /^[A-Z]{3}$/',
     'rows[0].price.seen: must be a day, such as 2026-12-24',
     'rows[0].price.basis: must be "checked" or "guess"',
   ]);
-  for (const amount of [-1, '12', null, Infinity]) assert.equal(bom({ price: { ...price, amount } }).ok, false);
+  for (const amount of [-1, '12', null, Infinity, 1e9]) assert.equal(bom({ price: { ...price, amount } }).ok, false);
   const printed = parseBom({ schema: 1, rows: [{ kind: 'printed', part: 'toy-wing@1', qty: 1, price }] });
   assert.deepEqual(problemsOf(printed), ['rows[0].price: unknown field']);
 });

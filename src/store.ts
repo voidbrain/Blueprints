@@ -1,6 +1,6 @@
 // Read-only store over a data folder (layout in validate.ts) and the two read tools built on it (F-002-T01):
 // `blueprintLookup` and `partFile`. Inputs are checked before any path is built; failures throw `ToolError`.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, type Dirent } from 'node:fs';
 import { join } from 'node:path';
 
 import { costOf, inFpvBuddy, type Cost, type Price } from './costs.ts';
@@ -57,11 +57,26 @@ export type PartFileInfo = PartInfo & {
 // stdio line a client can hold.
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
+/** Whether the file is there; also when it, or its folder, cannot be read. */
+export function isThere(file: string): boolean {
+  try {
+    return statSync(file, { throwIfNoEntry: false }) !== undefined;
+  } catch {
+    return true;
+  }
+}
+
 export function readJson<T>(file: string, parse: (input: unknown) => Result<T>): T {
-  if (!existsSync(file)) throw new ToolError(`missing data file: ${file}`);
+  if (!isThere(file)) throw new ToolError(`missing data file: ${file}`);
+  let text: string;
+  try {
+    text = readFileSync(file, 'utf8');
+  } catch {
+    throw new ToolError(`cannot be read: ${file}`);
+  }
   let json: unknown;
   try {
-    json = JSON.parse(readFileSync(file, 'utf8'));
+    json = JSON.parse(text);
   } catch {
     throw new ToolError(`not valid JSON: ${file}`);
   }
@@ -89,14 +104,20 @@ export function checkInput(input: unknown, allowed: string[]): Record<string, un
 
 export function pickVersion(root: string, blueprint: string, wanted: string | undefined): string {
   const base = join(root, 'blueprints', blueprint);
-  if (!existsSync(join(base, 'blueprint.json'))) throw new ToolError(`unknown blueprint "${blueprint}"`);
+  if (!isThere(join(base, 'blueprint.json'))) throw new ToolError(`unknown blueprint "${blueprint}"`);
   if (wanted) {
-    if (!existsSync(join(base, `v${wanted}`, 'version.json'))) {
+    if (!isThere(join(base, `v${wanted}`, 'version.json'))) {
       throw new ToolError(`blueprint "${blueprint}" has no version "${wanted}"`);
     }
     return wanted;
   }
-  const versions = readdirSync(base, { withFileTypes: true })
+  let entries: Dirent[];
+  try {
+    entries = readdirSync(base, { withFileTypes: true });
+  } catch {
+    throw new ToolError(`the folder of blueprint "${blueprint}" cannot be read`);
+  }
+  const versions = entries
     .filter((entry) => entry.isDirectory() && /^v\d+(?:\.\d+)*$/.test(entry.name))
     .map((entry) => entry.name.slice(1));
   // No version asked: the newest one, compared number by number (5.10 after 5.9).
@@ -204,7 +225,11 @@ function bytesOf(file: FileInfo): string {
   if (statSync(file.path).size > MAX_FILE_BYTES) {
     throw new ToolError(`${file.name} is larger than ${MAX_FILE_BYTES} bytes, the most part_file returns`);
   }
-  return readFileSync(file.path).toString('base64');
+  try {
+    return readFileSync(file.path).toString('base64');
+  } catch {
+    throw new ToolError(`${file.name} cannot be read in the files folder`);
+  }
 }
 
 // Resolves a part by id or name (case-insensitive) and, when given, a position m1 to m4, to its files.

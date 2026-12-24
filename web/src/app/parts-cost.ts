@@ -54,7 +54,9 @@ export class PartsCost {
     return [
       !some && n > 0 && 'No prices yet.',
       totals.length > 1 && 'Each currency has its own totals: they are not added up.',
-      some && n > 0 && `${n} ${n === 1 ? 'part has' : 'parts have'} no price and ${n === 1 ? 'is' : 'are'} not in the totals.`,
+      some &&
+        n > 0 &&
+        `${n} ${n === 1 ? 'part has' : 'parts have'} no price and ${n === 1 ? 'is' : 'are'} not in the totals.`,
       guesses.length > 0 && `A guess, not checked: ${guesses.join(', ')}.`,
       olderThan90Days.length > 0 && `Price older than 90 days: ${olderThan90Days.join(', ')}.`,
       inFpvBuddy.length > 0 && `Not in the totals, because their price belongs in FPVBuddy: ${inFpvBuddy.join(', ')}.`,

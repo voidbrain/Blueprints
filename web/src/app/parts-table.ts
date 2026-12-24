@@ -93,21 +93,35 @@ function rejoined(rows: readonly PartsRow[], saved: readonly PageRow[], present:
     used.add(back.row ?? null);
     const count = row.count ?? back.owned;
     const { price, seen, checked } = row.price ? row : back;
-    return { ...row, row: back.row ?? null, count, price, seen, checked, owned: row.owned || covers(count, row.quantity) };
+    return {
+      ...row,
+      row: back.row ?? null,
+      count,
+      price,
+      seen,
+      checked,
+      owned: row.owned || covers(count, row.quantity),
+    };
   });
 }
 
 /** The rows as the service saves them. */
 export function toSave(rows: readonly PartsRow[], saved: readonly PageRow[]): PageRow[] {
-  return rejoined(rows, saved, rows).map(({ row = null, part, quantity, supplier, link, count, price, seen, checked }) => ({
-    row,
-    part,
-    quantity,
-    supplier,
-    link,
-    owned: count,
-    ...((price ?? seen ?? checked) !== undefined && { price: price ?? '', seen: seen ?? '', checked: checked ?? false }),
-  }));
+  return rejoined(rows, saved, rows).map(
+    ({ row = null, part, quantity, supplier, link, count, price, seen, checked }) => ({
+      row,
+      part,
+      quantity,
+      supplier,
+      link,
+      owned: count,
+      ...((price ?? seen ?? checked) !== undefined && {
+        price: price ?? '',
+        seen: seen ?? '',
+        checked: checked ?? false,
+      }),
+    }),
+  );
 }
 
 /** The bought rows for the totals; a price that cannot be read yet counts as none. */
@@ -143,8 +157,14 @@ export function pasted(
   const parsed = parsePastedRows(lines.join('\n'), PASTED);
   const errors = [...parsed.errors];
   const fresh = parsed.rows.map((cell, i) => {
-    const { part, quantity, supplier, link, owned: said, ...cost } = cell as Omit<PartsRow, 'owned' | 'checked'> &
-      Record<'owned' | 'price' | 'seen' | 'checked', string>;
+    const {
+      part,
+      quantity,
+      supplier,
+      link,
+      owned: said,
+      ...cost
+    } = cell as Omit<PartsRow, 'owned' | 'checked'> & Record<'owned' | 'price' | 'seen' | 'checked', string>;
     if (quantity !== null && (!Number.isInteger(quantity) || quantity < 1)) {
       errors.push(`Row ${at[i]}, Qty: write a whole number, 1 or more`);
     }
