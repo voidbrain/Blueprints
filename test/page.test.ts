@@ -3,8 +3,18 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs, {
+  chmodSync,
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { request, type IncomingMessage } from 'node:http';
+import { syncBuiltinESMExports } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -12,6 +22,7 @@ import { test, type TestContext } from 'node:test';
 
 import { listBlueprints, openPage, savePage, type PageRow } from '../src/page.ts';
 import { pageServer } from '../src/page-server.ts';
+import { ToolError } from '../src/store.ts';
 import { sha256Of, validateFolder } from '../src/validate.ts';
 
 const HASH = `sha256:${'a'.repeat(64)}`;
@@ -70,7 +81,7 @@ async function serve(t: TestContext, root: string) {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
   const { port } = server.address() as AddressInfo;
-  return (method: string, path: string, headers: Record<string, string> = {}) =>
+  return (method: string, path: string, headers: Record<string, string> = {}, body?: string) =>
     new Promise<{ status: number; headers: IncomingMessage['headers']; body: Buffer }>((resolve, reject) => {
       const r = request({ port, host: '127.0.0.1', method, path, headers }, (response) => {
         const chunks: Buffer[] = [];
@@ -80,7 +91,7 @@ async function serve(t: TestContext, root: string) {
         );
       });
       r.on('error', reject);
-      r.end();
+      r.end(body);
     });
 }
 const row = (over: Partial<PageRow>): PageRow => ({
@@ -748,4 +759,122 @@ test('a notes file that cannot be read stops only the notes, and a save leaves i
     }
     if (name === 'not UTF-8 text') assert.deepEqual(readFileSync(file), latin);
   }
+});
+
+// One file or folder that cannot be read costs only itself (review of F-031-T01).
+function secondDesign(root: string) {
+  const dir = join(root, 'blueprints/garden-lamp');
+  mkdirSync(dir);
+  writeFileSync(join(dir, 'blueprint.json'), JSON.stringify({ schema: 1, id: 'garden-lamp', name: 'Garden lamp' }));
+  return dir;
+}
+// Shut until the test ends, so that its folder can be removed.
+function shut(t: TestContext, path: string, mode = 0o000) {
+  chmodSync(path, mode);
+  t.after(() => chmodSync(path, 0o755));
+}
+
+test('pictures that cannot be read close neither the page, the list nor a save', async (t) => {
+  const folderOf = (root: string) => join(root, 'blueprints/trail-rover/v2/images');
+  const unreadable: Record<string, (root: string) => void> = {
+    'one picture': (root) => shut(t, join(folderOf(root), 'front.png')),
+    'images.json': (root) => shut(t, join(folderOf(root), 'images.json')),
+    'the folder': (root) => shut(t, folderOf(root)),
+    'the files in the folder': (root) => shut(t, folderOf(root), 0o444),
+    'a file named images': (root) => {
+      rmSync(folderOf(root), { recursive: true });
+      writeFileSync(folderOf(root), 'not a folder');
+    },
+    'a link to nothing': (root) => {
+      rmSync(folderOf(root), { recursive: true });
+      symlinkSync(join(root, 'nowhere'), folderOf(root));
+    },
+  };
+  for (const [what, spoil] of Object.entries(unreadable)) {
+    await t.test(what, async (t) => {
+      const { root, read } = dataFolder(t);
+      secondDesign(root);
+      putPictures(root, [front, side], { 'front.png': PICTURE.png, 'side.jpg': PICTURE.jpg });
+      const { version, base, rows } = openPage(root, 'trail-rover');
+      spoil(root);
+
+      const page = openPage(root, 'trail-rover');
+      assert.match(page.picturesProblem ?? '', /cannot be read/);
+      assert.equal(page.picturesProblem?.includes(root), false);
+      assert.deepEqual(
+        page.pictures.map(({ src }) => src),
+        what === 'one picture' ? [at('side.jpg')] : [],
+      );
+      assert.deepEqual(
+        listBlueprints(root).map(({ name }) => name),
+        ['Garden lamp', 'Trail rover'],
+      );
+      const saved = savePage(root, 'trail-rover', { version, base, notes: 'Kept', rows });
+      assert.equal(saved.notes, 'Kept');
+      assert.equal(read('version.json').notes, 'Kept');
+      const ask = await serve(t, root);
+      assert.equal((await ask('GET', '/api/blueprints')).status, 200);
+      assert.equal((await ask('GET', at('front.png'))).status, 404);
+      assert.notDeepEqual(validateFolder(root), []);
+    });
+  }
+});
+
+test('a design that cannot be read is listed with the reason, and the others open', (t) => {
+  const spoiled: [RegExp, (dir: string) => void][] = [
+    [
+      /not valid JSON: blueprints\/garden-lamp\/blueprint\.json/,
+      (dir) => writeFileSync(join(dir, 'blueprint.json'), '{'),
+    ],
+    [/cannot be read: blueprints\/garden-lamp\/blueprint\.json/, (dir) => shut(t, join(dir, 'blueprint.json'))],
+    [/cannot be read: blueprints\/garden-lamp\/blueprint\.json/, (dir) => shut(t, dir)],
+  ];
+  for (const [why, spoil] of spoiled) {
+    const { root } = dataFolder(t);
+    spoil(secondDesign(root));
+    const [lamp, rover] = listBlueprints(root);
+    assert.equal(lamp?.name, 'garden-lamp');
+    assert.match(lamp?.problem ?? '', why);
+    assert.deepEqual(rover, { blueprint: 'trail-rover', name: 'Trail rover' });
+    assert.throws(() => openPage(root, 'garden-lamp'), ToolError);
+  }
+  const { root } = dataFolder(t);
+  shut(t, join(root, 'blueprints/trail-rover'), 0o111);
+  assert.throws(() => openPage(root, 'trail-rover'), ToolError);
+});
+
+test('a notes folder that cannot be read stops only the notes', (t) => {
+  const { root } = dataFolder(t, { schema: 1, id: '2', status: 'draft', notes: 'notes/build.md' });
+  const folder = join(root, 'blueprints/trail-rover/v2/notes');
+  mkdirSync(folder);
+  writeFileSync(join(folder, 'build.md'), 'Invented');
+  shut(t, folder);
+  const { version, base, rows, notes, notesLocked, notesProblem } = openPage(root, 'trail-rover');
+  assert.equal(notesLocked, true);
+  assert.match(notesProblem ?? '', /cannot be read/);
+  assert.equal(savePage(root, 'trail-rover', { version, base, notes, rows }).parts, rows.length);
+});
+
+test('a save that wrote says so, also when the page cannot be opened again', async (t) => {
+  const { root, read } = dataFolder(t);
+  const ask = await serve(t, root);
+  const { version, base, rows } = openPage(root, 'trail-rover');
+  // Another program spoils the version the moment after the save's last write.
+  const meta = join(root, 'blueprints/trail-rover/v2/version.json');
+  const rename = fs.renameSync;
+  t.mock.method(fs, 'renameSync', (from: string, to: string) => {
+    rename(from, to);
+    if (to === meta) writeFileSync(meta, '{');
+  });
+  syncBuiltinESMExports();
+  t.after(() => {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+  const body = JSON.stringify({ version, base, notes: 'Kept', rows: rows.slice(1) });
+  const answer = await ask('PUT', '/api/blueprints/trail-rover', { 'content-type': 'application/json' }, body);
+  const { error, saved } = JSON.parse(answer.body.toString()) as { error: string; saved?: boolean };
+  assert.equal(saved, true);
+  assert.match(error, /^Saved, but the page could not be opened again: not valid JSON/);
+  assert.equal(read('bom.json').rows.length, rows.length - 1);
 });
