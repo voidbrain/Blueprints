@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import fs, {
+  appendFileSync,
   chmodSync,
   cpSync,
   mkdirSync,
@@ -20,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 
+import { openStored } from '../src/models.ts';
 import { listBlueprints, openPage, savePage, type PageRow } from '../src/page.ts';
 import { pageServer } from '../src/page-server.ts';
 import { ToolError } from '../src/store.ts';
@@ -770,7 +772,7 @@ test('a notes file that cannot be read stops only the notes, and a save leaves i
 const hashOf = (text: string | Buffer) => sha256Of(Buffer.from(text));
 function filesFolder(t: TestContext, stored: Record<string, string | Buffer>) {
   const filesRoot = mkdtempSync(join(tmpdir(), 'blueprint files '));
-  t.after(() => rmSync(filesRoot, { recursive: true, force: true }));
+  t.after(() => removeFolder(filesRoot));
   for (const [ext, bytes] of Object.entries(stored)) {
     writeFileSync(join(filesRoot, `${hashOf(bytes).slice(7)}.${ext}`), bytes);
   }
@@ -991,4 +993,109 @@ test('a save that wrote says so, also when the page cannot be opened again', asy
   assert.equal(saved, true);
   assert.match(error, /^Saved, but the page could not be opened again: not valid JSON/);
   assert.equal(read('bom.json').rows.length, rows.length - 1);
+});
+
+test('a files folder that cannot be read closes only the 3D parts (review of F-031-T02)', async (t) => {
+  const unreadable: Record<string, (filesRoot: string) => void> = {
+    'the folder': (filesRoot) => shut(filesRoot),
+    'a file in its place': (filesRoot) => {
+      rmSync(filesRoot, { recursive: true });
+      writeFileSync(filesRoot, 'not a folder');
+    },
+  };
+  for (const [what, spoil] of Object.entries(unreadable)) {
+    await t.test(what, async (t) => {
+      const { root, read } = dataFolder(t);
+      const filesRoot = filesFolder(t, { stl: 'solid plate' });
+      const stl = hashOf('solid plate');
+      putPart(root, 'frame-plate', 'Frame plate', [{ sha256: stl, name: 'plate.stl' }]);
+      const { version, base, rows } = openPage(root, 'trail-rover', undefined, filesRoot);
+      spoil(filesRoot);
+
+      const page = openPage(root, 'trail-rover', undefined, filesRoot);
+      const why = 'The files folder cannot be read, so no part can be shown in 3D.';
+      assert.equal(page.modelsProblem, why);
+      // It may well be there: nothing says that it is missing.
+      assert.deepEqual(page.models, [{ part: 'frame-plate@1', name: 'Frame plate', files: [] }]);
+      const saved = savePage(root, 'trail-rover', { version, base, notes: 'Kept', rows }, filesRoot);
+      assert.equal(saved.modelsProblem, why);
+      assert.equal(read('version.json').notes, 'Kept');
+      const reply = await (await serve(t, root, filesRoot))('GET', modelAt(stl));
+      assert.deepEqual([reply.status, JSON.parse(String(reply.body)).error], [409, why]);
+      putRows(root);
+      assert.equal('modelsProblem' in openPage(root, 'trail-rover', undefined, filesRoot), false);
+    });
+  }
+});
+
+test('a stored file that cannot be read, or that the design no longer has, is said in words', async (t) => {
+  const { root } = dataFolder(t);
+  const filesRoot = filesFolder(t, { stl: 'solid plate' });
+  const stl = hashOf('solid plate');
+  putPart(root, 'frame-plate', 'Frame plate', [{ sha256: stl, name: 'plate.stl' }]);
+  shut(join(filesRoot, `${stl.slice(7)}.stl`));
+  const ask = await serve(t, root, filesRoot);
+  const said = async (path: string) => {
+    const reply = await ask('GET', path);
+    return [reply.status, JSON.parse(String(reply.body)).error];
+  };
+  assert.deepEqual(await said(modelAt(stl)), [409, 'plate.stl cannot be read in the files folder.']);
+  assert.deepEqual(await said(modelAt(hashOf('older plate'))), [
+    404,
+    'This design no longer lists that 3D file. Reload the page.',
+  ]);
+});
+
+test('a stored file that grows while it is sent keeps the length it was checked with', async (t) => {
+  const bytes = Buffer.alloc(3_000_000, 'invented triangles ');
+  const filesRoot = filesFolder(t, { stl: bytes });
+  const path = join(filesRoot, `${hashOf(bytes).slice(7)}.stl`);
+  const stored = await openStored(path, hashOf(bytes));
+  appendFileSync(path, 'more');
+  const sent: Buffer[] = [];
+  for await (const piece of stored!.bytes()) sent.push(piece);
+  await stored!.file.close();
+  assert.equal(stored!.size, bytes.length);
+  assert.ok(Buffer.concat(sent).equals(bytes));
+});
+
+test('the running service outlives a reader who leaves while a file is checked', async (t) => {
+  const { root } = dataFolder(t);
+  // Large enough that the check still runs when the reader leaves.
+  const big = Buffer.alloc(64 * 1024 * 1024, 'invented triangles ');
+  const filesRoot = filesFolder(t, { stl: big });
+  putPart(root, 'frame-plate', 'Frame plate', [{ sha256: hashOf(big), name: 'plate.stl' }]);
+  const child = spawn(process.execPath, [join(import.meta.dirname, '../src/page-server.ts')], {
+    env: { BLUEPRINTS_DATA: root, BLUEPRINTS_PORT: '0', BLUEPRINTS_PAGE: root, BLUEPRINTS_FILES: filesRoot },
+  });
+  t.after(() => child.kill('SIGKILL'));
+  let printed = '';
+  child.stderr.on('data', (chunk: Buffer) => (printed += String(chunk)));
+  const [line] = (await once(child.stdout, 'data')) as [Buffer];
+  const port = /:(\d+)$/.exec(String(line).trim())![1]!;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const at = { port, host: '127.0.0.1' };
+  const leave = async (method: string, path: string, ms: number) => {
+    const headers = method === 'PUT' ? { 'content-type': 'application/json', 'content-length': 900 } : {};
+    const asked = request({ ...at, method, path, headers });
+    asked.on('error', () => {});
+    if (method === 'PUT') asked.write('{');
+    else asked.end();
+    await wait(ms);
+    asked.destroy();
+  };
+  for (const ms of [8, 12, 8, 20, 8, 60]) await leave('GET', modelAt(hashOf(big)), ms);
+  await leave('PUT', '/api/blueprints/trail-rover', 20);
+  // A file left open is only noticed when memory is tidied up, which these answers bring about.
+  for (let i = 0; i < 20 && child.exitCode === null; i++) {
+    await fetch(`http://127.0.0.1:${port}/api/blueprints/trail-rover`).then(
+      (reply) => reply.text(),
+      () => '',
+    );
+    await wait(100);
+  }
+  assert.equal(child.exitCode, null, printed);
+  assert.equal(printed, '');
+  const reply = await fetch(`http://127.0.0.1:${port}${modelAt(hashOf(big))}`);
+  assert.equal((await reply.arrayBuffer()).byteLength, big.length);
 });

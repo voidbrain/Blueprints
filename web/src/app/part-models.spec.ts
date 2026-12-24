@@ -71,6 +71,15 @@ describe('PartModels', () => {
     expect(element.textContent).not.toContain('Opening');
   });
 
+  it('says once why no part can be shown', async () => {
+    const fixture = TestBed.createComponent(PartModels);
+    fixture.componentRef.setInput('models', [{ part: 'arm@1', name: 'Arm', files: [] }]);
+    fixture.componentRef.setInput('unreadable', 'The files folder cannot be read.');
+    await fixture.whenStable();
+    const all: HTMLElement = fixture.nativeElement;
+    expect([...all.querySelectorAll('p')].map((p) => p.textContent)).toEqual(['The files folder cannot be read.']);
+  });
+
   it("says the service's own words about a damaged file, and when it does not answer", () => {
     press('Show in 3D: Arm, arm.stl');
     http
