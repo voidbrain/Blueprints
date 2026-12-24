@@ -34,6 +34,9 @@ export type PageData = {
   rows: PageRow[];
   // The rows FPVBuddy counts, by their `row`: their prices belong there too.
   fpvbuddy?: number[];
+  // What is known about whether it works (F-031-T04), or why that cannot be shown.
+  evaluation?: PageEvaluation;
+  evaluationProblem?: string;
   // The version's pictures, the first one first (F-031-T01).
   pictures: PagePicture[];
   // Why some of them, or all, cannot be shown.
@@ -48,6 +51,14 @@ export type PageData = {
   drawing?: PageDrawing;
   // Why they cannot be shown, when a file is wrong: the parts list and the notes still open.
   drawingProblem?: string;
+};
+/** `measured` is what somebody tested, `assumed` what nobody has; `next` is the next test and the mark it must reach. */
+export type PageEvaluation = {
+  verdict: string;
+  measured: string[];
+  assumed: string[];
+  stops: string[];
+  next?: { test: string; pass: string };
 };
 /** `src` is the picture's address at this service; `text` says what it shows. */
 export type PagePicture = { src: string; text: string };

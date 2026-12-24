@@ -82,6 +82,15 @@ before(async () => {
   put('old-rover', 'Trail rover R1', { status: 'frozen', bomSha256: `sha256:${'a'.repeat(64)}`, notes });
   put('toy-quad', 'Toy quad R1', { status: 'draft', notes });
   put('priced-lamp', 'Desk lamp R1', { status: 'draft', notes });
+  const evaluation = {
+    schema: 1,
+    verdict: 'It should light a desk; the heat is not measured yet.',
+    measured: ['The shade holds its own weight.'],
+    assumed: ['The bulb stays under 60 °C.'],
+    stops: ['A shade that softens in the heat.'],
+    next: { test: 'Leave it on for four hours.', pass: 'The shade stays under 50 °C.' },
+  };
+  writeFileSync(versionFile('priced-lamp', 'evaluation.json'), JSON.stringify(evaluation));
   const old = { amount: 20, currency: 'EUR', seen: '2025-01-15', basis: 'guess' };
   const lamp = [
     { kind: 'bought', model: 'Lamp shade', qty: 1, price: old },
@@ -230,6 +239,10 @@ for (const width of [1440, 390]) {
     const before = readFileSync(file, 'utf8');
     await page.goto(`${origin}/b/priced-lamp`);
     const cost = page.locator('bp-parts-cost');
+    // F-031-T04: the evaluation stands above the parts list.
+    const verdict = await page.getByText('It should light a desk; the heat is not measured yet.').boundingBox();
+    const list = await page.getByRole('heading', { name: 'Bill of materials' }).boundingBox();
+    assert.ok(verdict.y < list.y);
     await cost.getByText('€20.00').first().waitFor();
     await cost.getByText('Price older than 90 days: Lamp shade.').waitFor();
     await cost.getByText('1 part has no price').waitFor();

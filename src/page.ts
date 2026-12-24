@@ -8,6 +8,7 @@ import { writeAtomic } from './atomic.ts';
 import { inFpvBuddy, isDay, PRICE_HELP, priceText, readPrice, SEEN_HELP, type Price } from './costs.ts';
 import { blueprintDrawing } from './drawing.ts';
 import { modelsOf, type PartModels } from './models.ts';
+import { evaluationOf } from './evaluation.ts';
 import type { BlueprintLink, PageData, PageModel, PagePicture, PageRow } from './page-types.ts';
 import { picturesOf } from './pictures.ts';
 import { isHttpLink, PART_REF } from './refs.ts';
@@ -31,6 +32,17 @@ function picturesFor(root: string, blueprint: string, version: string): Pick<Pag
     })),
     ...(problems.length > 0 && { picturesProblem: problems.join('\n') }),
   };
+}
+
+function evaluationFor(
+  root: string,
+  blueprint: string,
+  version: string,
+): Pick<PageData, 'evaluation' | 'evaluationProblem'> {
+  const { evaluation, problems } = evaluationOf(root, blueprint, `v${version}`);
+  if (!evaluation) return problems.length > 0 ? { evaluationProblem: problems.join('\n') } : {};
+  const { schema: _schema, ...shown } = evaluation;
+  return { evaluation: shown };
 }
 
 function modelsFor(at: string, ...list: Parameters<typeof modelsOf>): Pick<PageData, 'models' | 'modelsProblem'> {
@@ -183,6 +195,7 @@ export function openPage(root: string, id: string, wanted?: string, filesRoot?: 
     ...(notes.locked && { notesLocked: notes.locked }),
     rows,
     ...(fpvbuddy.length > 0 && { fpvbuddy }),
+    ...evaluationFor(root, blueprint.id, version),
     ...picturesFor(root, blueprint.id, version),
     ...modelsFor(`/api/blueprints/${blueprint.id}/${version}`, bom.rows, parts, filesRoot),
     ...drawingOf(root, blueprint.id, version),

@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { checkAero } from './aero.ts';
+import { evaluationOf } from './evaluation.ts';
 import { picturesOf } from './pictures.ts';
 
 import {
@@ -220,6 +221,7 @@ export function validateFolder(root: string): Problems {
       problems.push(...checkAero(dir, `blueprints/${id}/${versionDir}`));
       // F-031-T01: images/ holds the pictures images.json names, and no others.
       problems.push(...picturesOf(root, id, versionDir).problems);
+      problems.push(...evaluationOf(root, id, versionDir).problems);
       // Q2: a frozen version rejects any change to its BOM.
       if (version.value?.status === 'frozen' && bom.bytes) {
         if (sha256Of(bom.bytes) !== version.value.bomSha256) {
