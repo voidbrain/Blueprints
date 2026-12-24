@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-030-T04",
+  "parent": "F-030",
+  "title": "More range without a reflective sheet, and where units stand to meet insects on their way",
+  "goal": "One unit guards a bed and four guard a room, in simulation, before anything is bought",
+  "status": "planned",
+  "acceptance": [
+    "Compared in simulation: more light within the lamp's eye limit, exposure, lens, larger pixels, several pictures added up along a path, a dark cloth behind; each with what it costs",
+    "Flights that head for a sleeper: the share met by a head with a safe path before they come within 1 m, for one bedside unit, two and four units, and a fence of two units facing each other",
+    "A sentence that says plainly whether it can compete, and what was only assumed"
+  ],
+  "dependsOn": [
+    "F-030-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "Estimated 2026-12-24. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 121,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}
