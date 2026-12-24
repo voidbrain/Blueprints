@@ -16,8 +16,11 @@ import { BxDataTable, BxEmptyState, BxStatusRow, type TableColumn } from '@voidb
 import { BxBoardCard, BxWiringBoard } from '@voidbrain/bricks/surfaces';
 import type { BlueprintLink, PageData, PageError, PagePicture, PageSave } from '../../../src/page-types';
 import { drawingBoards } from './drawing-boards';
+import { isDay, isOld } from '../../../src/costs';
+import { PART_REF } from '../../../src/refs';
 import { PartModels } from './part-models';
-import { COLUMNS, edited, fromSaved, pasted, type PartsRow, toSave } from './parts-table';
+import { PartsCost } from './parts-cost';
+import { COLUMNS, edited, fromSaved, pasted, type PartsRow, toCost, toSave } from './parts-table';
 
 const API = '/api/blueprints';
 const READ_COLUMNS: TableColumn[] = COLUMNS.map(({ key, label, type }) =>
@@ -42,6 +45,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     BxStatusRow,
     BxWiringBoard,
     PartModels,
+    PartsCost,
     RouterLink,
   ],
   host: { '(window:beforeunload)': 'keepUnsaved($event)' },
@@ -114,10 +118,13 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
           <bx-empty-state title="Could not show every picture" [hint]="problem" />
         }
         <bx-card heading="Bill of materials">
+          <bp-parts-cost [rows]="cost()" [printed]="printed()" />
           @if (page.status === 'draft') {
             <p class="page-hint">
               Write a printed part as its id and revision, such as frame-plate&#64;1. Paste rows from a spreadsheet into
-              any cell, in this order: part, quantity, supplier, link, owned (yes, no or how many).
+              any cell, in this order: part, quantity, supplier, link, owned (yes, no or how many). A price for one piece may
+              follow: 12.50 EUR, the day it was seen (2026-12-24), and yes when it was checked; without a yes it is a
+              guess.
             </p>
             <bx-edit-table caption="Parts" [columns]="columns" [rows]="rows()" (rowsChange)="edit($event)" />
           } @else {
@@ -379,13 +386,15 @@ export class BlueprintPage {
     if (!page) return '';
     return `${count(page.parts, 'part')}, ${count(page.files, 'file')}, saved ${WHEN.format(new Date(page.saved))}`;
   });
+  protected readonly cost = computed(() => toCost(this.rows(), this.page()?.fpvbuddy));
+  protected readonly printed = computed(() => this.rows().some(({ part }) => PART_REF.test(part.trim())));
   private readonly narrow = signal(false);
   protected readonly boards = computed(() => {
     const drawing = this.page()?.drawing;
     return drawing && drawingBoards(drawing, this.narrow());
   });
   protected readonly readRows = computed(() =>
-    this.rows().map(({ part, quantity, supplier, link, owned, count }, i) => ({
+    this.rows().map(({ part, quantity, supplier, link, owned, count, price = '', seen = '', checked }, i) => ({
       id: String(i),
       cells: {
         part,
@@ -394,6 +403,9 @@ export class BlueprintPage {
         link,
         owned: owned ? 'Yes' : 'No',
         count: String(count ?? ''),
+        price,
+        seen: isDay(seen) && isOld(seen, new Date()) ? `${seen} (older than 90 days)` : seen,
+        checked: price === '' ? '' : checked ? 'Yes' : 'No, a guess',
       },
     })),
   );

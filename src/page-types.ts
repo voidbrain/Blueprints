@@ -10,6 +10,11 @@ export type PageRow = {
   link: string;
   // How many are owned; null when nobody has counted.
   owned: number | null;
+  // What one piece costs, as the page writes it: `12.50 EUR`, the day it was seen, and whether somebody looked it up
+  // (F-031-T03). Without the three the saved price stays: a page from before they existed knows nothing of them.
+  price?: string;
+  seen?: string;
+  checked?: boolean;
 };
 export type PageData = {
   blueprint: string;
@@ -27,6 +32,8 @@ export type PageData = {
   notesProblem?: string;
   notesLocked?: true;
   rows: PageRow[];
+  // The rows FPVBuddy counts, by their `row`: their prices belong there too.
+  fpvbuddy?: number[];
   // The version's pictures, the first one first (F-031-T01).
   pictures: PagePicture[];
   // Why some of them, or all, cannot be shown.

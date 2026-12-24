@@ -385,3 +385,31 @@ test('a bought row may name its supplier and link, a printed row how many are ow
   assert.deepEqual(problemsOf(bom({ ...printed, owned: -1 })), ['rows[0].owned: must be an integer of 0 or more']);
   assert.deepEqual(problemsOf(bom({ ...printed, supplier: 'Shop' })), ['rows[0].supplier: unknown field']);
 });
+
+test('a bought row may carry what one piece costs, when that was seen, and whether it is a guess (F-031-T03)', () => {
+  const bom = (row: object) =>
+    parseBom({ schema: 1, rows: [{ kind: 'bought', model: 'Invented motor', qty: 4, ...row }] });
+  const price = { amount: 12.5, currency: 'EUR', seen: '2026-12-24', basis: 'checked' };
+  assert.equal(bom({ price }).ok, true);
+  assert.equal(bom({ price: { ...price, amount: 0, basis: 'guess' }, category: 'other' }).ok, true);
+  assert.deepEqual(problemsOf(bom({ price, category: 'fpv' })), [
+    'rows[0].price: only a row that is not "fpv" or "rc" has one',
+  ]);
+  assert.deepEqual(problemsOf(bom({ price: 12.5 })), ['rows[0].price: must be an object']);
+  assert.deepEqual(problemsOf(bom({ price: { amount: 12.5 } })), [
+    'rows[0].price.currency: required',
+    'rows[0].price.seen: required',
+    'rows[0].price.basis: required',
+  ]);
+  const wrong = { amount: 1.255, currency: 'euro', seen: '2026-02-30', basis: 'sure', shop: 'x' };
+  assert.deepEqual(problemsOf(bom({ price: wrong })), [
+    'rows[0].price.shop: unknown field',
+    'rows[0].price.amount: must be 0 or more and under 1000000000, with at most 2 decimals',
+    'rows[0].price.currency: "euro" does not match /^[A-Z]{3}$/',
+    'rows[0].price.seen: must be a day, such as 2026-12-24',
+    'rows[0].price.basis: must be "checked" or "guess"',
+  ]);
+  for (const amount of [-1, '12', null, Infinity, 1e9]) assert.equal(bom({ price: { ...price, amount } }).ok, false);
+  const printed = parseBom({ schema: 1, rows: [{ kind: 'printed', part: 'toy-wing@1', qty: 1, price }] });
+  assert.deepEqual(problemsOf(printed), ['rows[0].price: unknown field']);
+});
