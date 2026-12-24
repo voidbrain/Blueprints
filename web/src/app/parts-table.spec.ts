@@ -118,6 +118,37 @@ describe('the parts table', () => {
     expect('price' in toSave(fromSaved([saved({})]), [])[0]!).toBe(false);
   });
 
+  it('takes the day and the tick away when another price is typed over a checked one', () => {
+    const priced = fromSaved([saved({ price: '12.50 EUR', seen: '2026-12-01', checked: true })]);
+    const typed = (...cells: string[]) => cells.reduce((rows, price) => change(rows, { price }), priced);
+    const guess = { seen: '', checked: false };
+    // Typed over key by key, changed in place, and another currency.
+    expect(typed('1', '13', '13.99 EU', '13.99 EUR')[0]).toMatchObject({ price: '13.99 EUR', ...guess });
+    expect(typed('13.50 EUR')[0]).toMatchObject(guess);
+    expect(typed('12.50 USD')[0]).toMatchObject(guess);
+    // The same price written another way is still the one that was seen.
+    expect(typed('12,5 eur')[0]).toMatchObject({ seen: '2026-12-01', checked: true });
+    // A day written before its price stays while the price is typed.
+    const fresh = change(fromSaved([saved({})]), { seen: '2026-12-24' });
+    const later = ['1', '13', '13 EU', '13 EUR'].reduce((rows, price) => change(rows, { price }), fresh);
+    expect(later[0]).toMatchObject({ price: '13 EUR', seen: '2026-12-24' });
+  });
+
+  it('keeps them away when the next key comes before the table is drawn again', () => {
+    const old = fromSaved([saved({ price: '12.50 EUR', seen: '2026-12-01', checked: true })]);
+    const first = edited([{ ...old[0]!, price: '3' }], old);
+    // The table still holds the day and the tick it was drawn with.
+    expect(edited([{ ...old[0]!, price: '3 EUR' }], first)[0]).toMatchObject({ seen: '', checked: false });
+  });
+
+  it('leaves the other prices as they are when a row is removed', () => {
+    const old = fromSaved([
+      saved({ price: '12.50 EUR', seen: '2026-12-01', checked: true }),
+      saved({ row: 1, part: 'Wheel', price: '3 EUR', seen: '2026-12-02', checked: true }),
+    ]);
+    expect(edited([old[1]!], old)).toEqual([old[1]]);
+  });
+
   it('counts the bought rows, with a price only once it can be read', () => {
     const rows = fromSaved([
       saved({ price: '7.90 EUR', seen: '2026-12-01', checked: false, owned: 1 }),

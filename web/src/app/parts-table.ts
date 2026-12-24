@@ -68,14 +68,26 @@ function ticked(row: PartsRow, owned: boolean): PartsRow {
   return { ...row, owned, count: covers(before, quantity) ? 0 : before, before: count, all: false };
 }
 
+// Whether a price was emptied, or a complete one is no longer the same; `12,5 eur` still is `12.50 EUR`.
+function otherPrice(before = '', now = ''): boolean {
+  const [was, is] = [readPrice(before), readPrice(now)];
+  return (
+    (before !== '' && now === '') || (was !== undefined && (was.amount !== is?.amount || was.currency !== is.currency))
+  );
+}
+
 /** The rows after an edit in the table, whose box and count are made to agree in each changed row. */
 export function edited(next: readonly EditRow[], old: readonly PartsRow[]): PartsRow[] {
   return (next as readonly PartsRow[]).map((row, i) => {
     const was = old[i];
-    // a price taken away takes its day and its tick with it
-    if (was?.price && row.price === '') row = { ...row, seen: '', checked: false };
     // a row added or removed changes no cell
     if (next.length !== old.length || !was || row === was) return row;
+    if (row.price !== was.price) {
+      // The day and the tick belong to the price that was seen: another one, or none, starts without them. They come
+      // from the old row, because the table may not have been drawn since the last key.
+      const { seen, checked } = otherPrice(was.price, row.price) ? { seen: '', checked: false } : was;
+      row = { ...row, seen, checked };
+    }
     if (row.owned !== was.owned) return ticked({ ...row, owned: was.owned }, row.owned);
     const all = row.all === true && row.count === was.count;
     const count = all ? row.quantity : row.count;
