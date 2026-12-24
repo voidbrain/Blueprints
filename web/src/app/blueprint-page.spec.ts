@@ -104,10 +104,10 @@ describe('BlueprintPage', () => {
     ].map((part) => shown.indexOf(part.replace(/\s/g, '')));
     expect(order).not.toContain(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
-    expect(await text(PAGE)).toContain('No evaluation of this version yet.');
+    expect(await text(PAGE)).toContain('Still missing before somebody can build it:');
     const wrong = await text({ ...PAGE, evaluationProblem: 'evaluation.json: verdict: required' });
     expect(wrong).toContain('evaluation.json: verdict: required');
-    expect(wrong).not.toContain('No evaluation');
+    expect(wrong).not.toContain('an evaluation,');
   });
 
   it('says in words which picture could not be shown, large and small', async () => {
@@ -139,17 +139,17 @@ describe('BlueprintPage', () => {
     const element: HTMLElement = (await open({ ...PAGE, pictures })).nativeElement;
     expect(element.querySelector('figure img')?.getAttribute('src')).toBe(pictures[0]!.src);
     expect(element.querySelector('figure img')?.getAttribute('alt')).toBe('The front');
-    expect(element.textContent).not.toContain('No pictures');
+    expect(element.textContent).not.toContain('a picture,');
     // Opening one is in the browser test: this DOM has no showModal.
     expect(element.querySelector('[aria-label="Open larger: The side"] img')?.getAttribute('src')).toBe(
       pictures[1]!.src,
     );
 
     const none: HTMLElement = (await open(PAGE)).nativeElement;
-    expect(none.textContent).toContain('No pictures of this version yet.');
+    expect(none.textContent).toContain('Still missing before somebody can build it: a picture,');
     const wrong: HTMLElement = (await open({ ...PAGE, picturesProblem: 'side.png: file is missing' })).nativeElement;
     expect(wrong.textContent).toContain('side.png: file is missing');
-    expect(wrong.textContent).not.toContain('No pictures');
+    expect(wrong.textContent).not.toContain('a picture,');
   });
 
   it('says what is wrong with the notes file, and offers no editor when it cannot be read (B-017-T02)', async () => {

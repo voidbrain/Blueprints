@@ -4,7 +4,7 @@
   "parent": "F-031",
   "title": "The page says which parts of a design are missing",
   "goal": "An empty place is not taken for a fault",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A version without pictures, models, wiring, prices or evaluation names them in one line",
     "Nothing is said of what a design does not need, such as wiring for a design with no electronics, when its version says so"
@@ -33,10 +33,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
     "reviewed": "2026-12-24",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
