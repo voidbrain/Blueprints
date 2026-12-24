@@ -36,12 +36,17 @@ const BOM = {
   ],
 };
 
+function removeFolder(root: string) {
+  for (const path of shutPaths.filter((path) => path.startsWith(root) && fs.existsSync(path))) chmodSync(path, 0o755);
+  rmSync(root, { recursive: true, force: true });
+}
+
 function dataFolder(
   t: TestContext,
   version: object = { schema: 1, id: '2', status: 'draft', positions: ['m1', 'm2'] },
 ) {
   const root = mkdtempSync(join(tmpdir(), 'blueprint page '));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  t.after(() => removeFolder(root));
   const put = (file: string, value: object) => {
     mkdirSync(dirname(join(root, file)), { recursive: true });
     writeFileSync(join(root, file), JSON.stringify(value));
@@ -768,19 +773,20 @@ function secondDesign(root: string) {
   writeFileSync(join(dir, 'blueprint.json'), JSON.stringify({ schema: 1, id: 'garden-lamp', name: 'Garden lamp' }));
   return dir;
 }
-// Shut until the test ends, so that its folder can be removed.
-function shut(t: TestContext, path: string, mode = 0o000) {
+// Shut until removeFolder, which could not remove it as it is.
+const shutPaths: string[] = [];
+function shut(path: string, mode = 0o000) {
   chmodSync(path, mode);
-  t.after(() => chmodSync(path, 0o755));
+  shutPaths.push(path);
 }
 
 test('pictures that cannot be read close neither the page, the list nor a save', async (t) => {
   const folderOf = (root: string) => join(root, 'blueprints/trail-rover/v2/images');
   const unreadable: Record<string, (root: string) => void> = {
-    'one picture': (root) => shut(t, join(folderOf(root), 'front.png')),
-    'images.json': (root) => shut(t, join(folderOf(root), 'images.json')),
-    'the folder': (root) => shut(t, folderOf(root)),
-    'the files in the folder': (root) => shut(t, folderOf(root), 0o444),
+    'one picture': (root) => shut(join(folderOf(root), 'front.png')),
+    'images.json': (root) => shut(join(folderOf(root), 'images.json')),
+    'the folder': (root) => shut(folderOf(root)),
+    'the files in the folder': (root) => shut(folderOf(root), 0o444),
     'a file named images': (root) => {
       rmSync(folderOf(root), { recursive: true });
       writeFileSync(folderOf(root), 'not a folder');
@@ -826,8 +832,8 @@ test('a design that cannot be read is listed with the reason, and the others ope
       /not valid JSON: blueprints\/garden-lamp\/blueprint\.json/,
       (dir) => writeFileSync(join(dir, 'blueprint.json'), '{'),
     ],
-    [/cannot be read: blueprints\/garden-lamp\/blueprint\.json/, (dir) => shut(t, join(dir, 'blueprint.json'))],
-    [/cannot be read: blueprints\/garden-lamp\/blueprint\.json/, (dir) => shut(t, dir)],
+    [/cannot be read: blueprints\/garden-lamp\/blueprint\.json/, (dir) => shut(join(dir, 'blueprint.json'))],
+    [/cannot be read: blueprints\/garden-lamp\/blueprint\.json/, (dir) => shut(dir)],
   ];
   for (const [why, spoil] of spoiled) {
     const { root } = dataFolder(t);
@@ -839,7 +845,7 @@ test('a design that cannot be read is listed with the reason, and the others ope
     assert.throws(() => openPage(root, 'garden-lamp'), ToolError);
   }
   const { root } = dataFolder(t);
-  shut(t, join(root, 'blueprints/trail-rover'), 0o111);
+  shut(join(root, 'blueprints/trail-rover'), 0o111);
   assert.throws(() => openPage(root, 'trail-rover'), ToolError);
 });
 
@@ -848,7 +854,7 @@ test('a notes folder that cannot be read stops only the notes', (t) => {
   const folder = join(root, 'blueprints/trail-rover/v2/notes');
   mkdirSync(folder);
   writeFileSync(join(folder, 'build.md'), 'Invented');
-  shut(t, folder);
+  shut(folder);
   const { version, base, rows, notes, notesLocked, notesProblem } = openPage(root, 'trail-rover');
   assert.equal(notesLocked, true);
   assert.match(notesProblem ?? '', /cannot be read/);

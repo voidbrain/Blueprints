@@ -7,7 +7,8 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
 
-import { listBlueprints, openPage, savePage } from './page.ts';
+import type { PageError } from './page-types.ts';
+import { listBlueprints, openPage, savePage, SavedError } from './page.ts';
 import { picturesOf } from './pictures.ts';
 import { SLUG, ToolError, VERSION_ID } from './store.ts';
 
@@ -94,6 +95,7 @@ export function pageServer(root: string, webFolder: string, version = '0.0.0'): 
     };
     const json = (status: number, value: unknown) =>
       send(status, 'application/json; charset=utf-8', JSON.stringify(value));
+    const refuse = (status: number, value: PageError) => json(status, value);
     void (async () => {
       const { host = '', origin } = request.headers;
       if (!HOST.test(host) || (origin !== undefined && origin !== `http://${host}`)) {
@@ -119,7 +121,13 @@ export function pageServer(root: string, webFolder: string, version = '0.0.0'): 
         const picture = pictureAt(root, path);
         if (picture) {
           if (request.method !== 'GET') throw new Refused(405, 'not allowed');
-          return send(200, picture.type, readFileSync(picture.path));
+          let bytes: Buffer;
+          try {
+            bytes = readFileSync(picture.path);
+          } catch {
+            throw new Refused(404, `${picture.file} cannot be read.`);
+          }
+          return send(200, picture.type, bytes);
         }
         const save = request.method === 'PUT' ? 1 : 0;
         saving += save;
@@ -133,11 +141,16 @@ export function pageServer(root: string, webFolder: string, version = '0.0.0'): 
       const file = pageFile(web, path);
       send(200, TYPES[extname(file)] ?? 'application/octet-stream', readFileSync(file));
     })().catch((error: unknown) => {
-      if (error instanceof Refused) return json(error.status, { error: error.message });
+      // Nobody waits for this answer any more, or a part of it is out: a second head would throw where nothing catches.
+      if (response.headersSent || response.destroyed) return void response.destroy();
+      if (error instanceof Refused) return refuse(error.status, { error: error.message });
       // A data problem is the reader's to fix; its text never names the machine's folders.
-      if (error instanceof ToolError) return json(400, { error: error.message.replaceAll(`${root}${sep}`, '') });
+      if (error instanceof ToolError) {
+        const words = error.message.replaceAll(`${root}${sep}`, '');
+        return refuse(400, { error: words, ...(error instanceof SavedError && { saved: true }) });
+      }
       process.stderr.write(`${String(error)}\n`);
-      json(500, { error: 'The blueprint service failed. Its terminal says why.' });
+      refuse(500, { error: 'The blueprint service failed. Its terminal says why.' });
     });
   });
 }

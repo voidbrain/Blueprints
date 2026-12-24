@@ -128,6 +128,26 @@ test('@axe every main route passes axe', async () => {
   assert.equal(failed, false, text);
 });
 
+// F-031-T01: a picture whose start is right and whose rest is not passes the service; only the browser finds out.
+test('a damaged picture is said in words, and the design beside it in the list still opens', async () => {
+  const page = await browser.newPage();
+  const file = versionFile('trail-rover', 'images/front.png');
+  const before = readFileSync(file);
+  writeFileSync(file, before.subarray(0, 40));
+  await page.goto(`${origin}/b/trail-rover`);
+  await page.getByText('This picture could not be shown. Its file may be damaged.').waitFor();
+  writeFileSync(file, before);
+  const broken = join(root, 'blueprints/old-rover/blueprint.json');
+  const design = readFileSync(broken);
+  writeFileSync(broken, '{');
+  await page.goto(`${origin}/`);
+  await page.getByText('not valid JSON: blueprints/old-rover/blueprint.json').waitFor();
+  writeFileSync(broken, design);
+  await page.getByRole('link', { name: 'Trail rover R2' }).click();
+  await page.getByRole('heading', { name: 'Bill of materials' }).waitFor();
+  await page.close();
+});
+
 // F-031-T01: from images.json to the picture on the screen, on a wide screen and a phone, in both looks.
 for (const width of [1440, 390]) {
   test(`the pictures show in the list and on the page, and open large, at ${width} px`, async () => {

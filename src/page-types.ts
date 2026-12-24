@@ -53,5 +53,7 @@ export type PageDrawing = {
   layout?: { positions: { id: string; x: number; y: number }[]; stacks: { id: string; parts: string[] }[] };
 };
 export type PageSave = Pick<PageData, 'version' | 'base' | 'notes' | 'rows'>;
-/** `picture` is the address of the newest version's first picture. */
-export type BlueprintLink = { blueprint: string; name: string; picture?: string };
+/** `picture` is the address of the newest version's first picture; `problem` says why the design cannot be opened. */
+export type BlueprintLink = { blueprint: string; name: string; picture?: string; problem?: string };
+/** A refused request, in words. `saved`: a save wrote its files all the same, and the page must be opened again. */
+export type PageError = { error: string; saved?: true };

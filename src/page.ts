@@ -10,7 +10,7 @@ import type { BlueprintLink, PageData, PagePicture, PageRow } from './page-types
 import { picturesOf } from './pictures.ts';
 import { isHttpLink, PART_REF } from './refs.ts';
 import { parseBlueprint, parseBom, parsePart, splitPartRef, type BomRow, type Part } from './schemas.ts';
-import { checkInput, checkText, load, pickVersion, readJson, SLUG, ToolError, VERSION_ID } from './store.ts';
+import { checkInput, checkText, isThere, load, pickVersion, readJson, SLUG, ToolError, VERSION_ID } from './store.ts';
 import { aliasClashes, printedPartProblem, sha256Of } from './validate.ts';
 
 export type { PageRow };
@@ -41,15 +41,24 @@ function firstPicture(root: string, blueprint: string): string | undefined {
   }
 }
 
+// A data problem without the machine's folders.
+const wordsOf = (error: ToolError, root: string) => error.message.replaceAll(`${root}${sep}`, '');
+
 export function listBlueprints(root: string): BlueprintLink[] {
   const base = join(root, 'blueprints');
   if (!existsSync(base)) return [];
   return readdirSync(base, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(base, entry.name, 'blueprint.json')))
+    .filter((entry) => entry.isDirectory() && isThere(join(base, entry.name, 'blueprint.json')))
     .map(({ name: folder }): BlueprintLink => {
-      const { name } = readJson(join(base, folder, 'blueprint.json'), parseBlueprint);
-      const picture = firstPicture(root, folder);
-      return { blueprint: folder, name, ...(picture && { picture }) };
+      try {
+        const { name } = readJson(join(base, folder, 'blueprint.json'), parseBlueprint);
+        const picture = firstPicture(root, folder);
+        return { blueprint: folder, name, ...(picture && { picture }) };
+      } catch (error) {
+        // One broken design must not hide the others.
+        if (!(error instanceof ToolError)) throw error;
+        return { blueprint: folder, name: folder, problem: wordsOf(error, root) };
+      }
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -67,11 +76,11 @@ type Notes = {
 function notesOf(dir: string, notes = ''): Notes {
   if (!NOTES_FILE.test(notes)) return { text: notes };
   const file = join(dir, notes);
-  const [folder, found] = [join(dir, 'notes'), file].map((path) => lstatSync(path, { throwIfNoEntry: false }));
-  if (!folder || (folder.isDirectory() && !found)) {
-    return { file, text: '', problem: `The notes file ${notes} is missing.` };
-  }
   try {
+    const [folder, found] = [join(dir, 'notes'), file].map((path) => lstatSync(path, { throwIfNoEntry: false }));
+    if (!folder || (folder.isDirectory() && !found)) {
+      return { file, text: '', problem: `The notes file ${notes} is missing.` };
+    }
     // A link is not followed. Bytes that are not UTF-8 would be lost in a save.
     if (folder.isDirectory() && found?.isFile()) {
       const bytes = readFileSync(file);
@@ -114,7 +123,7 @@ function drawingOf(root: string, blueprint: string, version: string): Pick<PageD
     return { drawing: { parts: wiring.parts, wires: wiring.wires, ...(layout && { layout }) } };
   } catch (error) {
     if (!(error instanceof ToolError)) throw error;
-    return { drawingProblem: error.message.replaceAll(`${root}${sep}`, '') };
+    return { drawingProblem: wordsOf(error, root) };
   }
 }
 
@@ -153,6 +162,9 @@ export function openPage(root: string, id: string, wanted?: string): PageData {
     ...(warnings.length > 0 && { notices: warnings.map(repair) }),
   };
 }
+
+/** The save wrote its files, and only the page after it could not be read. */
+export class SavedError extends ToolError {}
 
 // One page row, its fields of the right types and its `row` a saved row no other row names; undefined when it is not.
 function rowOf(input: unknown, saved: BomRow[], used: Set<number>): PageRow | undefined {
@@ -261,7 +273,7 @@ export function savePage(root: string, id: string, input: unknown): PageData {
     } else writeAtomic(files.meta, text(args.notes.trim() === '' ? rest : { ...rest, notes: args.notes }));
   } catch (error) {
     // Both files or neither: the old parts list goes back, so the same save works when the cause is gone.
-    if (listWritten) writeAtomic(files.bom, before);
+    if (listWritten) putBack(files.bom, before);
     if (['EACCES', 'EPERM', 'EROFS'].includes((error as NodeJS.ErrnoException).code ?? '')) {
       throw new ToolError(
         `Nothing was saved: the folder of version ${version} is read-only. Make it writable, then save again.`,
@@ -270,5 +282,20 @@ export function savePage(root: string, id: string, input: unknown): PageData {
     process.stderr.write(`${String(error)}\n`);
     throw new ToolError('The files could not be written, so nothing was saved. Try again.');
   }
-  return { ...openPage(root, blueprint.id, version), ...(notices.length > 0 && { notices }) };
+  try {
+    return { ...openPage(root, blueprint.id, version), ...(notices.length > 0 && { notices }) };
+  } catch (error) {
+    if (!(error instanceof ToolError)) process.stderr.write(`${String(error)}\n`);
+    const why = error instanceof ToolError ? error.message : 'a file cannot be read';
+    throw new SavedError(`Saved, but the page could not be opened again: ${why}. Reload it before the next change.`);
+  }
+}
+
+function putBack(file: string, before: Buffer): void {
+  try {
+    writeAtomic(file, before);
+  } catch (error) {
+    process.stderr.write(`${String(error)}\n`);
+    throw new ToolError('The parts list was saved, but the notes were not. Copy the notes, then reload the page.');
+  }
 }
