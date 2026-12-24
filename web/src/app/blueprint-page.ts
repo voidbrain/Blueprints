@@ -19,6 +19,7 @@ import { drawingBoards } from './drawing-boards';
 import { isDay, isOld } from '../../../src/costs';
 import { PART_REF } from '../../../src/refs';
 import { DesignEvaluation } from './design-evaluation';
+import { missingLine } from './missing';
 import { PartModels } from './part-models';
 import { PartsCost } from './parts-cost';
 import { COLUMNS, edited, fromSaved, pasted, type PartsRow, toCost, toSave } from './parts-table';
@@ -65,6 +66,9 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         }
       </bx-status-row>
       <p class="page-note" role="status">{{ note() }}</p>
+      @if (missing(); as line) {
+        <p class="page-missing">{{ line }}</p>
+      }
       <div role="status" class="page-notices">
         @for (notice of notices(); track $index) {
           <p>{{ notice }}</p>
@@ -113,8 +117,6 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
               </ul>
             }
           </bx-card>
-        } @else if (!page.picturesProblem) {
-          <p class="page-hint">No pictures of this version yet.</p>
         }
         @if (page.picturesProblem; as problem) {
           <bx-empty-state title="Could not show every picture" [hint]="problem" />
@@ -125,8 +127,6 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
           </bx-card>
         } @else if (page.evaluationProblem; as problem) {
           <bx-empty-state title="Could not show the evaluation" [hint]="problem" />
-        } @else {
-          <p class="page-hint">No evaluation of this version yet.</p>
         }
         <bx-card heading="Bill of materials">
           <bp-parts-cost [rows]="cost()" [printed]="printed()" />
@@ -146,7 +146,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
           <bx-card heading="Printed parts in 3D">
             <bp-part-models [models]="page.models" [unreadable]="page.modelsProblem" />
           </bx-card>
-        } @else {
+        } @else if (!page.evaluation?.notNeeded?.includes('models')) {
           <p class="page-hint">No printed parts to show in 3D.</p>
         }
         @if (page.drawingProblem; as problem) {
@@ -266,6 +266,9 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     }
     .page-note {
       min-block-size: 1lh;
+    }
+    .page-missing {
+      margin: 0 0 var(--bx-space-3);
     }
     .page-notices p {
       margin: 0 0 var(--bx-space-3);
@@ -398,6 +401,10 @@ export class BlueprintPage {
     return `${count(page.parts, 'part')}, ${count(page.files, 'file')}, saved ${WHEN.format(new Date(page.saved))}`;
   });
   protected readonly cost = computed(() => toCost(this.rows(), this.page()?.fpvbuddy));
+  protected readonly missing = computed(() => {
+    const page = this.page();
+    return page && missingLine(page, this.rows().filter(({ part }) => part.trim()).length, this.cost());
+  });
   protected readonly printed = computed(() => this.rows().some(({ part }) => PART_REF.test(part.trim())));
   private readonly narrow = signal(false);
   protected readonly boards = computed(() => {

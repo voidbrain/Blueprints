@@ -59,6 +59,8 @@ export type PageEvaluation = {
   assumed: string[];
   stops: string[];
   next?: { test: string; pass: string };
+  // What this design does without (F-031-T05).
+  notNeeded?: ('pictures' | 'models' | 'wiring' | 'prices')[];
 };
 /** `src` is the picture's address at this service; `text` says what it shows. */
 export type PagePicture = { src: string; text: string };
