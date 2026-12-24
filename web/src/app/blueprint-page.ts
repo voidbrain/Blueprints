@@ -14,7 +14,7 @@ import { RouterLink } from '@angular/router';
 import { BxButton, BxCard, BxDialog, BxEditTable, BxMarkdownEditor, type EditRow } from '@voidbrain/bricks/components';
 import { BxDataTable, BxEmptyState, BxStatusRow, type TableColumn } from '@voidbrain/bricks/patterns';
 import { BxBoardCard, BxWiringBoard } from '@voidbrain/bricks/surfaces';
-import type { BlueprintLink, PageData, PageSave } from '../../../src/page-types';
+import type { BlueprintLink, PageData, PageError, PagePicture, PageSave } from '../../../src/page-types';
 import { drawingBoards } from './drawing-boards';
 import { COLUMNS, edited, fromSaved, pasted, type PartsRow, toSave } from './parts-table';
 
@@ -26,7 +26,7 @@ const WHEN = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // One blueprint's page (F-004-T01): its parts list, edited in place or pasted from a spreadsheet, and its notes in
-// Markdown, and the version's wiring and top view (F-005-T02). Without a blueprint it lists the ones to open. Files and the Clay board are later steps of F-004.
+// Markdown, the version's pictures (F-031-T01), and its wiring and top view (F-005-T02). Without a blueprint it lists the ones to open. Files and the Clay board are later steps of F-004.
 @Component({
   selector: 'bp-blueprint-page',
   imports: [
@@ -72,6 +72,45 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         }
       </div>
       <div class="page-cards" [attr.inert]="saving() ? '' : null">
+        @if (page.pictures[0]; as first) {
+          <bx-card heading="Pictures">
+            <figure class="page-picture">
+              @if (failed().has(first.src)) {
+                <p class="page-hint">This picture could not be shown. Its file may be damaged.</p>
+              } @else {
+                <img [src]="first.src" [alt]="first.text" (error)="fail(first.src)" />
+              }
+              <figcaption>
+                {{ first.text }}
+                @if (!failed().has(first.src)) {
+                  <bx-button size="sm" [ariaLabel]="'Open larger: ' + first.text" (pressed)="enlarge(first)">
+                    Open larger
+                  </bx-button>
+                }
+              </figcaption>
+            </figure>
+            @if (page.pictures.length > 1) {
+              <ul class="page-pictures">
+                @for (picture of page.pictures.slice(1); track picture.src) {
+                  <li>
+                    @if (failed().has(picture.src)) {
+                      <p class="page-hint">Not shown: {{ picture.text }}</p>
+                    } @else {
+                      <bx-button [ariaLabel]="'Open larger: ' + picture.text" (pressed)="enlarge(picture)">
+                        <img [src]="picture.src" alt="" loading="lazy" (error)="fail(picture.src)" />
+                      </bx-button>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </bx-card>
+        } @else if (!page.picturesProblem) {
+          <p class="page-hint">No pictures of this version yet.</p>
+        }
+        @if (page.picturesProblem; as problem) {
+          <bx-empty-state title="Could not show every picture" [hint]="problem" />
+        }
         <bx-card heading="Bill of materials">
           @if (page.status === 'draft') {
             <p class="page-hint">
@@ -122,13 +161,27 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         }
         }
         <bx-card heading="Notes">
-          @if (page.status === 'draft') {
+          @if (page.notesProblem; as problem) {
+            <p class="page-hint">
+              {{ problem }}
+              @if (!page.notesLocked && page.status === 'draft') {
+                Write the notes here and save to make it.
+              }
+            </p>
+          }
+          @if (page.status === 'draft' && !page.notesLocked) {
             <bx-markdown-editor label="Notes in Markdown" [(value)]="notes" />
-          } @else {
+          } @else if (!page.notesProblem) {
             <p class="page-notes">{{ page.notes || 'No notes.' }}</p>
           }
         </bx-card>
       </div>
+      <bx-dialog class="page-large" [dismissible]="true" [heading]="large()?.text ?? ''" [(open)]="enlarged">
+        @if (large(); as picture) {
+          <img [src]="picture.src" [alt]="picture.text" />
+        }
+        <bx-button bx-dialog-actions (pressed)="enlarged.set(false)">Close</bx-button>
+      </bx-dialog>
       <bx-dialog heading="Leave without saving?" [(open)]="asking" (closed)="answer(false)">
         What you changed since the last save is lost.
         <bx-button bx-dialog-actions (pressed)="answer(false)">Stay</bx-button>
@@ -148,7 +201,17 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         <ul class="page-list">
           @for (link of links(); track link.blueprint) {
             <li>
-              <a [routerLink]="['/b', link.blueprint]">{{ link.name }}</a>
+              <a [routerLink]="['/b', link.blueprint]">
+                <span class="page-thumb">
+                  @if (link.picture && !failed().has(link.picture)) {
+                    <img [src]="link.picture" alt="" loading="lazy" (error)="fail(link.picture)" />
+                  }
+                </span>
+                {{ link.name }}
+              </a>
+              @if (link.problem) {
+                <p class="page-hint">{{ link.problem }}</p>
+              }
             </li>
           }
         </ul>
@@ -192,8 +255,71 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
       margin: 0;
       white-space: pre-wrap;
     }
+    .page-picture {
+      display: grid;
+      gap: var(--bx-space-2);
+      margin: 0;
+    }
+    .page-picture img {
+      inline-size: 100%;
+      block-size: min(26rem, 56vw);
+      object-fit: contain;
+    }
+    .page-picture figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--bx-space-2);
+    }
+    .page-pictures,
+    .page-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .page-pictures {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--bx-space-2);
+      margin-block-start: var(--bx-space-3);
+    }
+    .page-pictures img {
+      inline-size: 7rem;
+      block-size: 5rem;
+      object-fit: contain;
+    }
+    .page-large {
+      --bx-dialog-width: 72rem;
+    }
+    .page-large img {
+      display: block;
+      inline-size: 100%;
+      max-block-size: 70vh;
+      object-fit: contain;
+    }
+    .page-list {
+      display: grid;
+      gap: var(--bx-space-2);
+      margin-block-start: var(--bx-space-4);
+    }
     .page-list a {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--bx-space-3);
       color: var(--bx-accent);
+    }
+    .page-thumb {
+      inline-size: 4rem;
+      block-size: 3rem;
+      border-radius: var(--bx-radius-sm);
+      background: var(--bx-surface-sunken);
+      overflow: hidden;
+    }
+    .page-thumb img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
     }
   `,
 })
@@ -212,6 +338,10 @@ export class BlueprintPage {
   protected readonly saving = signal(false);
   protected readonly asking = signal(false);
   protected readonly askingEmpty = signal(false);
+  protected readonly large = signal<PagePicture | null>(null);
+  protected readonly enlarged = signal(false);
+  // The addresses of the pictures the browser could not show.
+  protected readonly failed = signal<ReadonlySet<string>>(new Set());
   private readonly saved = signal(false);
   private readonly opened = signal<readonly PartsRow[]>([]);
   // Cells whose text is not in the rows: a half-typed number, a wrong link.
@@ -289,7 +419,12 @@ export class BlueprintPage {
     this.element.addEventListener('paste', (event) => this.paste(event), true);
   }
 
+  protected fail(src: string): void {
+    this.failed.update((failed) => new Set(failed).add(src));
+  }
+
   private show(page: PageData): void {
+    this.failed.set(new Set());
     this.page.set(page);
     this.notices.set(page.notices ?? []);
     const rows = fromSaved(page.rows);
@@ -297,6 +432,11 @@ export class BlueprintPage {
     this.rows.set(rows);
     this.added.set(0);
     this.notes.set(page.notes);
+  }
+
+  protected enlarge(picture: PagePicture): void {
+    this.large.set(picture);
+    this.enlarged.set(true);
   }
 
   protected edit(rows: readonly EditRow[]): void {
@@ -355,6 +495,12 @@ export class BlueprintPage {
       error: (e: HttpErrorResponse) => {
         this.saving.set(false);
         this.errors.set(reasons(e));
+        // The files are written: what is on the page is saved, and leaving it loses nothing.
+        if ((e.error as PageError | null)?.saved) {
+          this.opened.set(this.rows());
+          this.page.update((now) => now && { ...now, notes: this.notes() });
+          this.saved.set(true);
+        }
       },
     });
   }

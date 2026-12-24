@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "B-017-T02",
+  "parent": "B-017",
+  "title": "A notes file that is missing or cannot be read",
+  "goal": "Notes never replace the name of their file, and one bad file does not close the page",
+  "status": "implemented",
+  "acceptance": [
+    "A missing notes file is said on the page, and a save makes it in the version's notes folder; version.json keeps the name, also when the file was empty at opening and is deleted before the save",
+    "A notes file that cannot be read (no permission, a folder or a link in its place, not UTF-8) stops only the notes, with a sentence, and a save leaves it alone"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/page.ts",
+    "src/page-types.ts",
+    "web/**",
+    "test/page.test.ts",
+    "README.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 124,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "app"
+  ]
+}

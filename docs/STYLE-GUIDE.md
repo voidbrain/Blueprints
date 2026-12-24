@@ -44,7 +44,7 @@ Bricks' spacing and layout foundations.
 Each Blueprints component composed from Bricks parts gets one short entry here when it ships.
 
 - **Shell** (`web/src/app/app.ts`): a header with the product name and one `main` landmark holding the routed page; spacing and border from Bricks tokens.
-- **Blueprint page** (`web/src/app/blueprint-page.ts`): Bricks' `bx-empty-state` and the blueprints to open until one is open; then `bx-status-row` (name, state and version, counts, Save), and a `bx-card` each for the parts list (`bx-edit-table`) and the notes (`bx-markdown-editor`). Between the two, when the version has them: `bx-wiring-board` and `bx-board-card` (top view), read only, placed by `web/src/app/drawing-boards.ts` as `docs/design/wiring/` shows, in one column of hubs on a screen of 48rem or less. A quiet line under each says what it leaves out. A frozen version shows a `bx-data-table` and the notes as text. What happened is one quiet line under the header; what must be corrected is a list there, naming row and column.
+- **Blueprint page** (`web/src/app/blueprint-page.ts`): Bricks' `bx-empty-state` and the blueprints to open, each with its first picture small beside the name, until one is open; then `bx-status-row` (name, state and version, counts, Save), and a `bx-card` each for the pictures (the first one wide with its text, the others small; each opens large in a `bx-dialog`), the parts list (`bx-edit-table`) and the notes (`bx-markdown-editor`). Between the last two, when the version has them: `bx-wiring-board` and `bx-board-card` (top view), read only, placed by `web/src/app/drawing-boards.ts` as `docs/design/wiring/` shows, in one column of hubs on a screen of 48rem or less. A quiet line under each says what it leaves out, and one says when a version has no pictures. A frozen version shows a `bx-data-table` and the notes as text. What happened is one quiet line under the header; what must be corrected is a list there, naming row and column.
 
 <!-- harness: one short entry per shared component: what it is for, its source file, its variants, what not to do. Each entry is a file of its own, docs/style-guide/entries/<slug>.md holding one list item (`npm run new -- style-entry --name N --text T`), so parallel PRs that add or change entries do not edit the same file; they show at the line below in name order, and `npm run new -- style-guide` prints the guide with them. Split a long one into docs/style-guide/<Component>.md. -->
 
@@ -63,6 +63,7 @@ Blueprints draws every family with 🧱 Bricks parts; Bricks keeps the family li
 | Empty state | Bricks `bx-empty-state` (`@voidbrain/bricks/patterns`) | title and hint | none |
 | Table | Bricks `bx-edit-table` to edit (`@voidbrain/bricks/components`), `bx-data-table` to read (`@voidbrain/bricks/patterns`) | one size each | none |
 | Group of things | Bricks `bx-card` | with a heading | none |
+| Picture | an `img` in a Bricks `bx-card`, `bx-button` and `bx-dialog` | wide, small, large | none; Bricks' `bx-photo-strip` is for adding and removing photos |
 | Note in the page | Bricks `bx-alert` (`@voidbrain/bricks/components`) | `warn`, read politely: the service has stopped | none |
 
 ## Accessibility
