@@ -858,9 +858,11 @@ test("the service answers the 3D files of the version's own parts, whole and und
   ]);
   assert.deepEqual(await said(modelAt(gone)), [404, 'gone.stl is not in the files folder.']);
   assert.deepEqual(await said(modelAt(linked)), [404, 'linked.stl is not in the files folder.']);
+  for (const sha256 of [other, pdf]) {
+    const why = 'This design no longer lists that 3D file. Reload the page.';
+    assert.deepEqual(await said(modelAt(sha256)), [404, why]);
+  }
   for (const path of [
-    modelAt(other),
-    modelAt(pdf),
     `${modelAt(stl)}.stl`,
     `${modelAt(stl)}/`,
     modelAt(stl).toUpperCase().replace('/API/BLUEPRINTS/TRAIL-ROVER/2/MODELS', '/api/blueprints/trail-rover/2/models'),

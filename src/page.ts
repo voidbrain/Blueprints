@@ -32,8 +32,15 @@ function picturesFor(root: string, blueprint: string, version: string): Pick<Pag
   };
 }
 
-function modelFor(at: string, { part, name, files }: PartModels): PageModel {
-  const missing = files.filter((file) => !file.path).map((file) => `${file.name} is not in the files folder.`);
+function modelsFor(at: string, ...list: Parameters<typeof modelsOf>): Pick<PageData, 'models' | 'modelsProblem'> {
+  const { models, problem } = modelsOf(...list);
+  return { models: models.map((model) => modelFor(at, model, problem)), ...(problem && { modelsProblem: problem }) };
+}
+
+function modelFor(at: string, { part, name, files }: PartModels, unreadable?: string): PageModel {
+  const missing = files
+    .filter((file) => !file.path && !unreadable)
+    .map((file) => `${file.name} is not in the files folder.`);
   const problem = files.length === 0 ? 'No 3D file is stored for this part.' : missing.join(' ');
   return {
     part,
@@ -172,9 +179,7 @@ export function openPage(root: string, id: string, wanted?: string, filesRoot?: 
     ...(notes.locked && { notesLocked: notes.locked }),
     rows,
     ...picturesFor(root, blueprint.id, version),
-    models: modelsOf(bom.rows, parts, filesRoot).map((model) =>
-      modelFor(`/api/blueprints/${blueprint.id}/${version}`, model),
-    ),
+    ...modelsFor(`/api/blueprints/${blueprint.id}/${version}`, bom.rows, parts, filesRoot),
     ...drawingOf(root, blueprint.id, version),
     ...(warnings.length > 0 && { notices: warnings.map(repair) }),
   };

@@ -74,14 +74,17 @@ function pictureAt(root: string, path: string) {
   return picturesOf(root, id, `v${version}`).pictures.find(({ file }) => file === name);
 }
 
-// A 3D file of one of the version's printed parts, or undefined: the hash asked is only compared with theirs.
+// A 3D file of one of the version's printed parts, or undefined when that is not what the path asks for. The hash asked
+// is only compared with theirs.
 function modelAt(root: string, filesRoot: string | undefined, path: string) {
   const [, id = '', version = '', hex] = MODEL.exec(path) ?? [];
   if (!SLUG.test(id) || !VERSION_ID.test(version)) return undefined;
   const { bom, parts } = load(root, id, version);
-  return modelsOf(bom.rows, parts, filesRoot)
-    .flatMap(({ files }) => files)
-    .find(({ sha256 }) => sha256 === `sha256:${hex}`);
+  const { models, problem } = modelsOf(bom.rows, parts, filesRoot);
+  const model = models.flatMap(({ files }) => files).find(({ sha256 }) => sha256 === `sha256:${hex}`);
+  if (!model) throw new Refused(404, 'This design no longer lists that 3D file. Reload the page.');
+  if (problem) throw new Refused(409, problem);
+  return model;
 }
 
 // A file of the built page; any other path is a route of the page, so it gets index.html.
@@ -154,16 +157,28 @@ export function pageServer(root: string, webFolder: string, version = '0.0.0', f
         if (model) {
           if (request.method !== 'GET') throw new Refused(405, 'not allowed');
           if (!model.path) throw new Refused(404, `${model.name} is not in the files folder.`);
-          const stored = await openStored(model.path, model.sha256);
+          const stored = await openStored(model.path, model.sha256).catch(() => {
+            throw new Refused(409, `${model.name} cannot be read in the files folder.`);
+          });
           if (!stored) {
             throw new Refused(
               409,
               `${model.name} is damaged: the files folder no longer holds the file that was stored.`,
             );
           }
-          response.writeHead(200, { ...head(model.type), 'content-length': stored.size });
-          // The page closed or opened another part: nobody waits for the rest.
-          return pipeline(stored.file.createReadStream({ start: 0 }), response).catch(() => response.destroy());
+          try {
+            // The page closed the part, or opened another, while the file was checked: nobody waits for it.
+            if (response.destroyed) return;
+            response.writeHead(200, { ...head(model.type), 'content-length': stored.size });
+            await pipeline(stored.bytes, response);
+          } catch {
+            // Left on the way, or the file could not be read to its end.
+            response.destroy();
+          } finally {
+            // A handle left open ends the service: Node 26 throws when it tidies one up.
+            await stored.file.close();
+          }
+          return;
         }
         const save = request.method === 'PUT' ? 1 : 0;
         saving += save;

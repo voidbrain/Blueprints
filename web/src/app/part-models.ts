@@ -12,6 +12,9 @@ type ModelFile = PageModel['files'][number];
   selector: 'bp-part-models',
   imports: [BxButton, BxModelViewer],
   template: `
+    @if (unreadable()) {
+      <p class="models-quiet">{{ unreadable() }}</p>
+    }
     <ul>
       @for (model of models(); track model.part) {
         <li>
@@ -91,6 +94,8 @@ type ModelFile = PageModel['files'][number];
 })
 export class PartModels {
   readonly models = input.required<readonly PageModel[]>();
+  /** Why none of their files can be shown. */
+  readonly unreadable = input<string>();
 
   protected readonly open = signal<{ part: string; file: ModelFile } | null>(null);
   protected readonly data = signal<ArrayBuffer | null>(null);

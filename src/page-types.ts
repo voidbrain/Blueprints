@@ -33,6 +33,8 @@ export type PageData = {
   picturesProblem?: string;
   // The printed parts of the saved list, each once (F-031-T02).
   models: PageModel[];
+  // Why none of them can be shown.
+  modelsProblem?: string;
   // What the owner has to do, one sentence each: two parts one word names, or what a save changed.
   notices?: string[];
   // The version's wiring.json and layout.json, when it has them (F-005-T02).
