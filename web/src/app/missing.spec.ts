@@ -21,6 +21,10 @@ describe('missingLine', () => {
         'a price for 2 bought parts, an evaluation, a real test.',
     );
     expect(missingLine(whole, 0, [])).toBe('Still missing before somebody can build it: a parts list.');
+    // Every row deleted and not saved yet: the models are still those of the saved list.
+    expect(missingLine({ ...whole, models: [{ ...arm, files: [] }] }, 0, [])).toBe(
+      'Still missing before somebody can build it: a parts list.',
+    );
   });
 
   it('is quiet when nothing is missing, and about what a design does not have or need', () => {

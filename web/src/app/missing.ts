@@ -26,7 +26,7 @@ export function missingLine(page: Shown, parts: number, bought: CostRow[]): stri
   const missing = [
     parts === 0 && 'a parts list',
     needed('pictures') && pictures.length === 0 && !page.picturesProblem && 'a picture',
-    needed('models') && flat > 0 && !page.modelsProblem && `a 3D file for ${count(flat, 'printed part')}`,
+    needed('models') && parts > 0 && flat > 0 && !page.modelsProblem && `a 3D file for ${count(flat, 'printed part')}`,
     needed('wiring') && !drawing && !page.drawingProblem && 'the wiring',
     needed('prices') && unpriced > 0 && `a price for ${count(unpriced, 'bought part')}`,
     !evaluation && !page.evaluationProblem && 'an evaluation',

@@ -146,7 +146,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
           <bx-card heading="Printed parts in 3D">
             <bp-part-models [models]="page.models" [unreadable]="page.modelsProblem" />
           </bx-card>
-        } @else {
+        } @else if (!page.evaluation?.notNeeded?.includes('models')) {
           <p class="page-hint">No printed parts to show in 3D.</p>
         }
         @if (page.drawingProblem; as problem) {

@@ -297,6 +297,8 @@ export function parseEvaluation(input: unknown): Result<Evaluation> {
     const { notNeeded } = input;
     if (!Array.isArray(notNeeded) || notNeeded.some((what) => !CAN_DO_WITHOUT.includes(what))) {
       problems.push(`notNeeded: must be a list of ${CAN_DO_WITHOUT.join(', ')}`);
+    } else if (new Set(notNeeded).size !== notNeeded.length) {
+      problems.push('notNeeded: the same entry twice');
     }
   }
   if ('next' in input) {

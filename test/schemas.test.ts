@@ -428,6 +428,9 @@ test('an evaluation has a verdict, three lists that may be empty, and perhaps a 
       'notNeeded: must be a list of pictures, models, wiring, prices',
     ]);
   }
+  assert.deepEqual(problemsOf(parseEvaluation({ ...good, notNeeded: ['wiring', 'wiring'] })), [
+    'notNeeded: the same entry twice',
+  ]);
   assert.deepEqual(problemsOf(parseEvaluation([])), ['evaluation.json: must be an object']);
   assert.deepEqual(problemsOf(parseEvaluation({ schema: 1, verdict: ' ' })), [
     'measured: required',
