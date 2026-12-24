@@ -4,7 +4,7 @@
   "parent": "F-031",
   "title": "Prices in the parts list, with a total",
   "goal": "The owner sees what a design costs and what is still to buy",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A bought row may carry a price, its currency, the date it was seen and whether it is checked or a guess; never filled in by itself",
     "The page shows two totals, all parts and what is not owned yet, how many rows have no price, and which are guesses",
@@ -29,10 +29,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
     "reviewed": "2026-12-24",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

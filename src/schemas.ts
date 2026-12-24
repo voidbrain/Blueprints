@@ -174,7 +174,10 @@ function checkPrice(row: Obj, path: string, problems: Problems): void {
   const at = `${path}price.`;
   checkKeys(price, at, ['amount', 'currency', 'seen', 'basis'], [], problems);
   const { amount, seen, basis } = price;
-  if ('amount' in price && !(typeof amount === 'number' && amount >= 0 && amount < 1e9 && Number(amount.toFixed(2)) === amount)) {
+  if (
+    'amount' in price &&
+    !(typeof amount === 'number' && amount >= 0 && amount < 1e9 && Number(amount.toFixed(2)) === amount)
+  ) {
     problems.push(`${at}amount: must be 0 or more and under 1000000000, with at most 2 decimals`);
   }
   checkString(price, 'currency', at, problems, CURRENCY);
