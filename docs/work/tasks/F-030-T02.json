@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-030-T02",
+  "parent": "F-030",
+  "title": "Dust is not taken for a mosquito, and the finder is timed on small computers",
+  "goal": "A false insect never moves the light dot, and the computer is chosen by measurement",
+  "status": "planned",
+  "acceptance": [
+    "A track counts only after a real change of place; measured on at least ten new empty rooms with dust and on new flights, with the marks of F-030-T01",
+    "A curtain that moves, a person walking and a small fly are added to the invented room, and what fails is written down",
+    "The time for both views is measured on the small computers worth buying, if one is at hand, else asked of published figures and marked as such"
+  ],
+  "dependsOn": [
+    "F-030-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-24. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}

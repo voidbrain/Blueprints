@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-030-T01",
+  "parent": "F-030",
+  "title": "Draft design with a parts list, and finding software tried on invented flights",
+  "goal": "The tracker is shown to work in simulation before anything is bought",
+  "status": "implemented",
+  "acceptance": [
+    "The design mosquito-tracker v0.1 validates; its parts list names no chosen type and nothing is bought",
+    "On invented flights up to 3 m with a reflective sheet: found in at least 95% of the pictures, followed at least 95%, never swapped; no false insect in an empty room",
+    "2026-12-24: the first three hold on flights nothing was tuned on. The last one failed once in five runs (2 pictures, drifting dust): F-030-T02"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-24. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}
