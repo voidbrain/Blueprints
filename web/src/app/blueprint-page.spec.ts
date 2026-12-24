@@ -74,6 +74,39 @@ describe('BlueprintPage', () => {
     ]);
   });
 
+  it('says why a design cannot be read, beside its name', async () => {
+    const fixture = TestBed.createComponent(BlueprintPage);
+    TestBed.tick();
+    const problem = 'not valid JSON: blueprints/garden-lamp/blueprint.json';
+    http.expectOne('/api/blueprints').flush([{ blueprint: 'garden-lamp', name: 'garden-lamp', problem }]);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.page-list')?.textContent).toContain(problem);
+  });
+
+  it('says in words which picture could not be shown, large and small', async () => {
+    const pictures = ['front', 'side'].map((name) => ({ src: `${URL}/2/images/${name}.png`, text: `The ${name}` }));
+    const fixture = await open({ ...PAGE, pictures });
+    const element: HTMLElement = fixture.nativeElement;
+    for (const image of element.querySelectorAll('img')) image.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+    expect(element.querySelectorAll('img').length).toBe(0);
+    expect(element.querySelector('figure')?.textContent).toContain('This picture could not be shown.');
+    expect(element.querySelector('.page-pictures')?.textContent).toContain('Not shown: The side');
+  });
+
+  it('shows a save as saved when only the page could not be opened again', async () => {
+    const fixture = await open(PAGE);
+    const element: HTMLElement = fixture.nativeElement;
+    type(element.querySelector('textarea')!, 'New notes');
+    button(element, 'Save')!.click();
+    const error = 'Saved, but the page could not be opened again: not valid JSON';
+    http.expectOne(URL).flush({ error, saved: true }, { status: 400, statusText: 'Bad Request' });
+    await fixture.whenStable();
+    expect(element.querySelector('.page-note')?.textContent?.trim()).toBe('Saved');
+    expect(element.querySelector('.page-errors')?.textContent).toContain(error);
+    expect(fixture.componentInstance.leave()).toBe(true);
+  });
+
   it('shows the first picture and the others small, and says when there is none or one is wrong', async () => {
     const pictures = ['front', 'side'].map((name) => ({ src: `${URL}/2/images/${name}.png`, text: `The ${name}` }));
     const element: HTMLElement = (await open({ ...PAGE, pictures })).nativeElement;
