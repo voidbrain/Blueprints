@@ -4,7 +4,7 @@
   "parent": "F-031",
   "title": "A design's pictures on its page",
   "goal": "The owner sees what a design looks like",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A version folder may hold `images/` (PNG, JPEG, WebP) with a short text for each picture; the validator checks them, and the page's service serves only these files, this Mac only",
     "The first picture stands at the top of the page and beside the name in the list; the others open large",
@@ -29,10 +29,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
     "reviewed": "2026-12-24",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

@@ -151,9 +151,17 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         }
         }
         <bx-card heading="Notes">
-          @if (page.status === 'draft') {
+          @if (page.notesProblem; as problem) {
+            <p class="page-hint">
+              {{ problem }}
+              @if (!page.notesLocked && page.status === 'draft') {
+                Write the notes here and save to make it.
+              }
+            </p>
+          }
+          @if (page.status === 'draft' && !page.notesLocked) {
             <bx-markdown-editor label="Notes in Markdown" [(value)]="notes" />
-          } @else {
+          } @else if (!page.notesProblem) {
             <p class="page-notes">{{ page.notes || 'No notes.' }}</p>
           }
         </bx-card>
@@ -241,7 +249,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     }
     .page-picture img {
       inline-size: 100%;
-      block-size: min(26rem, 75vw);
+      block-size: min(26rem, 56vw);
       object-fit: contain;
     }
     .page-picture figcaption {

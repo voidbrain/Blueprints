@@ -1,8 +1,8 @@
 // The blueprint page's data (F-004-T01): a version's parts list and notes as the page edits them, and a save back into
 // bom.json and version.json, or the notes file that version.json names (B-017). A save keeps what the page does not show (positions, category) unless the part is
 // renamed, and writes nothing when any row is wrong or a file cannot be written.
-import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, sep } from 'node:path';
 
 import { writeAtomic } from './atomic.ts';
 import { blueprintDrawing } from './drawing.ts';
@@ -54,23 +54,52 @@ export function listBlueprints(root: string): BlueprintLink[] {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-// The notes file a version names; undefined when its notes are the text itself. A link is not followed.
-function notesFileOf(dir: string, notes = ''): string | undefined {
-  if (!NOTES_FILE.test(notes)) return;
+type Notes = {
+  // The file version.json names; undefined when its notes are the text itself.
+  file?: string;
+  bytes?: Buffer;
+  text: string;
+  problem?: string;
+  // The file is there and cannot be read: a save leaves it alone.
+  locked?: true;
+};
+
+function notesOf(dir: string, notes = ''): Notes {
+  if (!NOTES_FILE.test(notes)) return { text: notes };
   const file = join(dir, notes);
-  const isFolder = lstatSync(join(dir, 'notes'), { throwIfNoEntry: false })?.isDirectory();
-  return isFolder && lstatSync(file, { throwIfNoEntry: false })?.isFile() ? file : undefined;
+  const [folder, found] = [join(dir, 'notes'), file].map((path) => lstatSync(path, { throwIfNoEntry: false }));
+  if (!folder || (folder.isDirectory() && !found)) {
+    return { file, text: '', problem: `The notes file ${notes} is missing.` };
+  }
+  try {
+    // A link is not followed. Bytes that are not UTF-8 would be lost in a save.
+    if (folder.isDirectory() && found?.isFile()) {
+      const bytes = readFileSync(file);
+      return { file, bytes, text: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes) };
+    }
+  } catch {
+    // said below
+  }
+  const problem = `The notes file ${notes} cannot be read, so a save leaves it as it is. The rest of the page works.`;
+  return { file, text: notes, problem, locked: true };
 }
 
 // The version's files as they are on disk now: the two, and the notes file when it names one.
-function filesOf(root: string, blueprint: string, version: string, notes?: string) {
+function filesOf(root: string, blueprint: string, version: string, named?: string) {
   const dir = join(root, 'blueprints', blueprint, `v${version}`);
   const [bom, meta] = [join(dir, 'bom.json'), join(dir, 'version.json')];
-  const notesFile = notesFileOf(dir, notes);
-  const all = [bom, meta, ...(notesFile ? [notesFile] : [])];
-  const base = sha256Of(Buffer.concat(all.map((file) => readFileSync(file))));
+  const notes = notesOf(dir, named);
+  const base = sha256Of(
+    Buffer.concat([
+      readFileSync(bom),
+      readFileSync(meta),
+      // An empty file that can no longer be read is a change too.
+      notes.locked ? Buffer.from('unreadable') : (notes.bytes ?? Buffer.alloc(0)),
+    ]),
+  );
+  const all = [bom, meta, ...(notes.file && notes.bytes ? [notes.file] : [])];
   const saved = new Date(Math.max(...all.map((file) => statSync(file).mtimeMs))).toISOString();
-  return { bom, meta, notesFile, base, saved };
+  return { bom, meta, notes, base, saved };
 }
 
 // What the owner can do about two parts one word names: the alias is in the part's own file, not on this page.
@@ -92,7 +121,7 @@ function drawingOf(root: string, blueprint: string, version: string): Pick<PageD
 export function openPage(root: string, id: string, wanted?: string): PageData {
   const blueprintId = checkText({ blueprint: id }, 'blueprint', SLUG);
   const { blueprint, meta, bom, parts, version, warnings } = load(root, blueprintId, wanted);
-  const { base, saved, notesFile } = filesOf(root, blueprint.id, version, meta.notes);
+  const { base, saved, notes } = filesOf(root, blueprint.id, version, meta.notes);
   const hashes = bom.rows.flatMap((row) => {
     if (row.kind !== 'printed') return [];
     const { id: part, revision } = splitPartRef(row.part);
@@ -115,7 +144,9 @@ export function openPage(root: string, id: string, wanted?: string): PageData {
     files: new Set(hashes).size,
     saved,
     base,
-    notes: notesFile ? readFileSync(notesFile, 'utf8') : (meta.notes ?? ''),
+    notes: notes.text,
+    ...(notes.problem && { notesProblem: notes.problem }),
+    ...(notes.locked && { notesLocked: notes.locked }),
     rows,
     ...picturesFor(root, blueprint.id, version),
     ...drawingOf(root, blueprint.id, version),
@@ -220,8 +251,14 @@ export function savePage(root: string, id: string, input: unknown): PageData {
   try {
     writeAtomic(files.bom, text(next.value));
     listWritten = true;
-    if (files.notesFile) writeAtomic(files.notesFile, args.notes);
-    else writeAtomic(files.meta, text(args.notes.trim() === '' ? rest : { ...rest, notes: args.notes }));
+    const { file, bytes, locked } = files.notes;
+    if (file) {
+      // A missing file is made for the text that goes in it, not for none.
+      if (!locked && (bytes || args.notes.trim() !== '')) {
+        mkdirSync(dirname(file), { recursive: true });
+        writeAtomic(file, args.notes);
+      }
+    } else writeAtomic(files.meta, text(args.notes.trim() === '' ? rest : { ...rest, notes: args.notes }));
   } catch (error) {
     // Both files or neither: the old parts list goes back, so the same save works when the cause is gone.
     if (listWritten) writeAtomic(files.bom, before);

@@ -23,6 +23,9 @@ export type PageData = {
   // The hash of what the page was opened on: a save against anything else is refused.
   base: string;
   notes: string;
+  // The notes file the version names is missing or cannot be read (B-017-T02), and in the second case not to be edited.
+  notesProblem?: string;
+  notesLocked?: true;
   rows: PageRow[];
   // The version's pictures, the first one first (F-031-T01).
   pictures: PagePicture[];
