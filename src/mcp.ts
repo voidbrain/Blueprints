@@ -25,7 +25,7 @@ export const TOOLS = [
   {
     name: 'blueprint_lookup',
     description:
-      'A blueprint version: its printed parts (count, material, positions) and bought parts, with what one piece costs when known. cost, when a price is known: totals per currency for all pieces and for those still to buy, and which parts have no price, a guessed one, one seen over 90 days ago, or belong to FPVBuddy.',
+      'A blueprint version: its printed parts (count, material, positions) and bought parts, with what one piece costs when known. cost, when a price is known: totals per currency for all pieces and for those still to buy, and which parts have no price, a guessed one, one seen over 90 days ago, or belong to FPVBuddy. evaluation, when its designer wrote one: the verdict, what was measured, what is only assumed, what would stop it, and the next test with its pass mark.',
     inputSchema: {
       type: 'object',
       properties: TARGET,

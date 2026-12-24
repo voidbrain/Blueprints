@@ -83,6 +83,33 @@ describe('BlueprintPage', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.page-list')?.textContent).toContain(problem);
   });
 
+  it('shows the evaluation above the parts list, and says when there is none or it is wrong', async () => {
+    const text = async (page: PageData) => ((await open(page)).nativeElement as HTMLElement).textContent ?? '';
+    const evaluation = {
+      verdict: 'It should roll.',
+      measured: ['It stands.'],
+      assumed: [],
+      stops: ['Wet grass.'],
+      next: { test: 'Push it down a ramp.', pass: 'It rolls one metre.' },
+    };
+    // Without spaces: the template has none between its blocks.
+    const shown = (await text({ ...PAGE, evaluation })).replace(/\s/g, '');
+    const order = [
+      'It should roll.',
+      'Measured It stands.',
+      'Only assumed, not measured Nothing is only assumed.',
+      'What would stop it Wet grass.',
+      'Next test Push it down a ramp. Passes when: It rolls one metre.',
+      'Bill of materials',
+    ].map((part) => shown.indexOf(part.replace(/\s/g, '')));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(await text(PAGE)).toContain('No evaluation of this version yet.');
+    const wrong = await text({ ...PAGE, evaluationProblem: 'evaluation.json: verdict: required' });
+    expect(wrong).toContain('evaluation.json: verdict: required');
+    expect(wrong).not.toContain('No evaluation');
+  });
+
   it('says in words which picture could not be shown, large and small', async () => {
     const pictures = ['front', 'side'].map((name) => ({ src: `${URL}/2/images/${name}.png`, text: `The ${name}` }));
     const fixture = await open({ ...PAGE, pictures });

@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync, type Dirent } from 'no
 import { join } from 'node:path';
 
 import { costOf, inFpvBuddy, type Cost, type Price } from './costs.ts';
+import { evaluationOf } from './evaluation.ts';
 import { extOf } from './files.ts';
 import {
   parseBlueprint,
@@ -12,6 +13,7 @@ import {
   parseVersion,
   splitPartRef,
   type Bom,
+  type Evaluation,
   type Part,
   type Result,
 } from './schemas.ts';
@@ -43,6 +45,8 @@ export type BlueprintInfo = {
   bought: { model: string; qty: number; price?: Price }[];
   // Only when a row has a price (F-031-T03).
   cost?: Cost;
+  // Whether it works, as its designer wrote it (F-031-T04).
+  evaluation?: Omit<Evaluation, 'schema'>;
   warnings?: string[];
 };
 export type FileInfo = { name: string; sha256: string; path: string; base64?: string };
@@ -177,6 +181,8 @@ function infoOf(parts: Map<string, Part>, ref: string, qty: number, positions: s
   };
 }
 
+const withoutSchema = ({ schema: _schema, ...rest }: Evaluation) => rest;
+
 const costRows = (bom: Bom) =>
   bom.rows.flatMap((row) => {
     if (row.kind === 'printed') return [];
@@ -191,6 +197,9 @@ export function blueprintLookup(root: string, input: unknown): BlueprintInfo {
     checkText(args, 'blueprint', SLUG),
     checkText(args, 'version', VERSION_ID),
   );
+  const { evaluation, problems } = evaluationOf(root, blueprint.id, `v${version}`);
+  // A wrong evaluation is a warning: the parts are still right.
+  warnings.push(...problems);
   const printed: PartInfo[] = [];
   const bought: BlueprintInfo['bought'] = [];
   for (const row of bom.rows) {
@@ -206,6 +215,7 @@ export function blueprintLookup(root: string, input: unknown): BlueprintInfo {
     printed,
     bought,
     ...(bought.some(({ price }) => price) && { cost: costOf(costRows(bom), new Date()) }),
+    ...(evaluation && { evaluation: withoutSchema(evaluation) }),
     ...(warnings.length > 0 && { warnings }),
   };
 }
