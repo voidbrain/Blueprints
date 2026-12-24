@@ -18,7 +18,7 @@ npm run validate -- <data-folder>  # check a blueprint data folder (the private 
 npm run check:fast  # format, lint, type check and the backlog and harness checks
 ```
 
-The page (`web/`, Angular on 🧱 Bricks): a blueprint's parts list, edited row by row or pasted from a spreadsheet, its wiring and top view when the version has a `wiring.json` and a `layout.json`, and its notes in Markdown.
+The page (`web/`, Angular on 🧱 Bricks): a blueprint's parts list, edited row by row or pasted from a spreadsheet, its wiring and top view when the version has a `wiring.json` and a `layout.json`, and its notes in Markdown (the text in `version.json`, or the file it names there, such as `notes/draft.md`).
 
 The two drawings (F-005-T02) are read only; the page places the parts itself, because the files hold no places. A wire picked by a press or with the keyboard is followed, with its two ends in words. A wire that joins plus and ground, or may, is marked and named under the drawing. What the board cannot draw is said in words under it: pads and parts with no wire, a bridge between two pads of one part, a name cut short, and every wire of a wiring too big for a board (more than 32 wired pads on a part). The top view shows which motor is where, with the distances in words; it is not to scale. A wrong wiring file is named on the page, and the rest still opens and saves.
 

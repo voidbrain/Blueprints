@@ -1,7 +1,7 @@
 // The blueprint page's data (F-004-T01): a version's parts list and notes as the page edits them, and a save back into
-// bom.json and version.json. A save keeps what the page does not show (positions, category) unless the part is
+// bom.json and version.json, or the notes file that version.json names (B-017). A save keeps what the page does not show (positions, category) unless the part is
 // renamed, and writes nothing when any row is wrong or a file cannot be written.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
 
 import { writeAtomic } from './atomic.ts';
@@ -15,6 +15,8 @@ import { aliasClashes, printedPartProblem, sha256Of } from './validate.ts';
 export type { PageRow };
 
 const PRINTED = 'Printed';
+// Notes may be the name of a Markdown file beside version.json instead of the text itself.
+const NOTES_FILE = /^notes\/[A-Za-z0-9][A-Za-z0-9._-]*\.md$/;
 const ROW_KEYS = ['row', 'part', 'quantity', 'supplier', 'link', 'owned'];
 
 export function listBlueprints(root: string): BlueprintLink[] {
@@ -29,13 +31,23 @@ export function listBlueprints(root: string): BlueprintLink[] {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-// The version's two files as they are on disk now.
-function filesOf(root: string, blueprint: string, version: string) {
+// The notes file a version names; undefined when its notes are the text itself. A link is not followed.
+function notesFileOf(dir: string, notes = ''): string | undefined {
+  if (!NOTES_FILE.test(notes)) return;
+  const file = join(dir, notes);
+  const isFolder = lstatSync(join(dir, 'notes'), { throwIfNoEntry: false })?.isDirectory();
+  return isFolder && lstatSync(file, { throwIfNoEntry: false })?.isFile() ? file : undefined;
+}
+
+// The version's files as they are on disk now: the two, and the notes file when it names one.
+function filesOf(root: string, blueprint: string, version: string, notes?: string) {
   const dir = join(root, 'blueprints', blueprint, `v${version}`);
   const [bom, meta] = [join(dir, 'bom.json'), join(dir, 'version.json')];
-  const base = sha256Of(Buffer.concat([readFileSync(bom), readFileSync(meta)]));
-  const saved = new Date(Math.max(statSync(bom).mtimeMs, statSync(meta).mtimeMs)).toISOString();
-  return { bom, meta, base, saved };
+  const notesFile = notesFileOf(dir, notes);
+  const all = [bom, meta, ...(notesFile ? [notesFile] : [])];
+  const base = sha256Of(Buffer.concat(all.map((file) => readFileSync(file))));
+  const saved = new Date(Math.max(...all.map((file) => statSync(file).mtimeMs))).toISOString();
+  return { bom, meta, notesFile, base, saved };
 }
 
 // What the owner can do about two parts one word names: the alias is in the part's own file, not on this page.
@@ -57,7 +69,7 @@ function drawingOf(root: string, blueprint: string, version: string): Pick<PageD
 export function openPage(root: string, id: string, wanted?: string): PageData {
   const blueprintId = checkText({ blueprint: id }, 'blueprint', SLUG);
   const { blueprint, meta, bom, parts, version, warnings } = load(root, blueprintId, wanted);
-  const { base, saved } = filesOf(root, blueprint.id, version);
+  const { base, saved, notesFile } = filesOf(root, blueprint.id, version, meta.notes);
   const hashes = bom.rows.flatMap((row) => {
     if (row.kind !== 'printed') return [];
     const { id: part, revision } = splitPartRef(row.part);
@@ -80,7 +92,7 @@ export function openPage(root: string, id: string, wanted?: string): PageData {
     files: new Set(hashes).size,
     saved,
     base,
-    notes: meta.notes ?? '',
+    notes: notesFile ? readFileSync(notesFile, 'utf8') : (meta.notes ?? ''),
     rows,
     ...drawingOf(root, blueprint.id, version),
     ...(warnings.length > 0 && { notices: warnings.map(repair) }),
@@ -111,7 +123,7 @@ export function savePage(root: string, id: string, input: unknown): PageData {
   if (!Array.isArray(args.rows)) throw new ToolError('rows: must be a list');
   const { blueprint, meta, bom, version } = load(root, blueprintId, wanted);
   if (meta.status === 'frozen') throw new ToolError(`version ${version} is frozen: its parts list and notes stay`);
-  const files = filesOf(root, blueprint.id, version);
+  const files = filesOf(root, blueprint.id, version, meta.notes);
   if (args.base !== files.base) {
     throw new ToolError('This version changed since you opened it. Copy what you need, then reload the page.');
   }
@@ -184,7 +196,8 @@ export function savePage(root: string, id: string, input: unknown): PageData {
   try {
     writeAtomic(files.bom, text(next.value));
     listWritten = true;
-    writeAtomic(files.meta, text(args.notes.trim() === '' ? rest : { ...rest, notes: args.notes }));
+    if (files.notesFile) writeAtomic(files.notesFile, args.notes);
+    else writeAtomic(files.meta, text(args.notes.trim() === '' ? rest : { ...rest, notes: args.notes }));
   } catch (error) {
     // Both files or neither: the old parts list goes back, so the same save works when the cause is gone.
     if (listWritten) writeAtomic(files.bom, before);
