@@ -255,6 +255,14 @@ for (const width of [1440, 390]) {
     await page.getByText('Saved', { exact: true }).waitFor();
     const price = { amount: 2.5, currency: 'EUR', seen: '2026-12-01', basis: 'guess' };
     assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).rows[1].price, price);
+    // Another price typed over a checked one was seen by nobody yet: its day and its tick go, and a save asks for the day.
+    await page.getByLabel('Price checked, row 2').check();
+    await page.getByLabel('Price, row 2', { exact: true }).selectText();
+    await page.keyboard.type('3,10 €');
+    assert.equal(await page.getByLabel('Price checked, row 2').isChecked(), false);
+    assert.equal(await page.getByLabel('Price seen, row 2').inputValue(), '');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('alert').filter({ hasText: 'Row 2, Price seen: write the day' }).waitFor();
     writeFileSync(file, before);
     await page.close();
   });
