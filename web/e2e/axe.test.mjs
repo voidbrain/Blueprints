@@ -226,7 +226,12 @@ for (const width of [1440, 390]) {
     await dialog.waitFor({ state: 'hidden' });
     assert.equal(await open.evaluate((button) => button === document.activeElement), true);
     await page.goto(`${origin}/b/toy-quad`);
-    await page.getByText('No pictures of this version yet.').waitFor();
+    await page
+      .getByText(
+        'Still missing before somebody can build it: a picture, a 3D file for 1 printed part, ' +
+          'a price for 3 bought parts, an evaluation, a real test.',
+      )
+      .waitFor();
     await page.close();
   });
 }

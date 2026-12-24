@@ -44,6 +44,8 @@ export type Evaluation = {
   stops: string[];
   // The next test and the mark it has to reach.
   next?: { test: string; pass: string };
+  // What this design does without, such as wiring where nothing is electric (F-031-T05).
+  notNeeded?: ('pictures' | 'models' | 'wiring' | 'prices')[];
 };
 export type Bom = { schema: 1; rows: BomRow[] };
 // A version's pictures (F-031-T01), the first one first; `text` says what a picture shows.
@@ -114,6 +116,7 @@ const ALIAS = /^\p{Ll}{1,20}$/u;
 // A file's plain name: no folder, no `..`.
 const FILE_NAME = /^(?!\.\.?$)[^/\\]+$/;
 const IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpe?g|webp)$/;
+const CAN_DO_WITHOUT: unknown[] = ['pictures', 'models', 'wiring', 'prices'];
 const CURRENCY = /^[A-Z]{3}$/;
 const SHA256 = /^sha256:[0-9a-f]{64}$/;
 // A milled part's cut file is a DXF or an SVG.
@@ -279,7 +282,7 @@ export function parseEvaluation(input: unknown): Result<Evaluation> {
   if (!isObject(input)) return { ok: false, problems: ['evaluation.json: must be an object'] };
   const problems: Problems = [];
   // An empty list is an answer; a missing one was forgotten.
-  checkKeys(input, '', ['schema', 'verdict', 'measured', 'assumed', 'stops'], ['next'], problems);
+  checkKeys(input, '', ['schema', 'verdict', 'measured', 'assumed', 'stops'], ['next', 'notNeeded'], problems);
   checkSchemaVersion(input, '', problems);
   checkString(input, 'verdict', '', problems);
   for (const key of ['measured', 'assumed', 'stops']) {
@@ -288,6 +291,14 @@ export function parseEvaluation(input: unknown): Result<Evaluation> {
     if (!Array.isArray(list)) problems.push(`${key}: must be a list`);
     else if (list.some((line) => typeof line !== 'string' || line.trim() === '')) {
       problems.push(`${key}: every line must be a non-empty string`);
+    }
+  }
+  if ('notNeeded' in input) {
+    const { notNeeded } = input;
+    if (!Array.isArray(notNeeded) || notNeeded.some((what) => !CAN_DO_WITHOUT.includes(what))) {
+      problems.push(`notNeeded: must be a list of ${CAN_DO_WITHOUT.join(', ')}`);
+    } else if (new Set(notNeeded).size !== notNeeded.length) {
+      problems.push('notNeeded: the same entry twice');
     }
   }
   if ('next' in input) {

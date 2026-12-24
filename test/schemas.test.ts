@@ -422,6 +422,15 @@ test('an evaluation has a verdict, three lists that may be empty, and perhaps a 
     parseEvaluation({ ...good, next: { test: 'Ten minutes in a bowl.', pass: 'It is dry inside.' } }).ok,
     true,
   );
+  assert.equal(parseEvaluation({ ...good, notNeeded: ['wiring'] }).ok, true);
+  for (const notNeeded of ['wiring', ['evaluation']]) {
+    assert.deepEqual(problemsOf(parseEvaluation({ ...good, notNeeded })), [
+      'notNeeded: must be a list of pictures, models, wiring, prices',
+    ]);
+  }
+  assert.deepEqual(problemsOf(parseEvaluation({ ...good, notNeeded: ['wiring', 'wiring'] })), [
+    'notNeeded: the same entry twice',
+  ]);
   assert.deepEqual(problemsOf(parseEvaluation([])), ['evaluation.json: must be an object']);
   assert.deepEqual(problemsOf(parseEvaluation({ schema: 1, verdict: ' ' })), [
     'measured: required',
