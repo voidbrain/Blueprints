@@ -34,7 +34,12 @@
     "agentHours": 3
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 121,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "designs-and-mcp"
   ]
