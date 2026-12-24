@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-031-T05",
+  "parent": "F-031",
+  "title": "The page says which parts of a design are missing",
+  "goal": "An empty place is not taken for a fault",
+  "status": "planned",
+  "acceptance": [
+    "A version without pictures, models, wiring, prices or evaluation names them in one line",
+    "Nothing is said of what a design does not need, such as wiring for a design with no electronics, when its version says so"
+  ],
+  "dependsOn": [
+    "F-031-T01",
+    "F-031-T02",
+    "F-031-T03",
+    "F-031-T04"
+  ],
+  "resources": [
+    "web/**",
+    "src/**",
+    "test/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "app"
+  ]
+}

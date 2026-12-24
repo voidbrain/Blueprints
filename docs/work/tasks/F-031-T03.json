@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-031-T03",
+  "parent": "F-031",
+  "title": "Prices in the parts list, with a total",
+  "goal": "The owner sees what a design costs and what is still to buy",
+  "status": "planned",
+  "acceptance": [
+    "A bought row may carry a price, its currency, the date it was seen and whether it is checked or a guess; never filled in by itself",
+    "The page shows two totals, all parts and what is not owned yet, how many rows have no price, and which are guesses",
+    "Prices older than 90 days are marked; a row of FPVBuddy's kind says where its price lives and is not stored twice"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "web/**",
+    "src/**",
+    "test/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "app"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-031-T01",
+  "parent": "F-031",
+  "title": "A design's pictures on its page",
+  "goal": "The owner sees what a design looks like",
+  "status": "planned",
+  "acceptance": [
+    "A version folder may hold `images/` (PNG, JPEG, WebP) with a short text for each picture; the validator checks them, and the page's service serves only these files, this Mac only",
+    "The first picture stands at the top of the page and beside the name in the list; the others open large",
+    "No picture: one line says so"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "web/**",
+    "src/**",
+    "test/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "app"
+  ]
+}

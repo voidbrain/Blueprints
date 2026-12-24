@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-031-T02",
+  "parent": "F-031",
+  "title": "A design's printed parts in 3D on its page",
+  "goal": "The owner turns a part around without another program",
+  "status": "planned",
+  "acceptance": [
+    "The parts list's printed parts open in `bx-model-viewer` from the files folder, by hash and read only; loaded only when opened",
+    "A part with no stored model says so; a missing or damaged file is named",
+    "Works on a phone; the page without an open model is no slower"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "web/**",
+    "src/**",
+    "test/**",
+    "README.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "app"
+  ]
+}
