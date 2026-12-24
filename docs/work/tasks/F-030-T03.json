@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-030-T03",
+  "parent": "F-030",
+  "title": "A list to buy for step 1, with checked prices, for the owner's yes",
+  "goal": "The owner decides on real parts and prices",
+  "status": "planned",
+  "acceptance": [
+    "Two cameras that open together, lenses, filters, lamps with their eye safety checked, computer, reflective sheet: exact models that fit each other, price and shop on the day; about 200 euro was the plan's guess",
+    "The owner answers first: start indoors, a reflective sheet on one wall, and the total for the first steps",
+    "Nothing is ordered by an agent"
+  ],
+  "dependsOn": [
+    "F-030-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-24. Not a measurement.",
+    "reviewed": "2026-12-24",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 121,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}

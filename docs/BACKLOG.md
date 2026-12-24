@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 22.75 h agent + 4.5 h owner across 37 open steps of 10 features and 5 other records. Generated from the task files.
+**Remaining effort:** 30.75 h agent + 4.5 h owner across 40 open steps of 11 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -632,6 +632,49 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="f-030"></a>[✨ F-030](#top)
+
+**Draft design: a mosquito tracker with two cameras and a harmless light dot**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🔴 Large | 8 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-030-T01 — Draft design with a parts list, and finding software tried on invented flights (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-24 in chat: "plan a dyi version of photon matrix … laser but can track at first", then "yes" to the first step of the plan: save it as a draft design with a parts list, and write the finding software against simulated video. Nothing is bought before that works. |
+| **Reproduce** | Blueprints has no design for it. |
+| **Check** | The draft design validates and holds its software; the software meets the marks of the plan's first two steps on invented flights; then each later step meets its own mark on real parts, with the owner's yes to every purchase. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-030-t01"></a>F-030-T01 — Draft design with a parts list, and finding software tried on invented flights | — | 0 h | 3 h | Implemented; verification pending | — | [F-030-T02](#f-030-t02) | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded |
+| 🟡 Medium | <a id="f-030-t02"></a>F-030-T02 — Dust is not taken for a mosquito, and the finder is timed on small computers | — | 0 h | 3 h | Planned | [F-030-T01](#f-030-t01) | [F-030-T03](#f-030-t03) | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded |
+| 🟡 Medium | <a id="f-030-t03"></a>F-030-T03 — A list to buy for step 1, with checked prices, for the owner's yes | — | 0 h | 2 h | Planned | [F-030-T02](#f-030-t02) | — | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 8 h | 0 of 3 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-030.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-030-T01: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded · F-030-T02: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded · F-030-T03: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
 
 </details>
 
