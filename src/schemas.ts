@@ -31,6 +31,8 @@ export type BomRow =
       link?: string;
     };
 export type Bom = { schema: 1; rows: BomRow[] };
+// A version's pictures (F-031-T01), the first one first; `text` says what a picture shows.
+export type Images = { schema: 1; images: { file: string; text: string }[] };
 export type PartFile = { sha256: string; name: string };
 export type PartProcess = 'printed' | 'milled';
 // A parametric part (F-006-T01): `source` is the build123d model (a Python file in the files folder) and
@@ -96,6 +98,7 @@ const VERSION_ID = /^\d+(?:\.\d+)*$/;
 const ALIAS = /^\p{Ll}{1,20}$/u;
 // A file's plain name: no folder, no `..`.
 const FILE_NAME = /^(?!\.\.?$)[^/\\]+$/;
+const IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpe?g|webp)$/;
 const SHA256 = /^sha256:[0-9a-f]{64}$/;
 // A milled part's cut file is a DXF or an SVG.
 const CUT_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.(?:dxf|svg)$/i;
@@ -199,6 +202,32 @@ export function parseVersion(input: unknown): Result<Version> {
   if (input.status === 'draft' && 'bomSha256' in input) {
     problems.push('bomSha256: only a frozen version has one');
   }
+  return finish(problems, input);
+}
+
+export function parseImages(input: unknown): Result<Images> {
+  if (!isObject(input)) return { ok: false, problems: ['images.json: must be an object'] };
+  const problems: Problems = [];
+  checkKeys(input, '', ['schema', 'images'], [], problems);
+  checkSchemaVersion(input, '', problems);
+  if (!('images' in input)) return finish(problems, input);
+  if (!Array.isArray(input.images) || input.images.length === 0) {
+    problems.push('images: must be a non-empty list');
+    return finish(problems, input);
+  }
+  const seen = new Set<unknown>();
+  input.images.forEach((image: unknown, i: number) => {
+    const path = `images[${i}].`;
+    if (!isObject(image)) {
+      problems.push(`images[${i}]: must be an object`);
+      return;
+    }
+    checkKeys(image, path, ['file', 'text'], [], problems);
+    checkString(image, 'file', path, problems, IMAGE_NAME);
+    checkString(image, 'text', path, problems);
+    if ('file' in image && seen.has(image.file)) problems.push(`${path}file: "${String(image.file)}" is there twice`);
+    seen.add(image.file);
+  });
   return finish(problems, input);
 }
 

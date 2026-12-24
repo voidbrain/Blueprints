@@ -6,10 +6,11 @@ import { join, sep } from 'node:path';
 
 import { writeAtomic } from './atomic.ts';
 import { blueprintDrawing } from './drawing.ts';
-import type { BlueprintLink, PageData, PageRow } from './page-types.ts';
+import type { BlueprintLink, PageData, PagePicture, PageRow } from './page-types.ts';
+import { picturesOf } from './pictures.ts';
 import { isHttpLink, PART_REF } from './refs.ts';
 import { parseBlueprint, parseBom, parsePart, splitPartRef, type BomRow, type Part } from './schemas.ts';
-import { checkInput, checkText, load, readJson, SLUG, ToolError, VERSION_ID } from './store.ts';
+import { checkInput, checkText, load, pickVersion, readJson, SLUG, ToolError, VERSION_ID } from './store.ts';
 import { aliasClashes, printedPartProblem, sha256Of } from './validate.ts';
 
 export type { PageRow };
@@ -19,15 +20,37 @@ const PRINTED = 'Printed';
 const NOTES_FILE = /^notes\/[A-Za-z0-9][A-Za-z0-9._-]*\.md$/;
 const ROW_KEYS = ['row', 'part', 'quantity', 'supplier', 'link', 'owned'];
 
+function picturesFor(root: string, blueprint: string, version: string): Pick<PageData, 'pictures' | 'picturesProblem'> {
+  const { pictures, problems } = picturesOf(root, blueprint, `v${version}`);
+  return {
+    pictures: pictures.map(({ file, text }): PagePicture => ({
+      src: `/api/blueprints/${blueprint}/${version}/images/${file}`,
+      text,
+    })),
+    ...(problems.length > 0 && { picturesProblem: problems.join('\n') }),
+  };
+}
+
+// A design with no version yet has no picture either.
+function firstPicture(root: string, blueprint: string): string | undefined {
+  try {
+    return picturesFor(root, blueprint, pickVersion(root, blueprint, undefined)).pictures[0]?.src;
+  } catch (error) {
+    if (error instanceof ToolError) return undefined;
+    throw error;
+  }
+}
+
 export function listBlueprints(root: string): BlueprintLink[] {
   const base = join(root, 'blueprints');
   if (!existsSync(base)) return [];
   return readdirSync(base, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && existsSync(join(base, entry.name, 'blueprint.json')))
-    .map(({ name: folder }) => ({
-      blueprint: folder,
-      name: readJson(join(base, folder, 'blueprint.json'), parseBlueprint).name,
-    }))
+    .map(({ name: folder }): BlueprintLink => {
+      const { name } = readJson(join(base, folder, 'blueprint.json'), parseBlueprint);
+      const picture = firstPicture(root, folder);
+      return { blueprint: folder, name, ...(picture && { picture }) };
+    })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -94,6 +117,7 @@ export function openPage(root: string, id: string, wanted?: string): PageData {
     base,
     notes: notesFile ? readFileSync(notesFile, 'utf8') : (meta.notes ?? ''),
     rows,
+    ...picturesFor(root, blueprint.id, version),
     ...drawingOf(root, blueprint.id, version),
     ...(warnings.length > 0 && { notices: warnings.map(repair) }),
   };

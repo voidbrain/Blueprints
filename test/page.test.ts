@@ -61,6 +61,28 @@ function dataFolder(
   const read = (name: string) => JSON.parse(readFileSync(join(root, 'blueprints/trail-rover/v2', name), 'utf8'));
   return { root, read };
 }
+// The service over a folder; node:http, because fetch sets Host itself and tidies a path with dots.
+async function serve(t: TestContext, root: string) {
+  const web = join(root, 'web');
+  mkdirSync(web);
+  writeFileSync(join(web, 'index.html'), '<title>Blueprints</title>');
+  const server = pageServer(root, web);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const { port } = server.address() as AddressInfo;
+  return (method: string, path: string, headers: Record<string, string> = {}) =>
+    new Promise<{ status: number; headers: IncomingMessage['headers']; body: Buffer }>((resolve, reject) => {
+      const r = request({ port, host: '127.0.0.1', method, path, headers }, (response) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('end', () =>
+          resolve({ status: response.statusCode ?? 0, headers: response.headers, body: Buffer.concat(chunks) }),
+        );
+      });
+      r.on('error', reject);
+      r.end();
+    });
+}
 const row = (over: Partial<PageRow>): PageRow => ({
   row: null,
   part: 'M3 screw',
@@ -480,6 +502,124 @@ test('the page has the drawing, says why a wrong one is missing, and still opens
   assert.match(page.drawingProblem ?? '', /^invalid data file blueprints.*unknown pad "x.y"/);
   const { version, base, notes, rows } = page;
   assert.equal(savePage(root, 'trail-rover', { version, base, notes: `${notes}!`, rows }).notes, '!');
+});
+
+// The first bytes of a picture of each kind; the rest is invented.
+const PICTURE = {
+  png: Buffer.from('89504e470d0a1a0a00', 'hex'),
+  jpg: Buffer.from('ffd8ffe000', 'hex'),
+  webp: Buffer.from('RIFF0000WEBPVP8 '),
+};
+type Listed = { file: string; text: string };
+function putPictures(root: string, images: Listed[], files: Record<string, Buffer>) {
+  const folder = join(root, 'blueprints/trail-rover/v2/images');
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, 'images.json'), JSON.stringify({ schema: 1, images }));
+  for (const [name, bytes] of Object.entries(files)) writeFileSync(join(folder, name), bytes);
+  return folder;
+}
+const front = { file: 'front.png', text: 'The rover from the front' };
+const side = { file: 'side.jpg', text: 'The rover from the side' };
+const at = (file: string) => `/api/blueprints/trail-rover/2/images/${file}`;
+
+test('the page and the list have the pictures the version names, in its order (F-031-T01)', (t) => {
+  const { root } = dataFolder(t);
+  assert.deepEqual(openPage(root, 'trail-rover').pictures, []);
+  assert.equal('picture' in listBlueprints(root)[0]!, false);
+
+  const folder = putPictures(root, [side, front], { 'side.jpg': PICTURE.jpg, 'front.png': PICTURE.png });
+  const page = openPage(root, 'trail-rover');
+  assert.deepEqual(page.pictures, [
+    { src: at('side.jpg'), text: side.text },
+    { src: at('front.png'), text: front.text },
+  ]);
+  assert.equal('picturesProblem' in page, false);
+  assert.deepEqual(listBlueprints(root), [{ blueprint: 'trail-rover', name: 'Trail rover', picture: at('side.jpg') }]);
+  const { version, base, notes, rows } = page;
+  assert.deepEqual(savePage(root, 'trail-rover', { version, base, notes, rows }).pictures, page.pictures);
+
+  // One that is gone is named and the others stay; a broken list closes nothing else.
+  rmSync(join(folder, 'side.jpg'));
+  const less = openPage(root, 'trail-rover');
+  assert.deepEqual(less.pictures, [{ src: at('front.png'), text: front.text }]);
+  assert.match(less.picturesProblem ?? '', /side\.jpg/);
+  writeFileSync(join(folder, 'images.json'), '{');
+  const broken = openPage(root, 'trail-rover');
+  assert.deepEqual(broken.pictures, []);
+  assert.match(broken.picturesProblem ?? '', /not valid JSON/);
+  assert.equal(broken.picturesProblem?.includes(root), false);
+  assert.equal(broken.rows.length, 4);
+  assert.equal(listBlueprints(root).length, 1);
+
+  // A design with no version yet stays in the list.
+  mkdirSync(join(root, 'blueprints/new-idea'));
+  writeFileSync(
+    join(root, 'blueprints/new-idea/blueprint.json'),
+    JSON.stringify({ schema: 1, id: 'new-idea', name: 'New idea' }),
+  );
+  assert.deepEqual(listBlueprints(root)[0], { blueprint: 'new-idea', name: 'New idea' });
+});
+
+test("the service answers a version's own pictures and nothing else beside them (F-031-T01)", async (t) => {
+  const { root } = dataFolder(t);
+  const third = { file: 'top.webp', text: 'From above' };
+  const linked = { file: 'linked.png', text: 'A link' };
+  const folder = putPictures(root, [front, side, third, linked], {
+    'front.png': PICTURE.png,
+    'side.jpg': PICTURE.jpg,
+    'top.webp': PICTURE.webp,
+    'unlisted.png': PICTURE.png,
+  });
+  const outside = mkdtempSync(join(tmpdir(), 'blueprint outside '));
+  t.after(() => rmSync(outside, { recursive: true, force: true }));
+  writeFileSync(join(outside, 'front.png'), PICTURE.png);
+  writeFileSync(join(outside, 'images.json'), JSON.stringify({ schema: 1, images: [front] }));
+  symlinkSync(join(outside, 'front.png'), join(folder, 'linked.png'));
+  // A whole version that is a link to pictures elsewhere.
+  mkdirSync(join(root, 'blueprints/trail-rover/v1'));
+  symlinkSync(outside, join(root, 'blueprints/trail-rover/v1/images'));
+  const ask = await serve(t, root);
+
+  for (const [file, type, bytes] of [
+    ['front.png', 'image/png', PICTURE.png],
+    ['side.jpg', 'image/jpeg', PICTURE.jpg],
+    ['top.webp', 'image/webp', PICTURE.webp],
+  ] as const) {
+    const { status, headers, body } = await ask('GET', at(file));
+    assert.deepEqual([status, headers['content-type'], body], [200, type, bytes], file);
+    assert.equal(headers['x-content-type-options'], 'nosniff');
+  }
+  const refused = [
+    'unlisted.png',
+    'linked.png',
+    'images.json',
+    'no-such.png',
+    'FRONT.png',
+    '',
+    '../bom.json',
+    '..%2fbom.json',
+    '%2e%2e/bom.json',
+    '..\\bom.json',
+    'front.png/../../bom.json',
+    'front.png%00',
+    '%ff',
+  ].map(at);
+  refused.push(
+    '/api/blueprints/trail-rover/1/images/front.png',
+    '/api/blueprints/trail-rover/9/images/front.png',
+    '/api/blueprints/no-such/2/images/front.png',
+    '/api/blueprints/../blueprints/trail-rover/2/images/front.png',
+    '/api/blueprints/trail-rover/../v2/images/front.png',
+    '/api/blueprints/trail-rover/2/images//front.png',
+  );
+  for (const path of refused) {
+    const { status, body } = await ask('GET', path);
+    assert.equal(status, 404, path);
+    assert.equal(String(body).includes(root), false, path);
+  }
+  assert.equal((await ask('PUT', at('front.png'))).status, 405);
+  assert.equal((await ask('GET', at('front.png'), { host: 'evil.example' })).status, 403);
+  assert.equal((await ask('GET', at('front.png'), { 'sec-fetch-site': 'cross-site' })).status, 403);
 });
 
 test("notes that name a file in the version's notes folder are read from it and saved into it (B-017)", (t) => {

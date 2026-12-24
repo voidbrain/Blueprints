@@ -1,6 +1,6 @@
 // Validator for a data folder (F-001-T03). Layout under the root:
 //   blueprints/<id>/blueprint.json
-//   blueprints/<id>/<version>/version.json and bom.json (wiring.json, layout.json and aero/ optional)
+//   blueprints/<id>/<version>/version.json and bom.json (wiring.json, layout.json, aero/ and images/ optional)
 //   parts/<id>/part.json            (one library for every blueprint)
 //   machines/<id>/machine.json, tools/<id>/tool.json, workflows/<id>/workflow.json   (milling profiles)
 import { createHash } from 'node:crypto';
@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { checkAero } from './aero.ts';
+import { picturesOf } from './pictures.ts';
 
 import {
   parseBlueprint,
@@ -217,6 +218,8 @@ export function validateFolder(root: string): Problems {
       }
       // F-007-T02: the aero results note must come from the current aero/ files.
       problems.push(...checkAero(dir, `blueprints/${id}/${versionDir}`));
+      // F-031-T01: images/ holds the pictures images.json names, and no others.
+      problems.push(...picturesOf(root, id, versionDir).problems);
       // Q2: a frozen version rejects any change to its BOM.
       if (version.value?.status === 'frozen' && bom.bytes) {
         if (sha256Of(bom.bytes) !== version.value.bomSha256) {

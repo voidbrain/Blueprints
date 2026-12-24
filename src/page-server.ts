@@ -8,7 +8,8 @@ import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
 
 import { listBlueprints, openPage, savePage } from './page.ts';
-import { ToolError } from './store.ts';
+import { picturesOf } from './pictures.ts';
+import { SLUG, ToolError, VERSION_ID } from './store.ts';
 
 const HOST = /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 const MAX_BODY = 1024 * 1024;
@@ -18,6 +19,7 @@ const TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
 };
 const API = '/api/blueprints';
+const PICTURE = /^\/api\/blueprints\/([^/]+)\/([^/]+)\/images\/([^/]+)$/;
 
 class Refused extends Error {
   readonly status: number;
@@ -48,10 +50,17 @@ async function answer(root: string, request: IncomingMessage, path: string): Pro
   const { method } = request;
   if (path === API && method === 'GET') return listBlueprints(root);
   const id = path.startsWith(`${API}/`) ? path.slice(API.length + 1) : undefined;
-  if (id === undefined && path !== API) throw new Refused(404, 'not found');
+  if ((id === undefined && path !== API) || id?.includes('/')) throw new Refused(404, 'not found');
   if (id !== undefined && method === 'GET') return openPage(root, id);
   if (id !== undefined && method === 'PUT') return savePage(root, id, await bodyOf(request));
   throw new Refused(405, 'not allowed');
+}
+
+// A picture of the version, or undefined: the name asked is only compared with the version's own pictures.
+function pictureAt(root: string, path: string) {
+  const [, id = '', version = '', name] = PICTURE.exec(path) ?? [];
+  if (!SLUG.test(id) || !VERSION_ID.test(version)) return undefined;
+  return picturesOf(root, id, `v${version}`).pictures.find(({ file }) => file === name);
 }
 
 // A file of the built page; any other path is a route of the page, so it gets index.html.
@@ -107,6 +116,11 @@ export function pageServer(root: string, webFolder: string, version = '0.0.0'): 
         return json(200, {});
       }
       if (path.startsWith('/api/')) {
+        const picture = pictureAt(root, path);
+        if (picture) {
+          if (request.method !== 'GET') throw new Refused(405, 'not allowed');
+          return send(200, picture.type, readFileSync(picture.path));
+        }
         const save = request.method === 'PUT' ? 1 : 0;
         saving += save;
         try {

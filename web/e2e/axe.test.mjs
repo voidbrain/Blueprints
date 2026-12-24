@@ -74,10 +74,37 @@ before(async () => {
   put('toy-quad', 'Toy quad R1', { status: 'draft', notes });
   writeFileSync(versionFile('toy-quad', 'wiring.json'), JSON.stringify(toyWiring()));
   writeFileSync(versionFile('toy-quad', 'layout.json'), JSON.stringify(toyLayout));
+  browser = await chromium.launch({ channel: 'chrome' });
+  // Invented pictures: a plain toy drawn here, so no picture is kept in Git.
+  const canvas = await browser.newPage();
+  const drawn = await canvas.evaluate(() =>
+    [1, 2, 3].map((n) => {
+      const c = Object.assign(document.createElement('canvas'), { width: 1200, height: 800 });
+      const g = c.getContext('2d');
+      g.fillStyle = '#dfe6ec';
+      g.fillRect(0, 0, 1200, 800);
+      g.fillStyle = ['#c0603a', '#3a7ac0', '#5a9a4a'][n - 1];
+      g.fillRect(300, 280 + 40 * n, 600, 180);
+      g.fillStyle = '#333';
+      for (let i = 0; i <= n; i++) {
+        g.beginPath();
+        g.arc(360 + (480 / n) * i, 480 + 40 * n, 70, 0, 7);
+        g.fill();
+      }
+      return c.toDataURL('image/png').split(',')[1];
+    }),
+  );
+  await canvas.close();
+  const names = ['front', 'side', 'top'];
+  mkdirSync(versionFile('trail-rover', 'images'));
+  drawn.forEach((data, i) =>
+    writeFileSync(versionFile('trail-rover', `images/${names[i]}.png`), Buffer.from(data, 'base64')),
+  );
+  const images = names.map((name) => ({ file: `${name}.png`, text: `The toy rover, ${name} view` }));
+  writeFileSync(versionFile('trail-rover', 'images/images.json'), JSON.stringify({ schema: 1, images }));
   server = pageServer(root, WEB);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   origin = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch({ channel: 'chrome' });
 });
 
 after(async () => {
@@ -100,6 +127,46 @@ test('@axe every main route passes axe', async () => {
   if (text) process.stdout.write(text + '\n');
   assert.equal(failed, false, text);
 });
+
+// F-031-T01: from images.json to the picture on the screen, on a wide screen and a phone, in both looks.
+for (const width of [1440, 390]) {
+  test(`the pictures show in the list and on the page, and open large, at ${width} px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const drawn = (selector) =>
+      page.waitForFunction((s) => {
+        const img = document.querySelector(s);
+        return img?.complete && img.naturalWidth === 1200 && img.getBoundingClientRect().width > 0;
+      }, selector);
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    await page.goto(`${origin}/`);
+    await drawn('.page-list img');
+    await page.getByRole('link', { name: 'Trail rover R2' }).click();
+    await drawn('figure img');
+    assert.equal(await fits(), true);
+    const open = page.getByRole('button', { name: 'Open larger: The toy rover, side view' });
+    await open.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'The toy rover, side view' });
+    await dialog.waitFor();
+    await drawn('dialog[open] img');
+    const box = await dialog.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= 900, JSON.stringify(box));
+    for (const mode of ['light', 'dark']) {
+      await page.evaluate((m) => document.documentElement.setAttribute('data-bx-mode', m), mode);
+      const results = await axeRoutes(['/b/trail-rover'], {
+        open: async () => {},
+        evaluate: (expression) => page.evaluate(expression),
+      });
+      const { failed, text } = axeReport(results);
+      assert.equal(failed, false, `${mode}: ${text}`);
+    }
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    assert.equal(await open.evaluate((button) => button === document.activeElement), true);
+    await page.goto(`${origin}/b/toy-quad`);
+    await page.getByText('No pictures of this version yet.').waitFor();
+    await page.close();
+  });
+}
 
 test('rows pasted from a spreadsheet and the notes are saved in the files', async () => {
   const page = await browser.newPage();
