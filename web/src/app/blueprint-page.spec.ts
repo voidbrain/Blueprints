@@ -16,6 +16,7 @@ const PAGE: PageData = {
   base: 'sha256:invented',
   notes: '# Build order',
   pictures: [],
+  models: [],
   rows: [{ row: 0, part: 'Gear motor', quantity: 4, supplier: 'Example Motors', link: '', owned: 4 }],
 };
 const URL = '/api/blueprints/trail-rover';
@@ -102,6 +103,15 @@ describe('BlueprintPage', () => {
     expect(locked.textContent).toContain('draft.md cannot be read.');
     expect(locked.querySelector('textarea')).toBeNull();
     expect(button(locked, 'Save')).toBeDefined();
+  });
+
+  it('lists the printed parts that open in 3D, and says when there are none', async () => {
+    const none: HTMLElement = (await open(PAGE)).nativeElement;
+    expect(none.textContent).toContain('No printed parts to show in 3D.');
+    const models = [{ part: 'arm@1', name: 'Arm', files: [{ name: 'arm.stl', src: '/models/a' }] }];
+    const some: HTMLElement = (await open({ ...PAGE, models })).nativeElement;
+    expect(some.querySelector('bp-part-models')?.textContent).toContain('Arm');
+    expect(some.textContent).not.toContain('No printed parts');
   });
 
   it('shows the parts list and the notes, and saves both', async () => {

@@ -1,15 +1,19 @@
 // The blueprint page's local service (F-004-T01): the built page (web/) and its data over HTTP, for this Mac only. It
 // listens on the loopback address, answers only a loopback Host (a DNS-rebinding page comes under its own name), and
 // takes a save only from its own page. F-028-T01: it also answers how it is (`/app/health`), and it is the program of the
-// installed app (app-install.ts), which names its folders and port in BLUEPRINTS_DATA, _PAGE and _PORT.
+// installed app (app-install.ts), which names its folders and port in BLUEPRINTS_DATA, _PAGE and _PORT. The 3D files come from BLUEPRINTS_FILES, else from the
+// Mac files folder where the README puts it.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { homedir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 
+import { modelsOf, openStored } from './models.ts';
 import { listBlueprints, openPage, savePage } from './page.ts';
 import { picturesOf } from './pictures.ts';
-import { SLUG, ToolError, VERSION_ID } from './store.ts';
+import { load, SLUG, ToolError, VERSION_ID } from './store.ts';
 
 const HOST = /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 const MAX_BODY = 1024 * 1024;
@@ -19,6 +23,7 @@ const TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
 };
 const API = '/api/blueprints';
+const MODEL = /^\/api\/blueprints\/([^/]+)\/([^/]+)\/models\/([0-9a-f]{64})$/;
 const PICTURE = /^\/api\/blueprints\/([^/]+)\/([^/]+)\/images\/([^/]+)$/;
 
 class Refused extends Error {
@@ -46,13 +51,18 @@ async function bodyOf(request: IncomingMessage): Promise<unknown> {
   }
 }
 
-async function answer(root: string, request: IncomingMessage, path: string): Promise<unknown> {
+async function answer(
+  root: string,
+  filesRoot: string | undefined,
+  request: IncomingMessage,
+  path: string,
+): Promise<unknown> {
   const { method } = request;
   if (path === API && method === 'GET') return listBlueprints(root);
   const id = path.startsWith(`${API}/`) ? path.slice(API.length + 1) : undefined;
   if ((id === undefined && path !== API) || id?.includes('/')) throw new Refused(404, 'not found');
-  if (id !== undefined && method === 'GET') return openPage(root, id);
-  if (id !== undefined && method === 'PUT') return savePage(root, id, await bodyOf(request));
+  if (id !== undefined && method === 'GET') return openPage(root, id, undefined, filesRoot);
+  if (id !== undefined && method === 'PUT') return savePage(root, id, await bodyOf(request), filesRoot);
   throw new Refused(405, 'not allowed');
 }
 
@@ -61,6 +71,16 @@ function pictureAt(root: string, path: string) {
   const [, id = '', version = '', name] = PICTURE.exec(path) ?? [];
   if (!SLUG.test(id) || !VERSION_ID.test(version)) return undefined;
   return picturesOf(root, id, `v${version}`).pictures.find(({ file }) => file === name);
+}
+
+// A 3D file of one of the version's printed parts, or undefined: the hash asked is only compared with theirs.
+function modelAt(root: string, filesRoot: string | undefined, path: string) {
+  const [, id = '', version = '', hex] = MODEL.exec(path) ?? [];
+  if (!SLUG.test(id) || !VERSION_ID.test(version)) return undefined;
+  const { bom, parts } = load(root, id, version);
+  return modelsOf(bom.rows, parts, filesRoot)
+    .flatMap(({ files }) => files)
+    .find(({ sha256 }) => sha256 === `sha256:${hex}`);
 }
 
 // A file of the built page; any other path is a route of the page, so it gets index.html.
@@ -75,21 +95,22 @@ function pageFile(web: string, path: string): string {
 }
 
 /** The service over the data folder `root` and the built page's folder `webFolder`; the caller listens and closes. */
-export function pageServer(root: string, webFolder: string, version = '0.0.0'): Server {
+export function pageServer(root: string, webFolder: string, version = '0.0.0', filesRoot?: string): Server {
   const web = resolve(webFolder);
   let lastUse = new Date();
   // Saves on their way in: what a stop would lose. Edits not saved yet stay in the open page, which can save them
   // once the service runs again.
   let saving = 0;
   return createServer((request, response) => {
+    const head = (type: string) => ({
+      'content-type': type,
+      'x-content-type-options': 'nosniff',
+      'cache-control': 'no-store',
+      // In a hidden frame the page would ping as itself and never stop.
+      'content-security-policy': "frame-ancestors 'none'",
+    });
     const send = (status: number, type: string, body: string | Buffer) => {
-      response.writeHead(status, {
-        'content-type': type,
-        'x-content-type-options': 'nosniff',
-        'cache-control': 'no-store',
-        // In a hidden frame the page would ping as itself and never stop.
-        'content-security-policy': "frame-ancestors 'none'",
-      });
+      response.writeHead(status, head(type));
       response.end(body);
     };
     const json = (status: number, value: unknown) =>
@@ -121,10 +142,25 @@ export function pageServer(root: string, webFolder: string, version = '0.0.0'): 
           if (request.method !== 'GET') throw new Refused(405, 'not allowed');
           return send(200, picture.type, readFileSync(picture.path));
         }
+        const model = modelAt(root, filesRoot, path);
+        if (model) {
+          if (request.method !== 'GET') throw new Refused(405, 'not allowed');
+          if (!model.path) throw new Refused(404, `${model.name} is not in the files folder.`);
+          const stored = await openStored(model.path, model.sha256);
+          if (!stored) {
+            throw new Refused(
+              409,
+              `${model.name} is damaged: the files folder no longer holds the file that was stored.`,
+            );
+          }
+          response.writeHead(200, { ...head(model.type), 'content-length': stored.size });
+          // The page closed or opened another part: nobody waits for the rest.
+          return pipeline(stored.file.createReadStream({ start: 0 }), response).catch(() => response.destroy());
+        }
         const save = request.method === 'PUT' ? 1 : 0;
         saving += save;
         try {
-          return json(200, await answer(root, request, path));
+          return json(200, await answer(root, filesRoot, request, path));
         } finally {
           saving -= save;
         }
@@ -144,6 +180,7 @@ export function pageServer(root: string, webFolder: string, version = '0.0.0'): 
 
 if (import.meta.main) {
   const { BLUEPRINTS_DATA, BLUEPRINTS_PAGE, BLUEPRINTS_PORT = '4340' } = process.env;
+  const { BLUEPRINTS_FILES = join(homedir(), 'NERV-files/blueprints') } = process.env;
   const [root = BLUEPRINTS_DATA, port = BLUEPRINTS_PORT] = process.argv.slice(2);
   const web = BLUEPRINTS_PAGE ?? join(import.meta.dirname, '../dist/web/browser');
   if (!root || !existsSync(join(root, 'blueprints')) || !/^\d+$/.test(port)) {
@@ -157,7 +194,7 @@ if (import.meta.main) {
   // Only an installed copy has this file.
   const app = join(import.meta.dirname, '../app.json');
   const { version } = (existsSync(app) ? JSON.parse(readFileSync(app, 'utf8')) : {}) as { version?: string };
-  const server = pageServer(root, web, version);
+  const server = pageServer(root, web, version, BLUEPRINTS_FILES);
   server.listen(Number(port), '127.0.0.1', () => {
     process.stdout.write(`Blueprints on http://127.0.0.1:${(server.address() as AddressInfo).port}\n`);
   });

@@ -31,6 +31,8 @@ export type PageData = {
   pictures: PagePicture[];
   // Why some of them, or all, cannot be shown.
   picturesProblem?: string;
+  // The printed parts of the saved list, each once (F-031-T02).
+  models: PageModel[];
   // What the owner has to do, one sentence each: two parts one word names, or what a save changed.
   notices?: string[];
   // The version's wiring.json and layout.json, when it has them (F-005-T02).
@@ -40,6 +42,8 @@ export type PageData = {
 };
 /** `src` is the picture's address at this service; `text` says what it shows. */
 export type PagePicture = { src: string; text: string };
+/** A printed part and its 3D files; `problem` says which are missing. `src` is a file's address at this service. */
+export type PageModel = { part: string; name: string; files: { name: string; src: string }[]; problem?: string };
 export type PageDrawing = {
   parts: { id: string; name: string; pads: { id: string; label: string }[] }[];
   // `from` and `to` are `<part id>.<pad id>`.

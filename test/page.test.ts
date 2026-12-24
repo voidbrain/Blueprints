@@ -62,11 +62,11 @@ function dataFolder(
   return { root, read };
 }
 // The service over a folder; node:http, because fetch sets Host itself and tidies a path with dots.
-async function serve(t: TestContext, root: string) {
+async function serve(t: TestContext, root: string, filesRoot?: string) {
   const web = join(root, 'web');
   mkdirSync(web);
   writeFileSync(join(web, 'index.html'), '<title>Blueprints</title>');
-  const server = pageServer(root, web);
+  const server = pageServer(root, web, '0.0.0', filesRoot);
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
   const { port } = server.address() as AddressInfo;
@@ -748,4 +748,112 @@ test('a notes file that cannot be read stops only the notes, and a save leaves i
     }
     if (name === 'not UTF-8 text') assert.deepEqual(readFileSync(file), latin);
   }
+});
+
+// F-031-T02: a printed part's 3D files, from the Mac files folder.
+const hashOf = (text: string | Buffer) => sha256Of(Buffer.from(text));
+function filesFolder(t: TestContext, stored: Record<string, string | Buffer>) {
+  const filesRoot = mkdtempSync(join(tmpdir(), 'blueprint files '));
+  t.after(() => rmSync(filesRoot, { recursive: true, force: true }));
+  for (const [ext, bytes] of Object.entries(stored)) {
+    writeFileSync(join(filesRoot, `${hashOf(bytes).slice(7)}.${ext}`), bytes);
+  }
+  return filesRoot;
+}
+function putPart(root: string, id: string, name: string, files: { sha256: string; name: string }[]) {
+  mkdirSync(join(root, 'parts', id), { recursive: true });
+  const part = { schema: 1, id, name, revisions: [{ revision: 1, files }] };
+  writeFileSync(join(root, 'parts', id, 'part.json'), JSON.stringify(part));
+}
+const putRows = (root: string, ...parts: string[]) =>
+  writeFileSync(
+    join(root, 'blueprints/trail-rover/v2/bom.json'),
+    JSON.stringify({ schema: 1, rows: parts.map((part) => ({ kind: 'printed', part, qty: 1 })) }),
+  );
+const modelAt = (sha256: string) => `/api/blueprints/trail-rover/2/models/${sha256.slice(7)}`;
+
+test("the page names each printed part's 3D files, or says why there are none (F-031-T02)", (t) => {
+  const { root } = dataFolder(t);
+  const filesRoot = filesFolder(t, { stl: 'solid plate', '3mf': 'zip arm', glb: 'glTF arm' });
+  const [stl, threeMf] = [hashOf('solid plate'), hashOf('zip arm')];
+  putPart(root, 'frame-plate', 'Frame plate', [
+    { sha256: threeMf, name: 'plate.3mf' },
+    { sha256: stl, name: 'Plate.STL' },
+  ]);
+  putPart(root, 'arm', 'Arm', [{ sha256: threeMf, name: 'arm.3mf' }]);
+  putPart(root, 'foot', 'Foot', [{ sha256: hashOf('pages'), name: 'foot.pdf' }]);
+  putPart(root, 'cover', 'Cover', [{ sha256: HASH, name: 'cover.stl' }]);
+  putRows(root, 'frame-plate@1', 'arm@1', 'foot@1', 'cover@1', 'arm@1');
+  const page = openPage(root, 'trail-rover', undefined, filesRoot);
+  // The STL when there is one: a 3MF beside it is the same part.
+  assert.deepEqual(page.models, [
+    { part: 'frame-plate@1', name: 'Frame plate', files: [{ name: 'Plate.STL', src: modelAt(stl) }] },
+    { part: 'arm@1', name: 'Arm', files: [{ name: 'arm.3mf', src: modelAt(threeMf) }] },
+    { part: 'foot@1', name: 'Foot', files: [], problem: 'No 3D file is stored for this part.' },
+    { part: 'cover@1', name: 'Cover', files: [], problem: 'cover.stl is not in the files folder.' },
+  ]);
+  const { version, base, notes, rows } = page;
+  const saved = savePage(root, 'trail-rover', { version, base, notes, rows: rows.slice(0, 1) }, filesRoot);
+  assert.deepEqual(saved.models, page.models.slice(0, 1));
+  // No files folder on this Mac: every part says so, and the page opens.
+  const none = openPage(root, 'trail-rover', undefined, join(root, 'no-such'));
+  assert.equal(none.models[0]?.problem, 'Plate.STL is not in the files folder.');
+});
+
+test("the service answers the 3D files of the version's own parts, whole and undamaged, and no other (F-031-T02)", async (t) => {
+  const { root } = dataFolder(t);
+  const big = Buffer.alloc(9 * 1024 * 1024, 'invented triangles ');
+  const filesRoot = filesFolder(t, { stl: big, '3mf': 'another design', pdf: 'pages', glb: 'glTF' });
+  const [stl, other, pdf] = [hashOf(big), hashOf('another design'), hashOf('pages')];
+  const [damaged, linked, gone] = [hashOf('before'), hashOf('linked'), hashOf('gone')];
+  writeFileSync(join(filesRoot, `${damaged.slice(7)}.stl`), 'after');
+  writeFileSync(join(root, 'outside.stl'), 'linked');
+  symlinkSync(join(root, 'outside.stl'), join(filesRoot, `${linked.slice(7)}.stl`));
+  writeFileSync(join(filesRoot, 'readme.stl'), 'not stored by hash');
+  putPart(root, 'frame-plate', 'Frame plate', [
+    { sha256: stl, name: 'plate.stl' },
+    { sha256: damaged, name: 'worn.stl' },
+    { sha256: linked, name: 'linked.stl' },
+    { sha256: gone, name: 'gone.stl' },
+    { sha256: pdf, name: 'plate.pdf' },
+  ]);
+  putPart(root, 'elsewhere', 'Of another design', [{ sha256: other, name: 'other.3mf' }]);
+  putRows(root, 'frame-plate@1');
+  const ask = await serve(t, root, filesRoot);
+
+  const { status, headers, body } = await ask('GET', modelAt(stl));
+  assert.deepEqual(
+    [status, headers['content-type'], headers['content-length']],
+    [200, 'model/stl', String(big.length)],
+  );
+  assert.equal(headers['x-content-type-options'], 'nosniff');
+  assert.ok(body.equals(big));
+
+  const said = async (path: string) => {
+    const reply = await ask('GET', path);
+    assert.equal(String(reply.body).includes(filesRoot), false, path);
+    return [reply.status, JSON.parse(String(reply.body)).error];
+  };
+  assert.deepEqual(await said(modelAt(damaged)), [
+    409,
+    'worn.stl is damaged: the files folder no longer holds the file that was stored.',
+  ]);
+  assert.deepEqual(await said(modelAt(gone)), [404, 'gone.stl is not in the files folder.']);
+  assert.deepEqual(await said(modelAt(linked)), [404, 'linked.stl is not in the files folder.']);
+  for (const path of [
+    modelAt(other),
+    modelAt(pdf),
+    `${modelAt(stl)}.stl`,
+    `${modelAt(stl)}/`,
+    modelAt(stl).toUpperCase().replace('/API/BLUEPRINTS/TRAIL-ROVER/2/MODELS', '/api/blueprints/trail-rover/2/models'),
+    '/api/blueprints/trail-rover/2/models/readme.stl',
+    '/api/blueprints/trail-rover/2/models/..%2foutside.stl',
+    '/api/blueprints/trail-rover/2/models/../../../outside.stl',
+    '/api/blueprints/trail-rover/2/models/',
+  ]) {
+    assert.deepEqual(await said(path), [404, 'not found'], path);
+  }
+  assert.equal((await ask('PUT', modelAt(stl))).status, 405);
+  assert.equal((await ask('GET', modelAt(stl), { host: 'evil.example' })).status, 403);
+  assert.equal((await ask('GET', modelAt(stl), { 'sec-fetch-site': 'cross-site' })).status, 403);
 });

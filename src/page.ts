@@ -6,7 +6,8 @@ import { dirname, join, sep } from 'node:path';
 
 import { writeAtomic } from './atomic.ts';
 import { blueprintDrawing } from './drawing.ts';
-import type { BlueprintLink, PageData, PagePicture, PageRow } from './page-types.ts';
+import { modelsOf, type PartModels } from './models.ts';
+import type { BlueprintLink, PageData, PageModel, PagePicture, PageRow } from './page-types.ts';
 import { picturesOf } from './pictures.ts';
 import { isHttpLink, PART_REF } from './refs.ts';
 import { parseBlueprint, parseBom, parsePart, splitPartRef, type BomRow, type Part } from './schemas.ts';
@@ -28,6 +29,19 @@ function picturesFor(root: string, blueprint: string, version: string): Pick<Pag
       text,
     })),
     ...(problems.length > 0 && { picturesProblem: problems.join('\n') }),
+  };
+}
+
+function modelFor(at: string, { part, name, files }: PartModels): PageModel {
+  const missing = files.filter((file) => !file.path).map((file) => `${file.name} is not in the files folder.`);
+  const problem = files.length === 0 ? 'No 3D file is stored for this part.' : missing.join(' ');
+  return {
+    part,
+    name,
+    files: files
+      .filter((file) => file.path)
+      .map((file) => ({ name: file.name, src: `${at}/models/${file.sha256.slice('sha256:'.length)}` })),
+    ...(problem && { problem }),
   };
 }
 
@@ -118,7 +132,7 @@ function drawingOf(root: string, blueprint: string, version: string): Pick<PageD
   }
 }
 
-export function openPage(root: string, id: string, wanted?: string): PageData {
+export function openPage(root: string, id: string, wanted?: string, filesRoot?: string): PageData {
   const blueprintId = checkText({ blueprint: id }, 'blueprint', SLUG);
   const { blueprint, meta, bom, parts, version, warnings } = load(root, blueprintId, wanted);
   const { base, saved, notes } = filesOf(root, blueprint.id, version, meta.notes);
@@ -149,6 +163,9 @@ export function openPage(root: string, id: string, wanted?: string): PageData {
     ...(notes.locked && { notesLocked: notes.locked }),
     rows,
     ...picturesFor(root, blueprint.id, version),
+    models: modelsOf(bom.rows, parts, filesRoot).map((model) =>
+      modelFor(`/api/blueprints/${blueprint.id}/${version}`, model),
+    ),
     ...drawingOf(root, blueprint.id, version),
     ...(warnings.length > 0 && { notices: warnings.map(repair) }),
   };
@@ -169,7 +186,7 @@ function rowOf(input: unknown, saved: BomRow[], used: Set<number>): PageRow | un
 // What the page does not show of a saved row belongs to its part: a row renamed to another part leaves it behind.
 const samePart = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-export function savePage(root: string, id: string, input: unknown): PageData {
+export function savePage(root: string, id: string, input: unknown, filesRoot?: string): PageData {
   const args = checkInput(input, ['version', 'base', 'notes', 'rows']);
   const blueprintId = checkText({ blueprint: id }, 'blueprint', SLUG);
   const wanted = checkText(args, 'version', VERSION_ID);
@@ -270,5 +287,5 @@ export function savePage(root: string, id: string, input: unknown): PageData {
     process.stderr.write(`${String(error)}\n`);
     throw new ToolError('The files could not be written, so nothing was saved. Try again.');
   }
-  return { ...openPage(root, blueprint.id, version), ...(notices.length > 0 && { notices }) };
+  return { ...openPage(root, blueprint.id, version, filesRoot), ...(notices.length > 0 && { notices }) };
 }
