@@ -1,5 +1,7 @@
 import { type EditColumn, type EditRow, parsePastedRows } from '@voidbrain/bricks/components';
+import { type CostRow, isDay, PRICE_HELP, readPrice, SEEN_HELP } from '../../../src/costs';
 import type { PageRow } from '../../../src/page-types';
+import { PART_REF } from '../../../src/refs';
 
 // The parts list as Bricks' edit table holds it (F-004-T01): Owned is a tick box, as in the approved mock, with the
 // count it stands for beside it. The count is what is saved, and it changes only where the owner can see it.
@@ -16,6 +18,10 @@ export type PartsRow = {
   all?: boolean;
   // The count before the last tick, given back when it is undone.
   before?: number | null;
+  // What one piece costs, as typed (F-031-T03); none of the three until a price is written.
+  price?: string;
+  seen?: string;
+  checked?: boolean;
 };
 
 export const COLUMNS: EditColumn[] = [
@@ -25,10 +31,13 @@ export const COLUMNS: EditColumn[] = [
   { key: 'link', label: 'Link', type: 'link' },
   { key: 'owned', label: 'Owned', type: 'yes-no' },
   { key: 'count', label: 'Owned count', type: 'number' },
+  { key: 'price', label: 'Price', type: 'text' },
+  { key: 'seen', label: 'Price seen', type: 'text' },
+  { key: 'checked', label: 'Price checked', type: 'yes-no' },
 ];
-// What a paste brings: the columns up to Owned, which takes yes, no or a count.
-const PASTED: EditColumn[] = COLUMNS.slice(0, 5).map((column) =>
-  column.key === 'owned' ? { ...column, type: 'text' } : column,
+// What a paste brings: the columns up to Owned, which takes yes, no or a count, then the price's three, if any.
+const PASTED: EditColumn[] = COLUMNS.filter(({ key }) => key !== 'count').map((column) =>
+  column.type === 'yes-no' ? { ...column, type: 'text' } : column,
 );
 const HEADINGS = [
   ['part', 'parte', 'pezzo', 'componente'],
@@ -36,6 +45,9 @@ const HEADINGS = [
   ['supplier', 'fornitore'],
   ['link', 'url', 'collegamento'],
   ['owned', 'posseduto', 'posseduti'],
+  ['price', 'prezzo'],
+  ['price seen', 'seen', 'date', 'data'],
+  ['price checked', 'checked', 'verificato', 'controllato'],
 ];
 const YES = ['yes', 'true', 'sì', 'si', 'vero'];
 const NO = ['no', 'false', 'falso'];
@@ -60,6 +72,8 @@ function ticked(row: PartsRow, owned: boolean): PartsRow {
 export function edited(next: readonly EditRow[], old: readonly PartsRow[]): PartsRow[] {
   return (next as readonly PartsRow[]).map((row, i) => {
     const was = old[i];
+    // a price taken away takes its day and its tick with it
+    if (was?.price && row.price === '') row = { ...row, seen: '', checked: false };
     // a row added or removed changes no cell
     if (next.length !== old.length || !was || row === was) return row;
     if (row.owned !== was.owned) return ticked({ ...row, owned: was.owned }, row.owned);
@@ -78,20 +92,39 @@ function rejoined(rows: readonly PartsRow[], saved: readonly PageRow[], present:
     if (!back) return { ...row, row: null };
     used.add(back.row ?? null);
     const count = row.count ?? back.owned;
-    return { ...row, row: back.row ?? null, count, owned: row.owned || covers(count, row.quantity) };
+    const { price, seen, checked } = row.price ? row : back;
+    return { ...row, row: back.row ?? null, count, price, seen, checked, owned: row.owned || covers(count, row.quantity) };
   });
 }
 
 /** The rows as the service saves them. */
 export function toSave(rows: readonly PartsRow[], saved: readonly PageRow[]): PageRow[] {
-  return rejoined(rows, saved, rows).map(({ row = null, part, quantity, supplier, link, count }) => ({
+  return rejoined(rows, saved, rows).map(({ row = null, part, quantity, supplier, link, count, price, seen, checked }) => ({
     row,
     part,
     quantity,
     supplier,
     link,
     owned: count,
+    ...((price ?? seen ?? checked) !== undefined && { price: price ?? '', seen: seen ?? '', checked: checked ?? false }),
   }));
+}
+
+/** The bought rows for the totals; a price that cannot be read yet counts as none. */
+export function toCost(rows: readonly PartsRow[], fpvbuddy: readonly number[] = []): CostRow[] {
+  return rows
+    .filter(({ part }) => part.trim() !== '' && !PART_REF.test(part.trim()))
+    .map(({ row, part, quantity, count, price, seen, checked }) => {
+      const read = readPrice(price ?? '');
+      const day = seen?.trim() ?? '';
+      return {
+        name: part.trim(),
+        qty: quantity ?? 0,
+        owned: count ?? 0,
+        ...(read && isDay(day) && { price: { ...read, seen: day, basis: checked ? 'checked' : 'guess' } }),
+        elsewhere: fpvbuddy.includes(row ?? -1),
+      };
+    });
 }
 
 /** Rows copied from a spreadsheet, or every reason they cannot be added, by pasted line and column. */
@@ -110,7 +143,8 @@ export function pasted(
   const parsed = parsePastedRows(lines.join('\n'), PASTED);
   const errors = [...parsed.errors];
   const fresh = parsed.rows.map((cell, i) => {
-    const { part, quantity, supplier, link, owned: said } = cell as Omit<PartsRow, 'owned'> & { owned: string };
+    const { part, quantity, supplier, link, owned: said, ...cost } = cell as Omit<PartsRow, 'owned' | 'checked'> &
+      Record<'owned' | 'price' | 'seen' | 'checked', string>;
     if (quantity !== null && (!Number.isInteger(quantity) || quantity < 1)) {
       errors.push(`Row ${at[i]}, Qty: write a whole number, 1 or more`);
     }
@@ -119,7 +153,16 @@ export function pasted(
     if (word !== '' && count === null && !YES.includes(word) && !NO.includes(word)) {
       errors.push(`Row ${at[i]}, Owned: write yes, no or a whole number`);
     }
-    return { word, row: { row: null, part, quantity, supplier, link, owned: false, count } };
+    const { price, seen } = cost;
+    const checked = cost.checked.toLowerCase();
+    if (price !== '' && !readPrice(price)) errors.push(`Row ${at[i]}, Price: ${PRICE_HELP}`);
+    if (price === '' && (seen !== '' || YES.includes(checked))) errors.push(`Row ${at[i]}, Price: ${PRICE_HELP}`);
+    if (price !== '' && !isDay(seen)) errors.push(`Row ${at[i]}, Price seen: ${SEEN_HELP}`);
+    if (checked !== '' && !YES.includes(checked) && !NO.includes(checked)) {
+      errors.push(`Row ${at[i]}, Price checked: write yes or no`);
+    }
+    const priced = price !== '' && { price, seen, checked: YES.includes(checked) };
+    return { word, row: { row: null, part, quantity, supplier, link, owned: false, count, ...priced } };
   });
   if (errors.length > 0) return { rows: [], errors };
   const rows = rejoined(

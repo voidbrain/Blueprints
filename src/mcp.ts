@@ -24,7 +24,8 @@ const TARGET = {
 export const TOOLS = [
   {
     name: 'blueprint_lookup',
-    description: 'A blueprint version: its printed parts (count, material, positions) and bought parts.',
+    description:
+      'A blueprint version: its printed parts (count, material, positions) and bought parts, with what one piece costs when known. cost, when a price is known: totals per currency for all pieces and for those still to buy, and which parts have no price, a guessed one, one seen over 90 days ago, or belong to FPVBuddy.',
     inputSchema: {
       type: 'object',
       properties: TARGET,
@@ -35,7 +36,7 @@ export const TOOLS = [
   {
     name: 'bom_check',
     description:
-      "What a version's bought parts still lack: fpv and rc rows against FPVBuddy's spares, other rows against their owned count. Read-only; the answer carries the text of one inbox item when something is missing.",
+      "What a version's bought parts still lack: fpv and rc rows against FPVBuddy's spares, other rows against their owned count. A missing part has the price of one piece when known. Read-only; the answer carries the text of one inbox item when something is missing.",
     inputSchema: {
       type: 'object',
       properties: TARGET,

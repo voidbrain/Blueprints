@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { uploadFile } from '../src/files.ts';
+import type { BomCheckInfo } from '../src/bom.ts';
 import { handleMessage, TOOLS } from '../src/mcp.ts';
 import type { Part } from '../src/schemas.ts';
 import { MAX_FILE_BYTES, type BlueprintInfo, type PartFileInfo } from '../src/store.ts';
@@ -192,6 +193,35 @@ test('part_file returns the side and print profile, none and null when the data 
     const plain = (await call(root, 'part_file', { blueprint: 'toy-glider', part: 'tail-fin' })).structuredContent;
     assert.equal(plain.side, 'none');
     assert.equal(plain.printProfile, null, 'a revision without a profile');
+  });
+});
+
+test('blueprint_lookup and bom_check give prices, and the lookup what the version costs (F-031-T03)', async () => {
+  await withData(async (root) => {
+    const price = { amount: 4.25, currency: 'EUR', seen: '2020-01-01', basis: 'guess' };
+    write(root, 'blueprints/toy-glider/v1.10/bom.json', {
+      schema: 1,
+      rows: [
+        { kind: 'bought', model: 'Invented servo X1', qty: 2, owned: 1, price },
+        { kind: 'bought', model: 'Invented glue', qty: 1, owned: 1 },
+      ],
+    });
+    const out = (await call(root, 'blueprint_lookup', { blueprint: 'toy-glider' })).structuredContent;
+    assert.deepEqual(out.bought, [
+      { model: 'Invented servo X1', qty: 2, price },
+      { model: 'Invented glue', qty: 1 },
+    ]);
+    assert.deepEqual(out.cost, {
+      totals: [{ currency: 'EUR', all: 8.5, toBuy: 4.25 }],
+      withoutPrice: ['Invented glue'],
+      guesses: ['Invented servo X1'],
+      olderThan90Days: ['Invented servo X1'],
+      inFpvBuddy: [],
+    });
+    const check = await call(root, 'bom_check', { blueprint: 'toy-glider' });
+    assert.deepEqual((check.structuredContent as unknown as BomCheckInfo).missing, [
+      { model: 'Invented servo X1', need: 2, have: 1, source: 'owned', price },
+    ]);
   });
 });
 

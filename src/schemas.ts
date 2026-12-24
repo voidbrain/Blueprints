@@ -1,6 +1,7 @@
 // Schemas of the blueprint folder format (F-001-T03): each `parse*` checks one parsed JSON value
 // and returns the typed value or the list of problems, each prefixed with its JSON path.
 
+import { isDay, type Price } from './costs.ts';
 import { isHttpLink, PART_REF } from './refs.ts';
 
 export type Problems = string[];
@@ -29,6 +30,8 @@ export type BomRow =
       // Where the owner buys it, and the page it is sold on (F-004-T01).
       supplier?: string;
       link?: string;
+      // What one piece costs (F-031-T03); a part FPVBuddy counts has none here.
+      price?: Price;
     };
 export type Bom = { schema: 1; rows: BomRow[] };
 // A version's pictures (F-031-T01), the first one first; `text` says what a picture shows.
@@ -99,6 +102,7 @@ const ALIAS = /^\p{Ll}{1,20}$/u;
 // A file's plain name: no folder, no `..`.
 const FILE_NAME = /^(?!\.\.?$)[^/\\]+$/;
 const IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpe?g|webp)$/;
+const CURRENCY = /^[A-Z]{3}$/;
 const SHA256 = /^sha256:[0-9a-f]{64}$/;
 // A milled part's cut file is a DXF or an SVG.
 const CUT_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.(?:dxf|svg)$/i;
@@ -154,6 +158,31 @@ function checkQty(value: Obj, path: string, problems: Problems): void {
 function checkOwned(value: Obj, path: string, problems: Problems): void {
   if ('owned' in value && (!Number.isInteger(value.owned) || (value.owned as number) < 0)) {
     problems.push(`${path}owned: must be an integer of 0 or more`);
+  }
+}
+
+function checkPrice(row: Obj, path: string, problems: Problems): void {
+  if (!('price' in row)) return;
+  const { price } = row;
+  if (row.category === 'fpv' || row.category === 'rc') {
+    problems.push(`${path}price: only a row that is not "fpv" or "rc" has one`);
+  }
+  if (!isObject(price)) {
+    problems.push(`${path}price: must be an object`);
+    return;
+  }
+  const at = `${path}price.`;
+  checkKeys(price, at, ['amount', 'currency', 'seen', 'basis'], [], problems);
+  const { amount, seen, basis } = price;
+  if ('amount' in price && !(typeof amount === 'number' && amount >= 0 && Number(amount.toFixed(2)) === amount)) {
+    problems.push(`${at}amount: must be 0 or more, with at most 2 decimals`);
+  }
+  checkString(price, 'currency', at, problems, CURRENCY);
+  if ('seen' in price && !(typeof seen === 'string' && isDay(seen))) {
+    problems.push(`${at}seen: must be a day, such as 2026-12-24`);
+  }
+  if ('basis' in price && basis !== 'checked' && basis !== 'guess') {
+    problems.push(`${at}basis: must be "checked" or "guess"`);
   }
 }
 
@@ -251,7 +280,7 @@ export function parseBom(input: unknown): Result<Bom> {
           checkList(row, 'positions', path, problems);
           checkOwned(row, path, problems);
         } else if (row.kind === 'bought') {
-          checkKeys(row, path, ['kind', 'model', 'qty'], ['category', 'owned', 'supplier', 'link'], problems);
+          checkKeys(row, path, ['kind', 'model', 'qty'], ['category', 'owned', 'supplier', 'link', 'price'], problems);
           checkString(row, 'model', path, problems);
           checkQty(row, path, problems);
           if ('category' in row && !['fpv', 'rc', 'other'].includes(row.category as string)) {
@@ -265,6 +294,7 @@ export function parseBom(input: unknown): Result<Bom> {
           if ('link' in row && !(typeof row.link === 'string' && isHttpLink(row.link))) {
             problems.push(`${path}link: must be an http or https link`);
           }
+          checkPrice(row, path, problems);
         } else {
           problems.push(`${path}kind: must be "printed" or "bought"`);
         }

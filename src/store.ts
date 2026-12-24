@@ -3,8 +3,18 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { costOf, inFpvBuddy, type Cost, type Price } from './costs.ts';
 import { extOf } from './files.ts';
-import { parseBlueprint, parseBom, parsePart, parseVersion, splitPartRef, type Part, type Result } from './schemas.ts';
+import {
+  parseBlueprint,
+  parseBom,
+  parsePart,
+  parseVersion,
+  splitPartRef,
+  type Bom,
+  type Part,
+  type Result,
+} from './schemas.ts';
 import { aliasClashes } from './validate.ts';
 
 export class ToolError extends Error {}
@@ -29,7 +39,10 @@ export type BlueprintInfo = {
   status: string;
   positions: string[];
   printed: PartInfo[];
-  bought: { model: string; qty: number }[];
+  // `price` is what one piece costs, when the row says.
+  bought: { model: string; qty: number; price?: Price }[];
+  // Only when a row has a price (F-031-T03).
+  cost?: Cost;
   warnings?: string[];
 };
 export type FileInfo = { name: string; sha256: string; path: string; base64?: string };
@@ -143,6 +156,13 @@ function infoOf(parts: Map<string, Part>, ref: string, qty: number, positions: s
   };
 }
 
+const costRows = (bom: Bom) =>
+  bom.rows.flatMap((row) => {
+    if (row.kind === 'printed') return [];
+    const { model: name, qty, owned = 0, price, category } = row;
+    return [{ name, qty, owned, price, elsewhere: inFpvBuddy(category) }];
+  });
+
 export function blueprintLookup(root: string, input: unknown): BlueprintInfo {
   const args = checkInput(input, ['blueprint', 'version']);
   const { blueprint, meta, bom, parts, version, warnings } = load(
@@ -151,10 +171,10 @@ export function blueprintLookup(root: string, input: unknown): BlueprintInfo {
     checkText(args, 'version', VERSION_ID),
   );
   const printed: PartInfo[] = [];
-  const bought: { model: string; qty: number }[] = [];
+  const bought: BlueprintInfo['bought'] = [];
   for (const row of bom.rows) {
     if (row.kind === 'printed') printed.push(infoOf(parts, row.part, row.qty, row.positions));
-    else bought.push({ model: row.model, qty: row.qty });
+    else bought.push({ model: row.model, qty: row.qty, ...(row.price && { price: row.price }) });
   }
   return {
     blueprint: blueprint.id,
@@ -164,6 +184,7 @@ export function blueprintLookup(root: string, input: unknown): BlueprintInfo {
     positions: meta.positions ?? [],
     printed,
     bought,
+    ...(bought.some(({ price }) => price) && { cost: costOf(costRows(bom), new Date()) }),
     ...(warnings.length > 0 && { warnings }),
   };
 }

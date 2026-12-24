@@ -81,6 +81,13 @@ before(async () => {
   put('trail-rover', 'Trail rover R2', { status: 'draft', notes });
   put('old-rover', 'Trail rover R1', { status: 'frozen', bomSha256: `sha256:${'a'.repeat(64)}`, notes });
   put('toy-quad', 'Toy quad R1', { status: 'draft', notes });
+  put('priced-lamp', 'Desk lamp R1', { status: 'draft', notes });
+  const old = { amount: 20, currency: 'EUR', seen: '2025-01-15', basis: 'guess' };
+  const lamp = [
+    { kind: 'bought', model: 'Lamp shade', qty: 1, price: old },
+    { kind: 'bought', model: 'Bulb', qty: 2, owned: 1 },
+  ];
+  writeFileSync(versionFile('priced-lamp', 'bom.json'), JSON.stringify({ schema: 1, rows: lamp }));
   writeFileSync(versionFile('toy-quad', 'wiring.json'), JSON.stringify(toyWiring()));
   writeFileSync(versionFile('toy-quad', 'layout.json'), JSON.stringify(toyLayout));
   browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
@@ -191,6 +198,44 @@ for (const width of [1440, 390]) {
     assert.equal(await open.evaluate((button) => button === document.activeElement), true);
     await page.goto(`${origin}/b/toy-quad`);
     await page.getByText('No pictures of this version yet.').waitFor();
+    await page.close();
+  });
+}
+
+// F-031-T03: a price typed in the table is in the totals at once, and in the file after a save.
+for (const width of [1440, 390]) {
+  test(`prices are totalled as they are typed, saved, and marked in words, at ${width} px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const file = versionFile('priced-lamp', 'bom.json');
+    const before = readFileSync(file, 'utf8');
+    await page.goto(`${origin}/b/priced-lamp`);
+    const cost = page.locator('bp-parts-cost');
+    await cost.getByText('€20.00').first().waitFor();
+    await cost.getByText('Price older than 90 days: Lamp shade.').waitFor();
+    await cost.getByText('1 part has no price').waitFor();
+    await page.getByLabel('Price, row 2', { exact: true }).fill('2,50 €');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('alert').filter({ hasText: 'Row 2, Price seen: write the day' }).waitFor();
+    assert.equal(readFileSync(file, 'utf8'), before);
+    await page.getByLabel('Price seen, row 2').fill('2026-12-01');
+    await cost.getByText('A guess, not checked: Lamp shade, Bulb.').waitFor();
+    await cost.getByRole('group', { name: 'All bought parts' }).getByText('€25.00').waitFor();
+    await cost.getByRole('group', { name: 'Still to buy' }).getByText('€22.50').waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    for (const mode of ['light', 'dark']) {
+      await page.evaluate((m) => document.documentElement.setAttribute('data-bx-mode', m), mode);
+      const results = await axeRoutes(['/b/priced-lamp'], {
+        open: async () => {},
+        evaluate: (expression) => page.evaluate(expression),
+      });
+      const { failed, text } = axeReport(results);
+      assert.equal(failed, false, `${mode}: ${text}`);
+    }
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByText('Saved', { exact: true }).waitFor();
+    const price = { amount: 2.5, currency: 'EUR', seen: '2026-12-01', basis: 'guess' };
+    assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).rows[1].price, price);
+    writeFileSync(file, before);
     await page.close();
   });
 }

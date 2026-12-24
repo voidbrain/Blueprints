@@ -857,3 +857,52 @@ test("the service answers the 3D files of the version's own parts, whole and und
   assert.equal((await ask('GET', modelAt(stl), { host: 'evil.example' })).status, 403);
   assert.equal((await ask('GET', modelAt(stl), { 'sec-fetch-site': 'cross-site' })).status, 403);
 });
+
+test('a price is shown, saved and kept, and a save without one drops nothing unsaid (F-031-T03)', (t) => {
+  const { root, read } = dataFolder(t);
+  const price = { amount: 7.9, currency: 'EUR', seen: '2026-12-01', basis: 'guess' };
+  const rows = BOM.rows.map((saved) => (saved.model === 'Battery 3S' ? { ...saved, price } : saved));
+  writeFileSync(join(root, 'blueprints/trail-rover/v2/bom.json'), JSON.stringify({ schema: 1, rows }));
+  const page = openPage(root, 'trail-rover');
+  const [, driver, battery, motor] = page.rows as [PageRow, PageRow, PageRow, PageRow];
+  assert.deepEqual([battery.price, battery.seen, battery.checked], ['7.90 EUR', '2026-12-01', false]);
+  assert.equal('price' in driver, false);
+  assert.deepEqual(page.fpvbuddy, [3]);
+  let base = page.base;
+  const save = (...changed: object[]) => {
+    const saved = savePage(root, 'trail-rover', { version: '2', base, notes: '', rows: changed });
+    base = saved.base;
+    return saved;
+  };
+  const refused = (changed: object, why: RegExp) => assert.throws(() => save(changed), why);
+
+  // A page from before prices existed: the same part keeps its price, a renamed one says that it lost it.
+  const { row: at, part, quantity, supplier, link, owned } = battery;
+  const older = { row: at, part, quantity, supplier, link, owned };
+  assert.equal('notices' in save({ ...older, quantity: 5 }), false);
+  assert.deepEqual(read('bom.json').rows[0].price, price);
+  const renamed = save({ ...older, row: 0, part: 'Battery 4S' });
+  assert.equal('price' in read('bom.json').rows[0], false);
+  assert.match(renamed.notices?.join() ?? '', /Battery 3S is now Battery 4S, and its price was not kept/);
+
+  const priced = { ...driver, row: 0, price: '12,5 €', seen: '2026-12-24', checked: true };
+  save(priced);
+  const kept = { amount: 12.5, currency: 'EUR', seen: '2026-12-24', basis: 'checked' };
+  assert.deepEqual(read('bom.json').rows[0].price, kept);
+  assert.deepEqual(validateFolder(root), []);
+  refused({ ...priced, price: '12.50' }, /Row 1, Price: write an amount and its currency/);
+  refused({ ...priced, seen: '24/12/2026' }, /Row 1, Price seen: write the day/);
+  refused({ ...priced, price: '' }, /Row 1, Price: write the price, or clear its day/);
+  refused({ ...priced, price: 12.5 }, /not a row of this page/);
+  refused({ ...priced, part: 'frame-plate@1', owned: null }, /Row 1, Price: a printed part has none/);
+  assert.deepEqual(read('bom.json').rows[0].price, kept);
+  save({ ...priced, price: '', seen: '', checked: false });
+  assert.equal('price' in read('bom.json').rows[0], false);
+
+  const other = dataFolder(t).root;
+  const input = { version: '2', base: openPage(other, 'trail-rover').base, notes: '' };
+  assert.throws(
+    () => savePage(other, 'trail-rover', { ...input, rows: [{ ...motor, price: '9 EUR', seen: '2026-12-24' }] }),
+    /Row 1, Price: FPVBuddy counts this part, and its price belongs there/,
+  );
+});
