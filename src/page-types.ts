@@ -23,7 +23,14 @@ export type PageData = {
   // The hash of what the page was opened on: a save against anything else is refused.
   base: string;
   notes: string;
+  // The notes file the version names is missing or cannot be read (B-017-T02), and in the second case not to be edited.
+  notesProblem?: string;
+  notesLocked?: true;
   rows: PageRow[];
+  // The version's pictures, the first one first (F-031-T01).
+  pictures: PagePicture[];
+  // Why some of them, or all, cannot be shown.
+  picturesProblem?: string;
   // What the owner has to do, one sentence each: two parts one word names, or what a save changed.
   notices?: string[];
   // The version's wiring.json and layout.json, when it has them (F-005-T02).
@@ -31,6 +38,8 @@ export type PageData = {
   // Why they cannot be shown, when a file is wrong: the parts list and the notes still open.
   drawingProblem?: string;
 };
+/** `src` is the picture's address at this service; `text` says what it shows. */
+export type PagePicture = { src: string; text: string };
 export type PageDrawing = {
   parts: { id: string; name: string; pads: { id: string; label: string }[] }[];
   // `from` and `to` are `<part id>.<pad id>`.
@@ -44,4 +53,7 @@ export type PageDrawing = {
   layout?: { positions: { id: string; x: number; y: number }[]; stacks: { id: string; parts: string[] }[] };
 };
 export type PageSave = Pick<PageData, 'version' | 'base' | 'notes' | 'rows'>;
-export type BlueprintLink = { blueprint: string; name: string };
+/** `picture` is the address of the newest version's first picture; `problem` says why the design cannot be opened. */
+export type BlueprintLink = { blueprint: string; name: string; picture?: string; problem?: string };
+/** A refused request, in words. `saved`: a save wrote its files all the same, and the page must be opened again. */
+export type PageError = { error: string; saved?: true };

@@ -15,6 +15,7 @@ const PAGE: PageData = {
   saved: '2026-12-22T10:00:00.000Z',
   base: 'sha256:invented',
   notes: '# Build order',
+  pictures: [],
   rows: [{ row: 0, part: 'Gear motor', quantity: 4, supplier: 'Example Motors', link: '', owned: 4 }],
 };
 const URL = '/api/blueprints/trail-rover';
@@ -54,6 +55,86 @@ describe('BlueprintPage', () => {
     expect(element.textContent).toContain('No blueprint open');
     expect(element.textContent).toContain('Pick a blueprint to see its parts list, files and notes.');
     expect(element.querySelector('a')?.getAttribute('href')).toBe('/b/trail-rover');
+  });
+
+  it('shows a small picture beside a name that has one', async () => {
+    const fixture = TestBed.createComponent(BlueprintPage);
+    TestBed.tick();
+    http.expectOne('/api/blueprints').flush([
+      { blueprint: 'trail-rover', name: 'Trail rover', picture: `${URL}/2/images/front.png` },
+      { blueprint: 'new-idea', name: 'New idea' },
+    ]);
+    await fixture.whenStable();
+    const links: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('.page-list a')];
+    expect(links.map((a) => a.textContent?.trim())).toEqual(['Trail rover', 'New idea']);
+    expect(links.map((a) => a.querySelector('img')?.getAttribute('src'))).toEqual([
+      `${URL}/2/images/front.png`,
+      undefined,
+    ]);
+  });
+
+  it('says why a design cannot be read, beside its name', async () => {
+    const fixture = TestBed.createComponent(BlueprintPage);
+    TestBed.tick();
+    const problem = 'not valid JSON: blueprints/garden-lamp/blueprint.json';
+    http.expectOne('/api/blueprints').flush([{ blueprint: 'garden-lamp', name: 'garden-lamp', problem }]);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.page-list')?.textContent).toContain(problem);
+  });
+
+  it('says in words which picture could not be shown, large and small', async () => {
+    const pictures = ['front', 'side'].map((name) => ({ src: `${URL}/2/images/${name}.png`, text: `The ${name}` }));
+    const fixture = await open({ ...PAGE, pictures });
+    const element: HTMLElement = fixture.nativeElement;
+    for (const image of element.querySelectorAll('img')) image.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+    expect(element.querySelectorAll('img').length).toBe(0);
+    expect(element.querySelector('figure')?.textContent).toContain('This picture could not be shown.');
+    expect(element.querySelector('.page-pictures')?.textContent).toContain('Not shown: The side');
+  });
+
+  it('shows a save as saved when only the page could not be opened again', async () => {
+    const fixture = await open(PAGE);
+    const element: HTMLElement = fixture.nativeElement;
+    type(element.querySelector('textarea')!, 'New notes');
+    button(element, 'Save')!.click();
+    const error = 'Saved, but the page could not be opened again: not valid JSON';
+    http.expectOne(URL).flush({ error, saved: true }, { status: 400, statusText: 'Bad Request' });
+    await fixture.whenStable();
+    expect(element.querySelector('.page-note')?.textContent?.trim()).toBe('Saved');
+    expect(element.querySelector('.page-errors')?.textContent).toContain(error);
+    expect(fixture.componentInstance.leave()).toBe(true);
+  });
+
+  it('shows the first picture and the others small, and says when there is none or one is wrong', async () => {
+    const pictures = ['front', 'side'].map((name) => ({ src: `${URL}/2/images/${name}.png`, text: `The ${name}` }));
+    const element: HTMLElement = (await open({ ...PAGE, pictures })).nativeElement;
+    expect(element.querySelector('figure img')?.getAttribute('src')).toBe(pictures[0]!.src);
+    expect(element.querySelector('figure img')?.getAttribute('alt')).toBe('The front');
+    expect(element.textContent).not.toContain('No pictures');
+    // Opening one is in the browser test: this DOM has no showModal.
+    expect(element.querySelector('[aria-label="Open larger: The side"] img')?.getAttribute('src')).toBe(
+      pictures[1]!.src,
+    );
+
+    const none: HTMLElement = (await open(PAGE)).nativeElement;
+    expect(none.textContent).toContain('No pictures of this version yet.');
+    const wrong: HTMLElement = (await open({ ...PAGE, picturesProblem: 'side.png: file is missing' })).nativeElement;
+    expect(wrong.textContent).toContain('side.png: file is missing');
+    expect(wrong.textContent).not.toContain('No pictures');
+  });
+
+  it('says what is wrong with the notes file, and offers no editor when it cannot be read (B-017-T02)', async () => {
+    const missing: HTMLElement = (await open({ ...PAGE, notes: '', notesProblem: 'draft.md is missing.' }))
+      .nativeElement;
+    expect(missing.textContent).toContain('draft.md is missing.');
+    expect(missing.querySelector('textarea')).not.toBeNull();
+    const locked: HTMLElement = (
+      await open({ ...PAGE, notes: 'notes/draft.md', notesProblem: 'draft.md cannot be read.', notesLocked: true })
+    ).nativeElement;
+    expect(locked.textContent).toContain('draft.md cannot be read.');
+    expect(locked.querySelector('textarea')).toBeNull();
+    expect(button(locked, 'Save')).toBeDefined();
   });
 
   it('shows the parts list and the notes, and saves both', async () => {

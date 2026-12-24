@@ -1,7 +1,7 @@
 // Invented data only: a made-up "toy-glider" design, nothing from a real blueprint.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -283,4 +283,46 @@ test('a file name with a folder or .., and the same hash twice, are problems', (
     assert.equal(problems.filter((p) => p.includes('.name:')).length, 2);
     assert.ok(problems.some((p) => p.endsWith('files: the same sha256 twice')));
   });
+});
+
+// F-031-T01: images/ beside version.json, its pictures and their texts in images.json.
+test("a version's pictures are the ones images.json names, each with its text", () => {
+  const at = 'blueprints/toy-glider/v1.0/images';
+  const png = Buffer.from('89504e470d0a1a0a00', 'hex');
+  const list = (images: unknown) => JSON.stringify({ schema: 1, images });
+  const front = { file: 'front.png', text: 'The glider from the front' };
+  const check = (json: string | undefined, files: Record<string, Buffer>, more?: (folder: string) => void) => {
+    let problems: string[] = [];
+    withFolder(true, (root) => {
+      mkdirSync(join(root, at));
+      if (json !== undefined) write(root, `${at}/images.json`, json);
+      for (const [name, bytes] of Object.entries(files)) writeFileSync(join(root, at, name), bytes);
+      more?.(join(root, at));
+      problems = validateFolder(root);
+    });
+    return problems;
+  };
+  // Pictures may come after a version is frozen: only its parts list is pinned.
+  assert.deepEqual(check(list([front]), { 'front.png': png, '.DS_Store': png }), []);
+
+  assert.deepEqual(check(undefined, { 'front.png': png }), [`${at}/images.json: file is missing`]);
+  assert.deepEqual(check('{', {}), [`${at}/images.json: not valid JSON`]);
+  assert.deepEqual(check(list([]), {}), [`${at}/images.json: images: must be a non-empty list`]);
+  assert.deepEqual(check(list([front, { file: 'front.png' }]), { 'front.png': png }), [
+    `${at}/images.json: images[1].text: required`,
+    `${at}/images.json: images[1].file: "front.png" is there twice`,
+  ]);
+  for (const file of ['../version.png', 'a/b.png', '.hidden.png', 'front.gif', 'front.svg', 'images.json']) {
+    const problems = check(list([{ file, text: 'Wrong name' }]), {});
+    assert.equal(problems.length, 1, file);
+    assert.match(problems[0]!, /images\[0\]\.file: /, file);
+  }
+  assert.deepEqual(check(list([front]), {}), [`${at}/front.png: file is missing`]);
+  assert.deepEqual(check(list([front]), { 'front.png': Buffer.from('<svg>') }), [`${at}/front.png: not a PNG picture`]);
+  assert.deepEqual(check(list([front]), { 'front.png': Buffer.concat([png, Buffer.alloc(2 * 1024 * 1024)]) }), [
+    `${at}/front.png: larger than 2 MB`,
+  ]);
+  assert.deepEqual(check(list([front]), { 'front.png': png, 'side.jpg': png }), [`${at}/side.jpg: not in images.json`]);
+  const link = (folder: string) => symlinkSync(join(folder, 'images.json'), join(folder, 'front.png'));
+  assert.deepEqual(check(list([front]), {}, link), [`${at}/front.png: file is missing`]);
 });

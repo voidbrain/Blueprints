@@ -10,6 +10,7 @@ test('the entry point exports the parsers, the validator and the file writes', (
     'parseAeroInputs',
     'parseBlueprint',
     'parseBom',
+    'parseImages',
     'parseLayout',
     'parseMachine',
     'parsePart',
