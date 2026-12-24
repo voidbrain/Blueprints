@@ -1,5 +1,5 @@
 import type { PageRow } from '../../../src/page-types';
-import { edited, fromSaved, pasted, toSave } from './parts-table';
+import { edited, fromSaved, pasted, toCost, toSave } from './parts-table';
 
 const saved = (over: Partial<PageRow>): PageRow => ({
   row: 0,
@@ -85,6 +85,84 @@ describe('the parts table', () => {
     });
     expect(paste('Vite\tdue\n').errors).toEqual(['Row 1, Qty: not a number']);
     expect(paste('Vite\t1\n'.repeat(1001)).errors).toEqual(['1001 rows: paste 1000 at most']);
+  });
+
+  it('takes a price after the old columns, and says what it cannot read by its line (F-031-T03)', () => {
+    const { rows, errors } = paste(
+      'Parte\tQtà\tFornitore\tLink\tPosseduto\tPrezzo\tData\tVerificato\n' +
+        'Vite\t4\t\t\t1\t0,10 €\t2026-12-01\tsì\nDado\t2\t\t\t\t3 EUR\t2026-12-02\nRuota\t2',
+    );
+    expect(errors).toEqual([]);
+    expect(
+      toSave(rows, []).map(({ part, owned, price, seen, checked }) => [part, owned, price, seen, checked]),
+    ).toEqual([
+      ['Vite', 1, '0,10 €', '2026-12-01', true],
+      ['Dado', null, '3 EUR', '2026-12-02', false],
+      ['Ruota', null, undefined, undefined, undefined],
+    ]);
+    expect(
+      paste('Vite\t1\t\t\t\t3\t2026-12-01\nDado\t1\t\t\t\t3 EUR\t1/12/2026\tboh\nRuota\t1\t\t\t\t\t2026-12-01').errors,
+    ).toEqual([
+      'Row 1, Price: write an amount and its currency, such as 12.50 EUR',
+      'Row 2, Price seen: write the day the price was seen, such as 2026-12-24',
+      'Row 2, Price checked: write yes or no',
+      'Row 3, Price: write an amount and its currency, such as 12.50 EUR',
+    ]);
+  });
+
+  it('keeps the price of a part that comes back without one, and clears its day and tick with it', () => {
+    const priced = saved({ price: '7.90 EUR', seen: '2026-12-01', checked: true });
+    expect(toSave(paste('Battery 3S\t6', [priced], []).rows, [])[0]).toMatchObject({ row: 0, price: '7.90 EUR' });
+    const cleared = change(fromSaved([priced]), { price: '' });
+    expect(toSave(cleared, [])[0]).toMatchObject({ price: '', seen: '', checked: false });
+    expect('price' in toSave(fromSaved([saved({})]), [])[0]!).toBe(false);
+  });
+
+  it('takes the day and the tick away when another price is typed over a checked one', () => {
+    const priced = fromSaved([saved({ price: '12.50 EUR', seen: '2026-12-01', checked: true })]);
+    const typed = (...cells: string[]) => cells.reduce((rows, price) => change(rows, { price }), priced);
+    const guess = { seen: '', checked: false };
+    // Typed over key by key, changed in place, and another currency.
+    expect(typed('1', '13', '13.99 EU', '13.99 EUR')[0]).toMatchObject({ price: '13.99 EUR', ...guess });
+    expect(typed('13.50 EUR')[0]).toMatchObject(guess);
+    expect(typed('12.50 USD')[0]).toMatchObject(guess);
+    // The same price written another way is still the one that was seen.
+    expect(typed('12,5 eur')[0]).toMatchObject({ seen: '2026-12-01', checked: true });
+    // A day written before its price stays while the price is typed.
+    const fresh = change(fromSaved([saved({})]), { seen: '2026-12-24' });
+    const later = ['1', '13', '13 EU', '13 EUR'].reduce((rows, price) => change(rows, { price }), fresh);
+    expect(later[0]).toMatchObject({ price: '13 EUR', seen: '2026-12-24' });
+  });
+
+  it('keeps them away when the next key comes before the table is drawn again', () => {
+    const old = fromSaved([saved({ price: '12.50 EUR', seen: '2026-12-01', checked: true })]);
+    const first = edited([{ ...old[0]!, price: '3' }], old);
+    // The table still holds the day and the tick it was drawn with.
+    expect(edited([{ ...old[0]!, price: '3 EUR' }], first)[0]).toMatchObject({ seen: '', checked: false });
+  });
+
+  it('leaves the other prices as they are when a row is removed', () => {
+    const old = fromSaved([
+      saved({ price: '12.50 EUR', seen: '2026-12-01', checked: true }),
+      saved({ row: 1, part: 'Wheel', price: '3 EUR', seen: '2026-12-02', checked: true }),
+    ]);
+    expect(edited([old[1]!], old)).toEqual([old[1]]);
+  });
+
+  it('counts the bought rows, with a price only once it can be read', () => {
+    const rows = fromSaved([
+      saved({ price: '7.90 EUR', seen: '2026-12-01', checked: false, owned: 1 }),
+      saved({ row: 1, part: 'Wheel', price: '7.', seen: '2026-12-01' }),
+      saved({ row: 2, part: 'Radio' }),
+      saved({ row: 3, part: 'arm@1' }),
+      saved({ row: null, part: ' ' }),
+    ]);
+    const price = { amount: 7.9, currency: 'EUR', seen: '2026-12-01', basis: 'guess' };
+    expect(toCost(rows, [2])).toEqual([
+      { name: 'Battery 3S', qty: 4, owned: 1, price, elsewhere: false },
+      { name: 'Wheel', qty: 4, owned: 0, elsewhere: false },
+      { name: 'Radio', qty: 4, owned: 0, elsewhere: true },
+    ]);
   });
 
   it('joins a removed part that comes back to its saved row, and keeps its count', () => {

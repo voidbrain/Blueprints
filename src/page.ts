@@ -5,6 +5,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, statSync }
 import { dirname, join, sep } from 'node:path';
 
 import { writeAtomic } from './atomic.ts';
+import { inFpvBuddy, isDay, PRICE_HELP, priceText, readPrice, SEEN_HELP, type Price } from './costs.ts';
 import { blueprintDrawing } from './drawing.ts';
 import { modelsOf, type PartModels } from './models.ts';
 import type { BlueprintLink, PageData, PageModel, PagePicture, PageRow } from './page-types.ts';
@@ -19,7 +20,7 @@ export type { PageRow };
 const PRINTED = 'Printed';
 // Notes may be the name of a Markdown file beside version.json instead of the text itself.
 const NOTES_FILE = /^notes\/[A-Za-z0-9][A-Za-z0-9._-]*\.md$/;
-const ROW_KEYS = ['row', 'part', 'quantity', 'supplier', 'link', 'owned'];
+const ROW_KEYS = ['row', 'part', 'quantity', 'supplier', 'link', 'owned', 'price', 'seen', 'checked'];
 
 function picturesFor(root: string, blueprint: string, version: string): Pick<PageData, 'pictures' | 'picturesProblem'> {
   const { pictures, problems } = picturesOf(root, blueprint, `v${version}`);
@@ -164,7 +165,10 @@ export function openPage(root: string, id: string, wanted?: string, filesRoot?: 
     supplier: row.kind === 'printed' ? PRINTED : (row.supplier ?? ''),
     link: row.kind === 'printed' ? '' : (row.link ?? ''),
     owned: row.owned ?? null,
+    ...(row.kind === 'bought' &&
+      row.price && { price: priceText(row.price), seen: row.price.seen, checked: row.price.basis === 'checked' }),
   }));
+  const fpvbuddy = bom.rows.flatMap((row, i) => (row.kind === 'bought' && inFpvBuddy(row.category) ? [i] : []));
   return {
     blueprint: blueprint.id,
     name: blueprint.name,
@@ -178,6 +182,7 @@ export function openPage(root: string, id: string, wanted?: string, filesRoot?: 
     ...(notes.problem && { notesProblem: notes.problem }),
     ...(notes.locked && { notesLocked: notes.locked }),
     rows,
+    ...(fpvbuddy.length > 0 && { fpvbuddy }),
     ...picturesFor(root, blueprint.id, version),
     ...modelsFor(`/api/blueprints/${blueprint.id}/${version}`, bom.rows, parts, filesRoot),
     ...drawingOf(root, blueprint.id, version),
@@ -191,13 +196,44 @@ export class SavedError extends ToolError {}
 // One page row, its fields of the right types and its `row` a saved row no other row names; undefined when it is not.
 function rowOf(input: unknown, saved: BomRow[], used: Set<number>): PageRow | undefined {
   if (typeof input !== 'object' || input === null || Object.keys(input).some((key) => !ROW_KEYS.includes(key))) return;
-  const { row = null, part, quantity, supplier, link, owned } = input as Record<string, unknown>;
+  const { row = null, part, quantity, supplier, link, owned, price, seen, checked } = input as Record<string, unknown>;
   if (row !== null && (typeof row !== 'number' || !saved[row] || used.has(row))) return;
   if (quantity !== null && typeof quantity !== 'number') return;
   if (typeof part !== 'string' || typeof supplier !== 'string' || typeof link !== 'string') return;
   if (owned !== null && typeof owned !== 'number') return;
+  if (price !== undefined && typeof price !== 'string') return;
+  if (seen !== undefined && typeof seen !== 'string') return;
+  if (checked !== undefined && typeof checked !== 'boolean') return;
   if (row !== null) used.add(row);
-  return { row, part: part.trim(), quantity, supplier: supplier.trim(), link: link.trim(), owned };
+  return {
+    row,
+    part: part.trim(),
+    quantity,
+    supplier: supplier.trim(),
+    link: link.trim(),
+    owned,
+    price,
+    seen,
+    checked,
+  };
+}
+
+// The price a row is saved with. A page from before prices existed sends none of the three: the saved one stays.
+function priceOf(
+  { price, seen, checked }: PageRow,
+  saved: Price | undefined,
+  bad: (column: string, why: string) => void,
+): Price | undefined {
+  if (price === undefined && seen === undefined && checked === undefined) return saved;
+  const day = seen?.trim() ?? '';
+  if (!price?.trim()) {
+    if (day || checked) bad('Price', 'write the price, or clear its day and its tick');
+    return undefined;
+  }
+  const read = readPrice(price);
+  if (!read) bad('Price', PRICE_HELP);
+  if (!isDay(day)) bad('Price seen', SEEN_HELP);
+  return read && { ...read, seen: day, basis: checked ? 'checked' : 'guess' };
 }
 
 // What the page does not show of a saved row belongs to its part: a row renamed to another part leaves it behind.
@@ -244,6 +280,7 @@ export function savePage(root: string, id: string, input: unknown, filesRoot?: s
       if (why) bad('Part', why);
       if (row.supplier !== '' && row.supplier !== PRINTED) bad('Supplier', 'a printed part has none');
       if (row.link !== '') bad('Link', 'a printed part has none');
+      if (row.price?.trim()) bad('Price', 'a printed part has none');
       const same = old?.kind === 'printed' && splitPartRef(old.part).id === partId;
       const positions = same && old.positions ? { positions: old.positions } : {};
       return [{ kind: 'printed', part: row.part, qty, ...positions, ...owned }];
@@ -251,14 +288,19 @@ export function savePage(root: string, id: string, input: unknown, filesRoot?: s
     if (row.link !== '' && !isHttpLink(row.link)) bad('Link', 'write an http or https link');
     const had = old?.kind === 'bought' ? old : undefined;
     const category = had?.category && samePart(had.model, row.part) ? { category: had.category } : {};
-    if (!category.category && (had?.category === 'fpv' || had?.category === 'rc')) {
+    if (!category.category && had && inFpvBuddy(had.category)) {
       notices.push(
         `${had.model} is now ${row.part}. FPVBuddy no longer counts it: ` +
           'set its category again in bom.json and reload this page, or fill in Owned.',
       );
     }
-    if (row.owned !== null && (category.category === 'fpv' || category.category === 'rc')) {
-      bad('Owned', 'FPVBuddy counts this part');
+    const counted = inFpvBuddy(category.category);
+    if (row.owned !== null && counted) bad('Owned', 'FPVBuddy counts this part');
+    const same = had && samePart(had.model, row.part);
+    const price = priceOf(row, same ? had.price : undefined, bad);
+    if (price && counted) bad('Price', 'FPVBuddy counts this part, and its price belongs there');
+    if (had?.price && !same && row.price === undefined) {
+      notices.push(`${had.model} is now ${row.part}, and its price was not kept: write the new one.`);
     }
     return [
       {
@@ -269,6 +311,7 @@ export function savePage(root: string, id: string, input: unknown, filesRoot?: s
         ...owned,
         ...(row.supplier && { supplier: row.supplier }),
         ...(row.link && { link: row.link }),
+        ...(price && { price }),
       },
     ];
   });
