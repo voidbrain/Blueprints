@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import fs, {
+  appendFileSync,
   chmodSync,
   cpSync,
   mkdirSync,
@@ -20,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 
+import { openStored } from '../src/models.ts';
 import { listBlueprints, openPage, savePage, type PageRow } from '../src/page.ts';
 import { pageServer } from '../src/page-server.ts';
 import { ToolError } from '../src/store.ts';
@@ -78,11 +80,11 @@ function dataFolder(
   return { root, read };
 }
 // The service over a folder; node:http, because fetch sets Host itself and tidies a path with dots.
-async function serve(t: TestContext, root: string) {
+async function serve(t: TestContext, root: string, filesRoot?: string) {
   const web = join(root, 'web');
   mkdirSync(web);
   writeFileSync(join(web, 'index.html'), '<title>Blueprints</title>');
-  const server = pageServer(root, web);
+  const server = pageServer(root, web, '0.0.0', filesRoot);
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
   const { port } = server.address() as AddressInfo;
@@ -766,6 +768,116 @@ test('a notes file that cannot be read stops only the notes, and a save leaves i
   }
 });
 
+// F-031-T02: a printed part's 3D files, from the Mac files folder.
+const hashOf = (text: string | Buffer) => sha256Of(Buffer.from(text));
+function filesFolder(t: TestContext, stored: Record<string, string | Buffer>) {
+  const filesRoot = mkdtempSync(join(tmpdir(), 'blueprint files '));
+  t.after(() => removeFolder(filesRoot));
+  for (const [ext, bytes] of Object.entries(stored)) {
+    writeFileSync(join(filesRoot, `${hashOf(bytes).slice(7)}.${ext}`), bytes);
+  }
+  return filesRoot;
+}
+function putPart(root: string, id: string, name: string, files: { sha256: string; name: string }[]) {
+  mkdirSync(join(root, 'parts', id), { recursive: true });
+  const part = { schema: 1, id, name, revisions: [{ revision: 1, files }] };
+  writeFileSync(join(root, 'parts', id, 'part.json'), JSON.stringify(part));
+}
+const putRows = (root: string, ...parts: string[]) =>
+  writeFileSync(
+    join(root, 'blueprints/trail-rover/v2/bom.json'),
+    JSON.stringify({ schema: 1, rows: parts.map((part) => ({ kind: 'printed', part, qty: 1 })) }),
+  );
+const modelAt = (sha256: string) => `/api/blueprints/trail-rover/2/models/${sha256.slice(7)}`;
+
+test("the page names each printed part's 3D files, or says why there are none (F-031-T02)", (t) => {
+  const { root } = dataFolder(t);
+  const filesRoot = filesFolder(t, { stl: 'solid plate', '3mf': 'zip arm', glb: 'glTF arm' });
+  const [stl, threeMf] = [hashOf('solid plate'), hashOf('zip arm')];
+  putPart(root, 'frame-plate', 'Frame plate', [
+    { sha256: threeMf, name: 'plate.3mf' },
+    { sha256: stl, name: 'Plate.STL' },
+  ]);
+  putPart(root, 'arm', 'Arm', [{ sha256: threeMf, name: 'arm.3mf' }]);
+  putPart(root, 'foot', 'Foot', [{ sha256: hashOf('pages'), name: 'foot.pdf' }]);
+  putPart(root, 'cover', 'Cover', [{ sha256: HASH, name: 'cover.stl' }]);
+  putRows(root, 'frame-plate@1', 'arm@1', 'foot@1', 'cover@1', 'arm@1');
+  const page = openPage(root, 'trail-rover', undefined, filesRoot);
+  // The STL when there is one: a 3MF beside it is the same part.
+  assert.deepEqual(page.models, [
+    { part: 'frame-plate@1', name: 'Frame plate', files: [{ name: 'Plate.STL', src: modelAt(stl) }] },
+    { part: 'arm@1', name: 'Arm', files: [{ name: 'arm.3mf', src: modelAt(threeMf) }] },
+    { part: 'foot@1', name: 'Foot', files: [], problem: 'No 3D file is stored for this part.' },
+    { part: 'cover@1', name: 'Cover', files: [], problem: 'cover.stl is not in the files folder.' },
+  ]);
+  const { version, base, notes, rows } = page;
+  const saved = savePage(root, 'trail-rover', { version, base, notes, rows: rows.slice(0, 1) }, filesRoot);
+  assert.deepEqual(saved.models, page.models.slice(0, 1));
+  // No files folder on this Mac: every part says so, and the page opens.
+  const none = openPage(root, 'trail-rover', undefined, join(root, 'no-such'));
+  assert.equal(none.models[0]?.problem, 'Plate.STL is not in the files folder.');
+});
+
+test("the service answers the 3D files of the version's own parts, whole and undamaged, and no other (F-031-T02)", async (t) => {
+  const { root } = dataFolder(t);
+  const big = Buffer.alloc(9 * 1024 * 1024, 'invented triangles ');
+  const filesRoot = filesFolder(t, { stl: big, '3mf': 'another design', pdf: 'pages', glb: 'glTF' });
+  const [stl, other, pdf] = [hashOf(big), hashOf('another design'), hashOf('pages')];
+  const [damaged, linked, gone] = [hashOf('before'), hashOf('linked'), hashOf('gone')];
+  writeFileSync(join(filesRoot, `${damaged.slice(7)}.stl`), 'after');
+  writeFileSync(join(root, 'outside.stl'), 'linked');
+  symlinkSync(join(root, 'outside.stl'), join(filesRoot, `${linked.slice(7)}.stl`));
+  writeFileSync(join(filesRoot, 'readme.stl'), 'not stored by hash');
+  putPart(root, 'frame-plate', 'Frame plate', [
+    { sha256: stl, name: 'plate.stl' },
+    { sha256: damaged, name: 'worn.stl' },
+    { sha256: linked, name: 'linked.stl' },
+    { sha256: gone, name: 'gone.stl' },
+    { sha256: pdf, name: 'plate.pdf' },
+  ]);
+  putPart(root, 'elsewhere', 'Of another design', [{ sha256: other, name: 'other.3mf' }]);
+  putRows(root, 'frame-plate@1');
+  const ask = await serve(t, root, filesRoot);
+
+  const { status, headers, body } = await ask('GET', modelAt(stl));
+  assert.deepEqual(
+    [status, headers['content-type'], headers['content-length']],
+    [200, 'model/stl', String(big.length)],
+  );
+  assert.equal(headers['x-content-type-options'], 'nosniff');
+  assert.ok(body.equals(big));
+
+  const said = async (path: string) => {
+    const reply = await ask('GET', path);
+    assert.equal(String(reply.body).includes(filesRoot), false, path);
+    return [reply.status, JSON.parse(String(reply.body)).error];
+  };
+  assert.deepEqual(await said(modelAt(damaged)), [
+    409,
+    'worn.stl is damaged: the files folder no longer holds the file that was stored.',
+  ]);
+  assert.deepEqual(await said(modelAt(gone)), [404, 'gone.stl is not in the files folder.']);
+  assert.deepEqual(await said(modelAt(linked)), [404, 'linked.stl is not in the files folder.']);
+  for (const sha256 of [other, pdf]) {
+    const why = 'This design no longer lists that 3D file. Reload the page.';
+    assert.deepEqual(await said(modelAt(sha256)), [404, why]);
+  }
+  for (const path of [
+    `${modelAt(stl)}.stl`,
+    `${modelAt(stl)}/`,
+    modelAt(stl).toUpperCase().replace('/API/BLUEPRINTS/TRAIL-ROVER/2/MODELS', '/api/blueprints/trail-rover/2/models'),
+    '/api/blueprints/trail-rover/2/models/readme.stl',
+    '/api/blueprints/trail-rover/2/models/..%2foutside.stl',
+    '/api/blueprints/trail-rover/2/models/../../../outside.stl',
+    '/api/blueprints/trail-rover/2/models/',
+  ]) {
+    assert.deepEqual(await said(path), [404, 'not found'], path);
+  }
+  assert.equal((await ask('PUT', modelAt(stl))).status, 405);
+  assert.equal((await ask('GET', modelAt(stl), { host: 'evil.example' })).status, 403);
+  assert.equal((await ask('GET', modelAt(stl), { 'sec-fetch-site': 'cross-site' })).status, 403);
+});
+
 // One file or folder that cannot be read costs only itself (review of F-031-T01).
 function secondDesign(root: string) {
   const dir = join(root, 'blueprints/garden-lamp');
@@ -883,4 +995,109 @@ test('a save that wrote says so, also when the page cannot be opened again', asy
   assert.equal(saved, true);
   assert.match(error, /^Saved, but the page could not be opened again: not valid JSON/);
   assert.equal(read('bom.json').rows.length, rows.length - 1);
+});
+
+test('a files folder that cannot be read closes only the 3D parts (review of F-031-T02)', async (t) => {
+  const unreadable: Record<string, (filesRoot: string) => void> = {
+    'the folder': (filesRoot) => shut(filesRoot),
+    'a file in its place': (filesRoot) => {
+      rmSync(filesRoot, { recursive: true });
+      writeFileSync(filesRoot, 'not a folder');
+    },
+  };
+  for (const [what, spoil] of Object.entries(unreadable)) {
+    await t.test(what, async (t) => {
+      const { root, read } = dataFolder(t);
+      const filesRoot = filesFolder(t, { stl: 'solid plate' });
+      const stl = hashOf('solid plate');
+      putPart(root, 'frame-plate', 'Frame plate', [{ sha256: stl, name: 'plate.stl' }]);
+      const { version, base, rows } = openPage(root, 'trail-rover', undefined, filesRoot);
+      spoil(filesRoot);
+
+      const page = openPage(root, 'trail-rover', undefined, filesRoot);
+      const why = 'The files folder cannot be read, so no part can be shown in 3D.';
+      assert.equal(page.modelsProblem, why);
+      // It may well be there: nothing says that it is missing.
+      assert.deepEqual(page.models, [{ part: 'frame-plate@1', name: 'Frame plate', files: [] }]);
+      const saved = savePage(root, 'trail-rover', { version, base, notes: 'Kept', rows }, filesRoot);
+      assert.equal(saved.modelsProblem, why);
+      assert.equal(read('version.json').notes, 'Kept');
+      const reply = await (await serve(t, root, filesRoot))('GET', modelAt(stl));
+      assert.deepEqual([reply.status, JSON.parse(String(reply.body)).error], [409, why]);
+      putRows(root);
+      assert.equal('modelsProblem' in openPage(root, 'trail-rover', undefined, filesRoot), false);
+    });
+  }
+});
+
+test('a stored file that cannot be read, or that the design no longer has, is said in words', async (t) => {
+  const { root } = dataFolder(t);
+  const filesRoot = filesFolder(t, { stl: 'solid plate' });
+  const stl = hashOf('solid plate');
+  putPart(root, 'frame-plate', 'Frame plate', [{ sha256: stl, name: 'plate.stl' }]);
+  shut(join(filesRoot, `${stl.slice(7)}.stl`));
+  const ask = await serve(t, root, filesRoot);
+  const said = async (path: string) => {
+    const reply = await ask('GET', path);
+    return [reply.status, JSON.parse(String(reply.body)).error];
+  };
+  assert.deepEqual(await said(modelAt(stl)), [409, 'plate.stl cannot be read in the files folder.']);
+  assert.deepEqual(await said(modelAt(hashOf('older plate'))), [
+    404,
+    'This design no longer lists that 3D file. Reload the page.',
+  ]);
+});
+
+test('a stored file that grows while it is sent keeps the length it was checked with', async (t) => {
+  const bytes = Buffer.alloc(3_000_000, 'invented triangles ');
+  const filesRoot = filesFolder(t, { stl: bytes });
+  const path = join(filesRoot, `${hashOf(bytes).slice(7)}.stl`);
+  const stored = await openStored(path, hashOf(bytes));
+  appendFileSync(path, 'more');
+  const sent: Buffer[] = [];
+  for await (const piece of stored!.bytes()) sent.push(piece);
+  await stored!.file.close();
+  assert.equal(stored!.size, bytes.length);
+  assert.ok(Buffer.concat(sent).equals(bytes));
+});
+
+test('the running service outlives a reader who leaves while a file is checked', async (t) => {
+  const { root } = dataFolder(t);
+  // Large enough that the check still runs when the reader leaves.
+  const big = Buffer.alloc(64 * 1024 * 1024, 'invented triangles ');
+  const filesRoot = filesFolder(t, { stl: big });
+  putPart(root, 'frame-plate', 'Frame plate', [{ sha256: hashOf(big), name: 'plate.stl' }]);
+  const child = spawn(process.execPath, [join(import.meta.dirname, '../src/page-server.ts')], {
+    env: { BLUEPRINTS_DATA: root, BLUEPRINTS_PORT: '0', BLUEPRINTS_PAGE: root, BLUEPRINTS_FILES: filesRoot },
+  });
+  t.after(() => child.kill('SIGKILL'));
+  let printed = '';
+  child.stderr.on('data', (chunk: Buffer) => (printed += String(chunk)));
+  const [line] = (await once(child.stdout, 'data')) as [Buffer];
+  const port = /:(\d+)$/.exec(String(line).trim())![1]!;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const at = { port, host: '127.0.0.1' };
+  const leave = async (method: string, path: string, ms: number) => {
+    const headers = method === 'PUT' ? { 'content-type': 'application/json', 'content-length': 900 } : {};
+    const asked = request({ ...at, method, path, headers });
+    asked.on('error', () => {});
+    if (method === 'PUT') asked.write('{');
+    else asked.end();
+    await wait(ms);
+    asked.destroy();
+  };
+  for (const ms of [8, 12, 8, 20, 8, 60]) await leave('GET', modelAt(hashOf(big)), ms);
+  await leave('PUT', '/api/blueprints/trail-rover', 20);
+  // A file left open is only noticed when memory is tidied up, which these answers bring about.
+  for (let i = 0; i < 20 && child.exitCode === null; i++) {
+    await fetch(`http://127.0.0.1:${port}/api/blueprints/trail-rover`).then(
+      (reply) => reply.text(),
+      () => '',
+    );
+    await wait(100);
+  }
+  assert.equal(child.exitCode, null, printed);
+  assert.equal(printed, '');
+  const reply = await fetch(`http://127.0.0.1:${port}${modelAt(hashOf(big))}`);
+  assert.equal((await reply.arrayBuffer()).byteLength, big.length);
 });
