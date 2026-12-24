@@ -74,6 +74,7 @@
     "@angular/compiler-cli": "22.3.2",
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
+    "@types/three": "0.187.0",
     "@voidbrain/gauntlet-protocol": "file:vendor/voidbrain-gauntlet-protocol-0.11.1.tgz",
     "axe-core": "4.14.0",
     "eslint": "10.15.0",
@@ -92,6 +93,7 @@
     "@angular/router": "22.3.2",
     "@voidbrain/bricks": "0.41.0",
     "rxjs": "7.8.2",
+    "three": "0.187.0",
     "tslib": "2.9.1"
   }
 }

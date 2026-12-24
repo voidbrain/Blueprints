@@ -16,6 +16,7 @@ import { BxDataTable, BxEmptyState, BxStatusRow, type TableColumn } from '@voidb
 import { BxBoardCard, BxWiringBoard } from '@voidbrain/bricks/surfaces';
 import type { BlueprintLink, PageData, PageError, PagePicture, PageSave } from '../../../src/page-types';
 import { drawingBoards } from './drawing-boards';
+import { PartModels } from './part-models';
 import { COLUMNS, edited, fromSaved, pasted, type PartsRow, toSave } from './parts-table';
 
 const API = '/api/blueprints';
@@ -26,7 +27,7 @@ const WHEN = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // One blueprint's page (F-004-T01): its parts list, edited in place or pasted from a spreadsheet, and its notes in
-// Markdown, the version's pictures (F-031-T01), and its wiring and top view (F-005-T02). Without a blueprint it lists the ones to open. Files and the Clay board are later steps of F-004.
+// Markdown, the version's pictures (F-031-T01), its printed parts in 3D (F-031-T02), and its wiring and top view (F-005-T02). Without a blueprint it lists the ones to open. Files and the Clay board are later steps of F-004.
 @Component({
   selector: 'bp-blueprint-page',
   imports: [
@@ -40,6 +41,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     BxMarkdownEditor,
     BxStatusRow,
     BxWiringBoard,
+    PartModels,
     RouterLink,
   ],
   host: { '(window:beforeunload)': 'keepUnsaved($event)' },
@@ -122,6 +124,13 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
             <bx-data-table label="Parts" [columns]="readColumns" [rows]="readRows()" />
           }
         </bx-card>
+        @if (page.models.length) {
+          <bx-card heading="Printed parts in 3D">
+            <bp-part-models [models]="page.models" [unreadable]="page.modelsProblem" />
+          </bx-card>
+        } @else {
+          <p class="page-hint">No printed parts to show in 3D.</p>
+        }
         @if (page.drawingProblem; as problem) {
           <bx-empty-state title="Could not draw the wiring" [hint]="problem" />
         }

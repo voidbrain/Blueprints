@@ -3,6 +3,7 @@
 // serious or critical violation fails, a moderate or minor one is printed. F-004-T01: rows pasted from a spreadsheet
 // and notes reach the files, a half-typed number is not saved, and leaving with unsaved edits asks first. Run `npm run build:web` first: npm run test:axe. Uses the system Chrome, no download.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -49,6 +50,14 @@ const toyLayout = {
   stacks: [{ id: 'main', parts: ['esc', 'fc'] }],
 };
 
+// A wedge as a text STL; the viewer works out the normals.
+function wedge() {
+  const [a, b, c, d, e, f] = ['0 0 0', '40 0 0', '40 20 0', '0 20 0', '0 0 25', '0 20 25'];
+  const faces = [[a, c, b], [a, d, c], [a, b, e], [d, f, c], [a, e, f], [a, f, d], [b, c, f], [b, f, e]]; // prettier-ignore
+  const facet = (corners) =>
+    `facet normal 0 0 0\nouter loop\n${corners.map((v) => `vertex ${v}`).join('\n')}\nendloop\nendfacet`;
+  return `solid wedge\n${faces.map(facet).join('\n')}\nendsolid wedge\n`;
+}
 const bought = (model, qty, supplier, more = {}) => ({ kind: 'bought', model, qty, supplier, ...more });
 const versionFile = (blueprint, name) => join(root, 'blueprints', blueprint, 'v3', name);
 
@@ -74,7 +83,7 @@ before(async () => {
   put('toy-quad', 'Toy quad R1', { status: 'draft', notes });
   writeFileSync(versionFile('toy-quad', 'wiring.json'), JSON.stringify(toyWiring()));
   writeFileSync(versionFile('toy-quad', 'layout.json'), JSON.stringify(toyLayout));
-  browser = await chromium.launch({ channel: 'chrome' });
+  browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
   // Invented pictures: a plain toy drawn here, so no picture is kept in Git.
   const canvas = await browser.newPage();
   const drawn = await canvas.evaluate(() =>
@@ -102,7 +111,25 @@ before(async () => {
   );
   const images = names.map((name) => ({ file: `${name}.png`, text: `The toy rover, ${name} view` }));
   writeFileSync(versionFile('trail-rover', 'images/images.json'), JSON.stringify({ schema: 1, images }));
-  server = pageServer(root, WEB);
+  // Invented printed parts: a wedge that opens, one whose stored file changed, one that is not stored.
+  const files = join(root, 'files');
+  mkdirSync(files);
+  const store = (id, name, bytes, stored = bytes) => {
+    const hex = createHash('sha256').update(bytes).digest('hex');
+    if (stored) writeFileSync(join(files, `${hex}.stl`), stored);
+    mkdirSync(join(root, 'parts', id), { recursive: true });
+    const revisions = [{ revision: 1, files: [{ sha256: `sha256:${hex}`, name: `${id}.stl` }] }];
+    writeFileSync(join(root, 'parts', id, 'part.json'), JSON.stringify({ schema: 1, id, name, revisions }));
+    return { kind: 'printed', part: `${id}@1`, qty: 1 };
+  };
+  const parts = [
+    store('wedge', 'Wedge', wedge()),
+    store('worn-clip', 'Worn clip', 'solid before', 'solid after'),
+    store('lost-foot', 'Lost foot', 'solid lost', null),
+  ];
+  const quad = JSON.parse(readFileSync(versionFile('toy-quad', 'bom.json'), 'utf8'));
+  writeFileSync(versionFile('toy-quad', 'bom.json'), JSON.stringify({ ...quad, rows: [...quad.rows, ...parts] }));
+  server = pageServer(root, WEB, '0.0.0', files);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   origin = `http://127.0.0.1:${server.address().port}`;
 });
@@ -184,6 +211,50 @@ for (const width of [1440, 390]) {
     assert.equal(await open.evaluate((button) => button === document.activeElement), true);
     await page.goto(`${origin}/b/toy-quad`);
     await page.getByText('No pictures of this version yet.').waitFor();
+    await page.close();
+  });
+}
+
+// F-031-T02: from the files folder to the model on the screen; nothing of it loads before a part is opened.
+for (const width of [1440, 390]) {
+  test(`a printed part opens in 3D and turns, and a damaged or missing file is named, at ${width} px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const loaded = [];
+    page.on('request', (request) => loaded.push(request.url()));
+    await page.goto(`${origin}/b/toy-quad`);
+    await page.waitForSelector('bx-board-card [data-board-id]');
+    await page.waitForLoadState('networkidle');
+    assert.deepEqual(
+      loaded.filter((url) => url.includes('/models/')),
+      [],
+    );
+    const before = loaded.length;
+    await page.getByText('lost-foot.stl is not in the files folder.').waitFor();
+
+    await page.getByRole('button', { name: 'Show in 3D: Wedge, wedge.stl' }).press('Enter');
+    const model = page.getByRole('img', { name: 'Wedge in 3D' });
+    await model.waitFor();
+    await page.waitForSelector('bx-model-viewer:not([aria-busy="true"])');
+    assert.ok(loaded.length > before + 1, 'the viewer came with the part');
+    assert.equal(await page.locator('bx-model-viewer [role="alert"]').count(), 0);
+    const first = await model.screenshot();
+    await model.press('ArrowLeft');
+    await page.waitForTimeout(300);
+    assert.equal(first.equals(await model.screenshot()), false, 'the model turned');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    for (const mode of ['light', 'dark']) {
+      await page.evaluate((m) => document.documentElement.setAttribute('data-bx-mode', m), mode);
+      const results = await axeRoutes(['/b/toy-quad'], {
+        open: async () => {},
+        evaluate: (expression) => page.evaluate(expression),
+      });
+      const { failed, text } = axeReport(results);
+      assert.equal(failed, false, `${mode}: ${text}`);
+    }
+
+    await page.getByRole('button', { name: 'Show in 3D: Worn clip, worn-clip.stl' }).click();
+    await page.getByRole('alert').filter({ hasText: 'worn-clip.stl is damaged' }).waitFor();
+    assert.equal(await page.locator('bx-model-viewer').count(), 0);
     await page.close();
   });
 }

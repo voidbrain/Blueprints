@@ -1,0 +1,1 @@
+- **Part models** (`web/src/app/part-models.ts`): a version's printed parts in 3D: a row per part with its name, its id and a `bx-button` per file, and Bricks' `bx-model-viewer` under the row that is open, one at a time. The viewer and the file load only then. A missing file is said in a quiet line, a damaged one in the row when it is opened.

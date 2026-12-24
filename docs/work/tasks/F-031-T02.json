@@ -4,7 +4,7 @@
   "parent": "F-031",
   "title": "A design's printed parts in 3D on its page",
   "goal": "The owner turns a part around without another program",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The parts list's printed parts open in `bx-model-viewer` from the files folder, by hash and read only; loaded only when opened",
     "A part with no stored model says so; a missing or damaged file is named",
@@ -29,15 +29,19 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
     "reviewed": "2026-12-24",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 122,
+      "note": "recorded"
+    },
+    {
+      "pr": 125,
       "note": "recorded"
     }
   ],
