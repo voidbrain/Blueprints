@@ -91,6 +91,19 @@ describe('BlueprintPage', () => {
     expect(wrong.textContent).not.toContain('No pictures');
   });
 
+  it('says what is wrong with the notes file, and offers no editor when it cannot be read (B-017-T02)', async () => {
+    const missing: HTMLElement = (await open({ ...PAGE, notes: '', notesProblem: 'draft.md is missing.' }))
+      .nativeElement;
+    expect(missing.textContent).toContain('draft.md is missing.');
+    expect(missing.querySelector('textarea')).not.toBeNull();
+    const locked: HTMLElement = (
+      await open({ ...PAGE, notes: 'notes/draft.md', notesProblem: 'draft.md cannot be read.', notesLocked: true })
+    ).nativeElement;
+    expect(locked.textContent).toContain('draft.md cannot be read.');
+    expect(locked.querySelector('textarea')).toBeNull();
+    expect(button(locked, 'Save')).toBeDefined();
+  });
+
   it('shows the parts list and the notes, and saves both', async () => {
     const fixture = await open(PAGE);
     const element: HTMLElement = fixture.nativeElement;

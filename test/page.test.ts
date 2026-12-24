@@ -626,8 +626,8 @@ test("notes that name a file in the version's notes folder are read from it and 
   const named = { schema: 1, id: '2', status: 'draft', positions: ['m1', 'm2'], notes: 'notes/draft.md' };
   const { root, read } = dataFolder(t, named);
   const folder = join(root, 'blueprints/trail-rover/v2');
-  // No such file: the words are shown as they are.
-  assert.equal(openPage(root, 'trail-rover').notes, 'notes/draft.md');
+  // No such file: B-017-T02, below.
+  assert.equal(openPage(root, 'trail-rover').notes, '');
 
   mkdirSync(join(folder, 'notes'));
   const file = join(folder, 'notes/draft.md');
@@ -671,4 +671,81 @@ test('notes never open a file outside the notes folder (B-017)', (t) => {
   const folder = dataFolder(t, named('notes/draft.md')).root;
   symlinkSync(outside, join(folder, 'blueprints/trail-rover/v2/notes'));
   assert.equal(openPage(folder, 'trail-rover').notes, 'notes/draft.md');
+});
+
+test('a notes file that is missing is said so, and a save creates it and keeps its name (B-017-T02)', (t) => {
+  const named = { schema: 1, id: '2', status: 'draft', positions: ['m1', 'm2'], notes: 'notes/draft.md' };
+  const { root, read } = dataFolder(t, named);
+  const file = join(root, 'blueprints/trail-rover/v2/notes/draft.md');
+  const page = openPage(root, 'trail-rover');
+  assert.equal(page.notes, '');
+  assert.match(page.notesProblem ?? '', /notes\/draft\.md is missing/);
+  assert.equal('notesLocked' in page, false);
+  const { version, base, rows } = page;
+  const saved = savePage(root, 'trail-rover', { version, base, notes: 'Found again', rows });
+  assert.equal(readFileSync(file, 'utf8'), 'Found again');
+  assert.deepEqual(read('version.json'), named);
+  assert.equal(saved.notes, 'Found again');
+  assert.equal('notesProblem' in saved, false);
+
+  // Empty when the page opened, deleted before the save: the text goes into the file, never over its name.
+  writeFileSync(file, '');
+  const empty = openPage(root, 'trail-rover');
+  rmSync(file);
+  savePage(root, 'trail-rover', { version, base: empty.base, notes: 'Written late', rows });
+  assert.equal(readFileSync(file, 'utf8'), 'Written late');
+  assert.deepEqual(read('version.json'), named);
+
+  // Nothing written: no empty file hides that the notes are missing, and the parts list is saved.
+  rmSync(file);
+  const gone = openPage(root, 'trail-rover');
+  const again = savePage(root, 'trail-rover', { version, base: gone.base, notes: '', rows: rows.slice(0, 1) });
+  assert.match(again.notesProblem ?? '', /is missing/);
+  assert.equal(read('bom.json').rows.length, 1);
+  assert.deepEqual(read('version.json'), named);
+});
+
+test('a notes file that cannot be read stops only the notes, and a save leaves it alone (B-017-T02)', (t) => {
+  const named = { schema: 1, id: '2', status: 'draft', positions: ['m1', 'm2'], notes: 'notes/draft.md' };
+  const latin = Buffer.from('Perch\xe9', 'latin1');
+  const cases: Record<string, (file: string, outside: string) => void> = {
+    'no permission': (file) => {
+      writeFileSync(file, 'Private');
+      chmodSync(file, 0o000);
+    },
+    'a folder in its place': (file) => mkdirSync(file),
+    'not UTF-8 text': (file) => writeFileSync(file, latin),
+    'a link': (file, outside) => symlinkSync(outside, file),
+  };
+  for (const [name, put] of Object.entries(cases)) {
+    const { root, read } = dataFolder(t, named);
+    const folder = join(root, 'blueprints/trail-rover/v2/notes');
+    const file = join(folder, 'draft.md');
+    const outside = join(root, 'outside.md');
+    writeFileSync(outside, 'Outside');
+    mkdirSync(folder);
+    writeFileSync(file, '');
+    const before = openPage(root, 'trail-rover');
+    rmSync(file);
+    put(file, outside);
+
+    const page = openPage(root, 'trail-rover');
+    assert.equal(page.rows.length, 4, name);
+    assert.match(page.notesProblem ?? '', /notes\/draft\.md cannot be read/, name);
+    assert.equal(page.notesProblem?.includes(root), false, name);
+    assert.equal(page.notesLocked, true, name);
+    const { version, base, notes, rows } = page;
+    // Readable when the page opened: what was typed since is not dropped without a word.
+    const late = { version, base: before.base, notes: 'Typed', rows };
+    assert.throws(() => savePage(root, 'trail-rover', late), /changed since you opened it/, name);
+    const saved = savePage(root, 'trail-rover', { version, base, notes, rows: rows.slice(0, 2) });
+    assert.equal(saved.rows.length, 2, name);
+    assert.deepEqual(read('version.json'), named, name);
+    assert.equal(readFileSync(outside, 'utf8'), 'Outside', name);
+    if (name === 'no permission') {
+      chmodSync(file, 0o600);
+      assert.equal(readFileSync(file, 'utf8'), 'Private');
+    }
+    if (name === 'not UTF-8 text') assert.deepEqual(readFileSync(file), latin);
+  }
 });
