@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-031-T06",
+  "parent": "F-031",
+  "title": "Left and Right go through a blueprint's pictures",
+  "goal": "The owner looks through a design's pictures without closing the large one",
+  "status": "implemented",
+  "acceptance": [
+    "Owner, 2026-12-25 in chat: 'blueprints images should navigate gallery L R'",
+    "In the large picture, a Previous and a Next button and the Left and Right arrow keys show the other pictures of the blueprint, in the page's order, going round at both ends; a swipe does the same on a phone",
+    "It says which picture it is, such as 2 of 5, also to a screen reader; a picture that could not be shown is passed over; one picture alone has no buttons",
+    "Closing puts the focus back where it was; component tests and the axe test, failing first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Estimated 2026-12-25 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-25",
+    "agentHours": 0.75
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 129,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "app"
+  ]
+}
