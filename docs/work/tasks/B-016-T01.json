@@ -4,10 +4,11 @@
   "parent": "B-016",
   "title": "The half-typed number test needs no caret and waits until the page has heard of each answer",
   "goal": "The browser test fails only when the page is wrong",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The checks stay as strict: the bad number is refused, and the test now also compares the file on disk",
-    "2026-12-23 on a Mac, Bricks 0.41.0: the whole file 25 of 25 and the test alone 91 of 91, each in a new process; before it, the whole file failed 8 of 8. On Bricks 0.40.0 the test alone 95 of 95; before it, 3 of 6 failed"
+    "2026-12-23 on a Mac, Bricks 0.41.0: the whole file 25 of 25 and the test alone 91 of 91, each in a new process; before it, the whole file failed 8 of 8. On Bricks 0.40.0 the test alone 95 of 95; before it, 3 of 6 failed",
+    "2026-12-24, closed (derived closing, F-034-T02): #119 merged 2026-12-23, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,6 +36,10 @@
     {
       "pr": 119,
       "note": "recorded"
+    },
+    {
+      "pr": 120,
+      "note": "derived closing 2026-12-24"
     }
   ],
   "areas": [
