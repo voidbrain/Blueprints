@@ -104,10 +104,11 @@ before(async () => {
   const canvas = await browser.newPage();
   const drawn = await canvas.evaluate(() =>
     [1, 2, 3].map((n) => {
-      const c = Object.assign(document.createElement('canvas'), { width: 1200, height: 800 });
+      // The third picture is portrait so the gallery test checks fixed height across shapes.
+      const c = Object.assign(document.createElement('canvas'), { width: 1200, height: n === 3 ? 1600 : 800 });
       const g = c.getContext('2d');
       g.fillStyle = '#dfe6ec';
-      g.fillRect(0, 0, 1200, 800);
+      g.fillRect(0, 0, c.width, c.height);
       g.fillStyle = ['#c0603a', '#3a7ac0', '#5a9a4a'][n - 1];
       g.fillRect(300, 280 + 40 * n, 600, 180);
       g.fillStyle = '#333';
@@ -222,7 +223,48 @@ for (const width of [1440, 390]) {
       const { failed, text } = axeReport(results);
       assert.equal(failed, false, `${mode}: ${text}`);
     }
+    const openDialog = page.getByRole('dialog');
+    const caption = async () =>
+      (await openDialog.locator('[aria-live="polite"]').textContent()).replace(/\s+/g, ' ').trim();
+    assert.equal(await caption(), 'The toy rover, side view 2 of 3');
+    const next = openDialog.getByRole('button', { name: 'Next picture' });
+    const nextBox = await next.boundingBox();
+    await next.click();
+    await page.getByRole('dialog', { name: 'The toy rover, top view' }).waitFor();
+    await drawn('dialog[open] img');
+    assert.equal(await caption(), 'The toy rover, top view 3 of 3');
+    assert.equal(await next.evaluate((b) => b === document.activeElement), true);
+    const afterNext = await next.boundingBox();
+    assert.ok(Math.abs(afterNext.x - nextBox.x) <= 1 && Math.abs(afterNext.y - nextBox.y) <= 1);
+    const afterBox = await openDialog.boundingBox();
+    assert.ok(Math.abs(afterBox.height - box.height) <= 1, JSON.stringify({ before: box, after: afterBox }));
+    // Next kept focus, so Enter advances again and wraps around to the first picture.
+    await page.keyboard.press('Enter');
+    await page.getByRole('dialog', { name: 'The toy rover, front view' }).waitFor();
+    assert.equal(await caption(), 'The toy rover, front view 1 of 3');
+    await page.keyboard.press('ArrowLeft');
+    await page.getByRole('dialog', { name: 'The toy rover, top view' }).waitFor();
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('dialog', { name: 'The toy rover, front view' }).waitFor();
+    // Touch swipe left goes next to side (2 of 3).
+    await page.locator('dialog[open] img').evaluate((img) => {
+      const touch = (type, clientX, clientY) =>
+        new PointerEvent(type, { bubbles: true, pointerType: 'touch', pointerId: 1, clientX, clientY });
+      img.dispatchEvent(touch('pointerdown', 240, 300));
+      img.dispatchEvent(touch('pointerup', 140, 305));
+    });
+    await dialog.waitFor();
+    assert.equal(await caption(), 'The toy rover, side view 2 of 3');
+    await page.evaluate(() => {
+      window.heard = new Promise((resolve) => addEventListener('close', resolve, { capture: true, once: true }));
+    });
     await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    await page.evaluate(() => window.heard.then(() => {}));
+    assert.equal(await open.evaluate((button) => button === document.activeElement), true);
+    await open.press('Enter');
+    await dialog.waitFor();
+    await dialog.getByRole('button', { name: 'Close' }).click();
     await dialog.waitFor({ state: 'hidden' });
     assert.equal(await open.evaluate((button) => button === document.activeElement), true);
     await page.goto(`${origin}/b/toy-quad`);

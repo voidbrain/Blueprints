@@ -1,0 +1,1 @@
+- **Picture gallery**: a blueprint's pictures shown large (`web/src/app/picture-gallery.ts`) inside Bricks' `bx-dialog` at a fixed height, with Previous picture and Next picture `bx-button` actions when there are two or more, Left and Right arrow keys, touch swipe, and a polite live region announcing the picture's text and place (such as 2 of 5).

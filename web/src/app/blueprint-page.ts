@@ -23,6 +23,7 @@ import { missingLine } from './missing';
 import { PartModels } from './part-models';
 import { PartsCost } from './parts-cost';
 import { COLUMNS, edited, fromSaved, pasted, type PartsRow, toCost, toSave } from './parts-table';
+import { PictureGallery } from './picture-gallery';
 
 const API = '/api/blueprints';
 const READ_COLUMNS: TableColumn[] = COLUMNS.map(({ key, label, type }) =>
@@ -49,6 +50,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     DesignEvaluation,
     PartModels,
     PartsCost,
+    PictureGallery,
     RouterLink,
   ],
   host: { '(window:beforeunload)': 'keepUnsaved($event)' },
@@ -203,12 +205,13 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
           }
         </bx-card>
       </div>
-      <bx-dialog class="page-large" [dismissible]="true" [heading]="large()?.text ?? ''" [(open)]="enlarged">
-        @if (large(); as picture) {
-          <img [src]="picture.src" [alt]="picture.text" />
-        }
-        <bx-button bx-dialog-actions (pressed)="enlarged.set(false)">Close</bx-button>
-      </bx-dialog>
+      <bp-picture-gallery
+        [pictures]="page.pictures"
+        [failed]="failed()"
+        [(picture)]="large"
+        [(open)]="enlarged"
+        (pictureFailed)="fail($event)"
+      />
       <bx-dialog heading="Leave without saving?" [(open)]="asking" (closed)="answer(false)">
         What you changed since the last save is lost.
         <bx-button bx-dialog-actions (pressed)="answer(false)">Stay</bx-button>
@@ -317,15 +320,6 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     .page-pictures img {
       inline-size: 7rem;
       block-size: 5rem;
-      object-fit: contain;
-    }
-    .page-large {
-      --bx-dialog-width: 72rem;
-    }
-    .page-large img {
-      display: block;
-      inline-size: 100%;
-      max-block-size: 70vh;
       object-fit: contain;
     }
     .page-list {
