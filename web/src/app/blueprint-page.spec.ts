@@ -125,6 +125,50 @@ describe('BlueprintPage', () => {
     expect(element.querySelector('.page-pictures')?.textContent).toContain('Not shown: The side');
   });
 
+  it('steps through pictures large, skipping failed ones and marking a large failure on the page', async () => {
+    const pictures = ['front', 'side', 'top'].map((name) => ({
+      src: `${URL}/2/images/${name}.png`,
+      text: `The ${name}`,
+    }));
+    const fixture = await open({ ...PAGE, pictures });
+    const element: HTMLElement = fixture.nativeElement;
+    for (const dialog of element.querySelectorAll('dialog')) {
+      dialog.showModal = () => dialog.setAttribute('open', '');
+      dialog.close = () => {
+        if (!dialog.hasAttribute('open')) return;
+        dialog.removeAttribute('open');
+        dialog.dispatchEvent(new Event('close'));
+      };
+    }
+    element.querySelector('[aria-label="Open larger: The side"] img')!.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+
+    element.querySelector<HTMLButtonElement>('[aria-label="Open larger: The front"]')!.click();
+    await fixture.whenStable();
+    const dialog = element.querySelector('dialog[open]')!;
+    const live = () => dialog.querySelector('[aria-live="polite"]')?.textContent?.replace(/\s+/g, ' ').trim();
+    expect(dialog.querySelector('img')?.getAttribute('src')).toBe(pictures[0]!.src);
+    expect(live()).toBe('The front 1 of 2');
+
+    button(element, 'Next picture')!.click();
+    await fixture.whenStable();
+    expect(dialog.querySelector('img')?.getAttribute('src')).toBe(pictures[2]!.src);
+    expect(live()).toBe('The top 2 of 2');
+
+    // If the open picture fails, the page marks it and the gallery moves to the remaining one.
+    dialog.querySelector('img')!.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+    expect(element.querySelector('.page-pictures')?.textContent).toContain('Not shown: The top');
+    expect(dialog.querySelector('img')?.getAttribute('src')).toBe(pictures[0]!.src);
+    expect(button(element, 'Next picture')).toBeUndefined();
+
+    // If the last one fails too, the page marks it and the dialog closes.
+    dialog.querySelector('img')!.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+    expect(element.querySelector('figure')?.textContent).toContain('This picture could not be shown.');
+    expect(element.querySelector('dialog[open]')).toBeNull();
+  });
+
   it('shows a save as saved when only the page could not be opened again', async () => {
     const fixture = await open(PAGE);
     const element: HTMLElement = fixture.nativeElement;
