@@ -38,6 +38,7 @@ The page's service (`src/page-server.ts`) answers this Mac only (loopback addres
 
 - `npm run app -- start`, `stop` and `uninstall`; without npm, `launchctl bootstrap gui/$(id -u) ~/.blueprints/agent.plist` and `launchctl bootout gui/$(id -u)/com.voidbrain.blueprints`. An uninstall removes `~/.blueprints` and leaves the data. The log is `~/.blueprints/logs/page.log`.
 - Installing again updates it to this checkout's commit, in a folder beside the version before. If the new version does not answer, it is removed and the version before is put back, running if it ran. An install killed halfway leaves the version before in place: `npm run app -- start` starts it, and installing again works. An install is refused with changes not committed, with a port another program uses, with a data folder inside or around `~/.blueprints`, or when that folder holds something else; an uninstall is refused then too, and nothing is deleted.
+- `app.json` names a `build` file, `src/app-build.ts` (F-028-T03), with which 𖣂 NERV's Update button makes the next version: `<node> <version folder>/src/app-build.ts <new folder> <commit>`, with `HOME`, `PATH` (git, tar, npm and node) and `LANG` only. It takes that commit (40 characters) out of the checkout into a temporary folder, runs `npm ci` and the page's build there, and fills the new folder, which must be absent or empty. Of `app.json` only `version` and `source.commit` change. The checkout is only read, so a commit it does not have yet is an error; a build that fails says why, exits 1 and leaves no new folder. It starts and stops nothing.
 - `GET /app/health` answers `{app, version, lastUse, busy}` and nothing of the data. Only the open page's own ping is a use: it asks when it opens and once a minute while its tab is visible. `busy` is true while a save comes in; a stop waits for that save. Edits not saved yet stay in the open tab, which says when the app has stopped and goes on once it runs again.
 - The port is 4340, not 4320: NERV listens on 4320 on its tailnet address (ports are listed in NERV's app contract, nerv:F-265-T02). While the app runs, give `npm run page` another port.
 
@@ -132,6 +133,7 @@ src/         the format's schemas and validator, the store and the MCP server
 src/mcp.ts   the MCP server (stdio); src/store.ts the read tools it calls
 src/page-server.ts  the page's local service; src/page.ts what the page shows and saves (src/pictures.ts, src/models.ts)
 src/app-install.ts  the page as an installed app: install, start, stop, uninstall
+src/app-build.ts    the installed app's build file: makes the next version from a commit
 web/         the page: an Angular app on Bricks (web/src), its axe pass (web/e2e)
 test/        node --test tests, with invented data only
 docs/        backlog, rules, style guide, agent procedures, audits, archive
