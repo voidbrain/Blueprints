@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 35.5 h agent + 4.5 h owner across 49 open steps of 12 features and 6 other records. Generated from the task files.
+**Remaining effort:** 34.5 h agent + 4.5 h owner across 38 open steps of 11 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -109,9 +109,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-014-T01 — Agent rules describe the project as it is on main (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -121,10 +121,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-014-t01"></a>B-014-T01 — Agent rules describe the project as it is on main | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #114](https://github.com/voidbrain/Blueprints/pull/114) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-014-t01"></a>B-014-T01 — Agent rules describe the project as it is on main | — | 0 h | Completed | [PR #114](https://github.com/voidbrain/Blueprints/pull/114) recorded; [PR #130](https://github.com/voidbrain/Blueprints/pull/130) recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -133,7 +140,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-014-T01: [PR #114](https://github.com/voidbrain/Blueprints/pull/114) recorded. — |
+| PR / evidence | Steps: B-014-T01: [PR #114](https://github.com/voidbrain/Blueprints/pull/114) recorded; [PR #130](https://github.com/voidbrain/Blueprints/pull/130) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-23 |
@@ -150,9 +157,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-016-T01 — The half-typed number test needs no caret and waits until the page has heard of each answer (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -162,10 +169,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-016-t01"></a>B-016-T01 — The half-typed number test needs no caret and waits until the page has heard of each answer | — | 0 h | 0 h | Implemented; verification pending | app | [PR #119](https://github.com/voidbrain/Blueprints/pull/119) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-016-t01"></a>B-016-T01 — The half-typed number test needs no caret and waits until the page has heard of each answer | — | 0 h | Completed | [PR #119](https://github.com/voidbrain/Blueprints/pull/119) recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -191,9 +205,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-017-T01 — The page reads the notes from the file they name and saves into it (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -203,11 +217,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-017-t01"></a>B-017-T01 — The page reads the notes from the file they name and saves into it | — | 0 h | 0 h | Implemented; verification pending | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded |
-| 🟢 Small | <a id="b-017-t02"></a>B-017-T02 — A notes file that is missing or cannot be read | — | 0 h | 0 h | Implemented; verification pending | app | [PR #124](https://github.com/voidbrain/Blueprints/pull/124) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-017-t01"></a>B-017-T01 — The page reads the notes from the file they name and saves into it | — | 0 h | Completed | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded |
+| — | <a id="b-017-t02"></a>B-017-T02 — A notes file that is missing or cannot be read | — | 0 h | Completed | [PR #124](https://github.com/voidbrain/Blueprints/pull/124) recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -283,9 +304,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-031-T01 — A design's pictures on its page (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -295,15 +316,22 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-031-t01"></a>F-031-T01 — A design's pictures on its page | — | 0 h | 0 h | Implemented; verification pending | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #124](https://github.com/voidbrain/Blueprints/pull/124) recorded |
-| 🟢 Small | <a id="f-031-t02"></a>F-031-T02 — A design's printed parts in 3D on its page | — | 0 h | 0 h | Implemented; verification pending | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #125](https://github.com/voidbrain/Blueprints/pull/125) recorded |
-| 🟢 Small | <a id="f-031-t03"></a>F-031-T03 — Prices in the parts list, with a total | — | 0 h | 0 h | Implemented; verification pending | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #126](https://github.com/voidbrain/Blueprints/pull/126) recorded |
-| 🟢 Small | <a id="f-031-t04"></a>F-031-T04 — What is known about whether a design works | — | 0 h | 0 h | Implemented; verification pending | — | [F-031-T05](#f-031-t05) | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #127](https://github.com/voidbrain/Blueprints/pull/127) recorded |
-| 🟢 Small | <a id="f-031-t05"></a>F-031-T05 — The page says which parts of a design are missing | — | 0 h | 0 h | Implemented; verification pending | [F-031-T01](#f-031-t01), [F-031-T02](#f-031-t02), [F-031-T03](#f-031-t03), [F-031-T04](#f-031-t04) | — | app | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #128](https://github.com/voidbrain/Blueprints/pull/128) recorded |
-| 🟢 Small | <a id="f-031-t06"></a>F-031-T06 — Left and Right go through a blueprint's pictures | — | 0 h | 0.75 h | Implemented; verification pending | — | — | app | [PR #129](https://github.com/voidbrain/Blueprints/pull/129) implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 6 steps recorded) | 0.75 h | 0 of 6 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 6 steps recorded) | 0 h | 6 of 6 completed | |
+
+<details><summary>Done steps (6)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-031-t01"></a>F-031-T01 — A design's pictures on its page | — | 0 h | Completed | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #124](https://github.com/voidbrain/Blueprints/pull/124) recorded |
+| — | <a id="f-031-t02"></a>F-031-T02 — A design's printed parts in 3D on its page | — | 0 h | Completed | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #125](https://github.com/voidbrain/Blueprints/pull/125) recorded |
+| — | <a id="f-031-t03"></a>F-031-T03 — Prices in the parts list, with a total | — | 0 h | Completed | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #126](https://github.com/voidbrain/Blueprints/pull/126) recorded |
+| — | <a id="f-031-t04"></a>F-031-T04 — What is known about whether a design works | — | 0 h | Completed | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #127](https://github.com/voidbrain/Blueprints/pull/127) recorded |
+| — | <a id="f-031-t05"></a>F-031-T05 — The page says which parts of a design are missing | — | 0 h | Completed | [PR #122](https://github.com/voidbrain/Blueprints/pull/122) recorded; [PR #128](https://github.com/voidbrain/Blueprints/pull/128) recorded |
+| — | <a id="f-031-t06"></a>F-031-T06 — Left and Right go through a blueprint's pictures | — | 0 h | Completed | [PR #129](https://github.com/voidbrain/Blueprints/pull/129) implemented |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -479,9 +507,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-015-T01 — The test run removes the temporary folders it makes (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -491,10 +519,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-015-t01"></a>B-015-T01 — The test run removes the temporary folders it makes | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #119](https://github.com/voidbrain/Blueprints/pull/119) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-015-t01"></a>B-015-T01 — The test run removes the temporary folders it makes | — | 0 h | Completed | [PR #119](https://github.com/voidbrain/Blueprints/pull/119) recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
