@@ -4,11 +4,12 @@
   "parent": "F-031",
   "title": "A design's pictures on its page",
   "goal": "The owner sees what a design looks like",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A version folder may hold `images/` (PNG, JPEG, WebP) with a short text for each picture; the validator checks them, and the page's service serves only these files, this Mac only",
     "The first picture stands at the top of the page and beside the name in the list; the others open large",
-    "No picture: one line says so"
+    "No picture: one line says so",
+    "2026-12-26, verified on main by a reader who did not build it, closed: validate.test.ts:289, page.test.ts:543, :581 (only listed pictures, this Mac only) pass; axe.test.mjs \"the pictures show in the list and on the page, and open large\" 1440/390; \"none\" line: blueprint-page.spec.ts:185. CI green."
   ],
   "dependsOn": [],
   "resources": [
@@ -30,8 +31,8 @@
   "effort": {
     "size": "medium",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-24",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
     "agentHours": 0
   },
   "category": "code",

@@ -4,10 +4,11 @@
   "parent": "B-015",
   "title": "The test run removes the temporary folders it makes",
   "goal": "The test run removes the temporary folders it makes",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "After the test run the temporary folder holds no new folder of ours, also when a test fails. NERV's way, one temporary folder for each test file's process (nerv:B-596), covers every file at once.",
-    "2026-12-23: `test/fixtures/temp-folder.ts`, loaded by `npm test`, `test:coverage` and `test:axe`, gives each test process one temporary folder and removes it at the end. `test/temp-folder.test.ts` failed for all three before it. 106 tests, among them the files that left folders, left no new one. A test process that is killed still leaves its one folder; the folders already on the Mac are not touched"
+    "2026-12-23: `test/fixtures/temp-folder.ts`, loaded by `npm test`, `test:coverage` and `test:axe`, gives each test process one temporary folder and removes it at the end. `test/temp-folder.test.ts` failed for all three before it. 106 tests, among them the files that left folders, left no new one. A test process that is killed still leaves its one folder; the folders already on the Mac are not touched",
+    "2026-12-26, verified on main by a reader who did not build it, closed: test/fixtures/temp-folder.ts, loaded by all three scripts; temp-folder.test.ts:14 (test, test:coverage, test:axe) passes. My own probe with a failing test also left nothing."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,8 +30,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
     "agentHours": 0
   },
   "category": "code",

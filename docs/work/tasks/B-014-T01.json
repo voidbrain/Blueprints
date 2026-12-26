@@ -4,10 +4,11 @@
   "parent": "B-014",
   "title": "Agent rules describe the project as it is on main",
   "goal": "Agent rules describe the project as it is on main",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Each of these lines matches main and GitHub's branch protection; the MCP tools and the page have a row and a section; each repeated rule stands once.",
-    "2026-12-23, implemented: each changed line was checked against the files, scripts, records or GitHub setting it describes, on main of this day; words only, no rule loosened."
+    "2026-12-23, implemented: each changed line was checked against the files, scripts, records or GitHub setting it describes, on main of this day; words only, no rule loosened.",
+    "2026-12-26, verified on main by a reader who did not build it, closed: AGENTS.md lines match: GitHub requires a PR check \"check\" (read from the API); src/mcp.ts, web/ and page-server.ts exist; areas.md has MCP tools and Page sections; area table rows. Docs only."
   ],
   "dependsOn": [],
   "resources": [
@@ -31,15 +32,19 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
     {
       "pr": 114,
+      "note": "recorded"
+    },
+    {
+      "pr": 130,
       "note": "recorded"
     }
   ],

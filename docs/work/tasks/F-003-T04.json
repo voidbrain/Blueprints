@@ -14,7 +14,8 @@
     "Found 2026-12-15 (restore-drill screen): the plist this step records as written is not on the Mac, and the files folder does not exist; B-003-T01 writes them with proof",
     "2026-12-16, kept implemented (closing sweep): the plist and the files folder are still not on the Mac (found 2026-12-15); B-003-T01 (planned) writes them with proof",
     "2026-12-21, kept implemented (closing sweep): the plist is still not in ~/Library/LaunchAgents (checked 2026-12-21); B-003-T01 (planned) writes it with proof",
-    "2026-12-22, kept implemented (closing sweep): the plist is still not in ~/Library/LaunchAgents (checked today); the files folder ~/NERV-files/blueprints now exists and holds files. Missing: B-003-T01 (planned) writes the plist with proof"
+    "2026-12-22, kept implemented (closing sweep): the plist is still not in ~/Library/LaunchAgents (checked today); the files folder ~/NERV-files/blueprints now exists and holds files. Missing: B-003-T01 (planned) writes the plist with proof",
+    "2026-12-26, read on main: the step stays open. Left: The launchd plist is not on the Mac, so plutil -lint OK cannot be shown; B-003-T01 (planned) writes it."
   ],
   "dependsOn": [
     "F-003-T02"
