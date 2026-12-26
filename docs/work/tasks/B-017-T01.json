@@ -4,10 +4,11 @@
   "parent": "B-017",
   "title": "The page reads the notes from the file they name and saves into it",
   "goal": "The owner reads and edits the real notes",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Tests first: read, saved, emptied, refused when the file changed meanwhile, no file, a path outside the folder, a link",
-    "Notes written in version.json itself work as before"
+    "Notes written in version.json itself work as before",
+    "2026-12-26, verified on main by a reader who did not build it, closed: page.test.ts:643 read, saved, changed meanwhile, emptied; :673 outside paths and links; :694 no file; :133 notes in version.json as before. Pass."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,8 +29,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-24",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
     "agentHours": 0
   },
   "category": "code",

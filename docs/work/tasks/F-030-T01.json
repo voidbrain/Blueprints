@@ -8,7 +8,8 @@
   "acceptance": [
     "The design mosquito-tracker v0.1 validates; its parts list names no chosen type and nothing is bought",
     "On invented flights up to 3 m with a reflective sheet: found in at least 95% of the pictures, followed at least 95%, never swapped; no false insect in an empty room",
-    "2026-12-24: the first three hold on flights nothing was tuned on. The last one failed once in five runs (2 pictures, drifting dust): F-030-T02"
+    "2026-12-24: the first three hold on flights nothing was tuned on. The last one failed once in five runs (2 pictures, drifting dust): F-030-T02",
+    "2026-12-26, read on main: the step stays open. Left: \"No false insect in an empty room\" is not met (2 pictures with drifting dust); F-030-T02 is planned."
   ],
   "dependsOn": [],
   "resources": [

@@ -4,12 +4,13 @@
   "parent": "F-031",
   "title": "Left and Right go through a blueprint's pictures",
   "goal": "The owner looks through a design's pictures without closing the large one",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner, 2026-12-25 in chat: 'blueprints images should navigate gallery L R'",
     "In the large picture, a Previous and a Next button and the Left and Right arrow keys show the other pictures of the blueprint, in the page's order, going round at both ends; a swipe does the same on a phone",
     "It says which picture it is, such as 2 of 5, also to a screen reader; a picture that could not be shown is passed over; one picture alone has no buttons",
-    "Closing puts the focus back where it was; component tests and the axe test, failing first"
+    "Closing puts the focus back where it was; component tests and the axe test, failing first",
+    "2026-12-26, verified on main by a reader who did not build it, closed: picture-gallery.spec.ts:64 buttons, wrap, \"2 of 3\" aria-live; :98 keys; :132 swipe; :166 failed ones; :193 single. axe.test.mjs: Escape and Close return focus. Read; CI green. \"Failing first\" not visible: one commit."
   ],
   "dependsOn": [],
   "resources": [
@@ -27,10 +28,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.75 h agent",
-    "basis": "Estimated 2026-12-25 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-25",
-    "agentHours": 0.75
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-25 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
