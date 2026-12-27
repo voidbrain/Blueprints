@@ -3,6 +3,7 @@
 // Run: `node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]`; BLUEPRINTS_PYTHON names the interpreter
 // revise_model runs a model with. Replies may come out of order (bom_check
 // waits on FPVBuddy); JSON-RPC matches them by id.
+import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 
 import { bomCheck } from './bom.ts';
@@ -197,11 +198,13 @@ async function answer(
 }
 
 if (import.meta.main) {
-  const [root, filesRoot, fpvbuddy] = process.argv.slice(2);
-  if (!root || !filesRoot) {
+  const [data, files, fpvbuddy] = process.argv.slice(2);
+  if (!data || !files) {
     process.stderr.write('usage: node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]\n');
     process.exit(2);
   }
+  // Once at start, so every way to write a folder gives the same answers.
+  const [root, filesRoot] = [resolve(data), resolve(files)];
   const python = process.env.BLUEPRINTS_PYTHON;
   const links: Links = { ...(fpvbuddy ? { fpvbuddy } : {}), ...(python ? { run: runModelScript(python) } : {}) };
   createInterface({ input: process.stdin }).on('line', (line) => {

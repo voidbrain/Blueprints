@@ -510,3 +510,26 @@ test('the server runs over stdio', async () => {
     assert.equal(spawnSync('node', ['src/mcp.ts'], { encoding: 'utf8' }).status, 2);
   });
 });
+
+test('the server answers the same whichever way its folders are written', () => {
+  const root = mkdtempSync(join(tmpdir(), 'blueprints-spelling-'));
+  try {
+    write(root, 'data/blueprints/toy-glider/blueprint.json', { schema: 1, id: 'toy-glider', name: 'Toy glider' });
+    write(root, 'data/blueprints/toy-glider/v1.0/version.json', { schema: 1, id: '1.0', status: 'draft' });
+    write(root, 'data/blueprints/toy-glider/v1.0/bom.json', { schema: 1, rows: [{ kind: 'other' }] });
+    const input = JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: { name: 'blueprint_lookup', arguments: { blueprint: 'toy-glider' } },
+    });
+    const answer = (data: string, files: string) =>
+      spawnSync('node', ['src/mcp.ts', data, files], { input: `${input}\n`, encoding: 'utf8' }).stdout;
+    const plain = answer(join(root, 'data'), join(root, 'files'));
+    assert.match(plain, /bom\.json/);
+    for (const data of [`${root}/data/`, `${root}//data`, `${root}/files/../data`])
+      assert.equal(answer(data, `${root}/files/`), plain);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

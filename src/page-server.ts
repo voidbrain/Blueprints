@@ -98,8 +98,9 @@ function pageFile(web: string, path: string): string {
   return file.startsWith(web + sep) && existsSync(file) && statSync(file).isFile() ? file : join(web, 'index.html');
 }
 
-/** The service over the data folder `root` and the built page's folder `webFolder`; the caller listens and closes. */
-export function pageServer(root: string, webFolder: string, version = '0.0.0', filesRoot?: string): Server {
+/** The service over the data folder `dataFolder` and the built page's folder `webFolder`; the caller listens and closes. */
+export function pageServer(dataFolder: string, webFolder: string, version = '0.0.0', filesRoot?: string): Server {
+  const root = resolve(dataFolder);
   const web = resolve(webFolder);
   let lastUse = new Date();
   // Saves on their way in: what a stop would lose. Edits not saved yet stay in the open page, which can save them

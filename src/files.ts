@@ -52,6 +52,9 @@ function readPart(store: Store, id: string): Part {
   if (!existsSync(file)) throw new Error(`unknown part "${id}"`);
   const result = parsePart(JSON.parse(readFileSync(file, 'utf8')));
   if (!result.ok) throw new Error(`part "${id}" is not valid: ${result.problems.join('; ')}`);
+  // A write goes to the folder of the part's own id: a copied folder with the old id would change the other part (B-022).
+  if (result.value.id !== id)
+    throw new Error(`the folder of part "${id}" holds part "${result.value.id}": give it the id of its folder first`);
   return result.value;
 }
 
@@ -190,6 +193,7 @@ export async function uploadModel(
     parameters: Record<string, number>;
     exports: Named[];
     material?: string;
+    printProfile?: string;
     notes?: string;
   },
 ): Promise<{ revision: number; sha256: Record<string, string> }> {
@@ -209,6 +213,7 @@ export async function uploadModel(
     revision,
     files: all.slice(1).map(toFile),
     ...(input.material ? { material: input.material } : {}),
+    ...(input.printProfile ? { printProfile: input.printProfile } : {}),
     ...(part.process === 'milled' ? { cutFile: toFile(cut[0]!) } : {}),
     model: { source: toFile(all[0]!), parameters: input.parameters },
     ...(input.notes ? { notes: input.notes } : {}),
@@ -285,7 +290,10 @@ export async function reviseModel(
     source: { name: source.name, bytes },
     parameters: next,
     exports,
+    // What the revision before says of itself stays true until somebody says otherwise (B-024).
     material: latest.material,
+    printProfile: latest.printProfile,
+    notes: latest.notes,
   });
 }
 
@@ -333,5 +341,8 @@ export async function purgeFile(store: Store, input: { sha256: string }): Promis
     refers: referencesTo(store, input.sha256),
   };
   if (!(await store.approve(card))) throw new Error('purge was not approved');
+  // Read again: a part may have taken the file up while the card waited (B-025).
+  if (referencesTo(store, input.sha256).join('\n') !== card.refers.join('\n'))
+    throw new Error(`what names ${input.sha256} changed during the approval: nothing deleted`);
   rmSync(join(store.filesRoot, stored));
 }
