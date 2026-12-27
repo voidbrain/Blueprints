@@ -124,7 +124,7 @@ test('the page shows the newest version: its rows, notes and counts', (t) => {
     { row: 0, part: 'frame-plate@1', quantity: 2, supplier: 'Printed', link: '', owned: null },
     { row: 1, part: 'Dual motor driver', quantity: 2, supplier: '', link: '', owned: 3 },
     { row: 2, part: 'Battery 3S', quantity: 4, supplier: '', link: '', owned: 1 },
-    { row: 3, part: 'Gear motor', quantity: 4, supplier: '', link: '', owned: null },
+    { row: 3, part: 'Gear motor', quantity: 4, supplier: '', link: '', owned: null, category: 'fpv' },
   ]);
   assert.throws(() => openPage(root, 'no-such'), /unknown blueprint/);
   assert.throws(() => openPage(root, '../parts'), /blueprint: must be/);
@@ -925,6 +925,77 @@ test('a price is shown, saved and kept, and a save without one drops nothing uns
     () => savePage(other, 'trail-rover', { ...input, rows: [{ ...motor, price: '9 EUR', seen: '2026-12-24' }] }),
     /Row 1, Price: FPVBuddy counts this part, and its price belongs there/,
   );
+});
+
+test('a bought category is shown, saved, checked and kept, and printed parts have none (F-004-T08)', (t) => {
+  const { root, read } = dataFolder(t);
+  const page = openPage(root, 'trail-rover');
+  const [frame, driver, battery, motor] = page.rows as [PageRow, PageRow, PageRow, PageRow];
+  assert.equal('category' in frame, false);
+  assert.equal('category' in driver, false);
+  assert.equal(motor.category, 'fpv');
+  let base = page.base;
+  const save = (rows: object[], notes = '') => {
+    const saved = savePage(root, 'trail-rover', { version: '2', base, notes, rows });
+    base = saved.base;
+    return saved;
+  };
+  const refused = (rows: object[], why: RegExp) => assert.throws(() => save(rows), why);
+
+  // Setting, changing and clearing categories on bought rows; an older page omitting category keeps it.
+  const first = save([
+    frame,
+    { ...driver, owned: null, category: 'rc' },
+    { ...battery, category: 'other' },
+    { row: motor.row, part: motor.part, quantity: motor.quantity, supplier: '', link: '', owned: null },
+  ]);
+  assert.deepEqual(read('bom.json').rows, [
+    { kind: 'printed', part: 'frame-plate@1', qty: 2, positions: ['m1', 'm2'] },
+    { kind: 'bought', model: 'Dual motor driver', qty: 2, category: 'rc' },
+    { kind: 'bought', model: 'Battery 3S', qty: 4, category: 'other', owned: 1 },
+    { kind: 'bought', model: 'Gear motor', qty: 4, category: 'fpv' },
+  ]);
+  assert.deepEqual(first.fpvbuddy, [1, 3]);
+  assert.equal(validateFolder(root).length, 0);
+
+  // Clearing a category lets Owned be set; renaming while picking a new category keeps the new one with no notice.
+  const second = save([
+    { ...first.rows[1]!, category: '', owned: 2 },
+    { ...first.rows[3]!, part: 'Servo', category: 'rc' },
+  ]);
+  assert.equal(second.notices, undefined);
+  assert.deepEqual(read('bom.json').rows, [
+    { kind: 'bought', model: 'Dual motor driver', qty: 2, owned: 2 },
+    { kind: 'bought', model: 'Servo', qty: 4, category: 'rc' },
+  ]);
+  assert.deepEqual(second.fpvbuddy, [1]);
+
+  // Refusals leave the saved files untouched.
+  const kept = read('bom.json');
+  refused([row({ category: 'boat' })], /Row 1, Category: write fpv, rc or other, or leave it empty/);
+  refused([row({ part: 'frame-plate@1', category: 'fpv' })], /Row 1, Category: a printed part has none/);
+  refused([row({ part: 'frame-plate@1', category: 'other' })], /Row 1, Category: a printed part has none/);
+  refused([row({ category: 'rc', owned: 1 })], /Row 1, Owned: FPVBuddy counts this part/);
+  refused(
+    [row({ category: 'rc', price: '9 EUR', seen: '2026-12-24' })],
+    /Row 1, Price: FPVBuddy counts this part, and its price belongs there/,
+  );
+  refused([{ ...row({}), category: 7 }], /Row 1: not a row of this page/);
+  assert.deepEqual(read('bom.json'), kept);
+
+  // Both files or neither when saving a category change.
+  const blocked = join(root, `blueprints/trail-rover/v2/version.json.${process.pid}.tmp`);
+  mkdirSync(blocked);
+  assert.throws(
+    () => save([row({ category: 'other' })], 'With category'),
+    /could not be written, so nothing was saved/,
+  );
+  assert.deepEqual(read('bom.json'), kept);
+  assert.equal('notes' in read('version.json'), false);
+  rmSync(blocked, { recursive: true });
+  save([row({ category: 'other' })], 'With category');
+  assert.deepEqual(read('bom.json').rows, [{ kind: 'bought', model: 'M3 screw', qty: 24, category: 'other' }]);
+  assert.equal(read('version.json').notes, 'With category');
 });
 
 // One file or folder that cannot be read costs only itself (review of F-031-T01).

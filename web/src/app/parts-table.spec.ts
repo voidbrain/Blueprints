@@ -184,4 +184,74 @@ describe('the parts table', () => {
     const byHand = edited([{ part: 'Battery 3S', quantity: 4, supplier: '', link: '', owned: false, count: null }], []);
     expect(toSave(byHand, rows)).toEqual([saved({ owned: 1 })]);
   });
+
+  it('takes a category by English or Italian heading or after price, and refuses unknown words (F-004-T08)', () => {
+    const english = paste('Part\tQty\tCategory\nRadio\t1\tFPV\nServo\t2\trc\nStrap\t2\tOther\nBolt\t4\t');
+    expect(english.errors).toEqual([]);
+    expect(toSave(english.rows, []).map(({ part, category }) => [part, category])).toEqual([
+      ['Radio', 'fpv'],
+      ['Servo', 'rc'],
+      ['Strap', 'other'],
+      ['Bolt', undefined],
+    ]);
+
+    const italian = paste('Parte\tQtà\tCategoria\nRicevente\t1\tfpv');
+    expect(italian.errors).toEqual([]);
+    expect(toSave(italian.rows, [])[0]?.category).toBe('fpv');
+
+    const full = paste(
+      'Parte\tQtà\tFornitore\tLink\tPosseduto\tPrezzo\tData\tVerificato\tCategoria\n' +
+        'Radio\t1\t\t\tno\t\t\t\trc\n' +
+        'Strap\t2\t\t\t1\t3 EUR\t2026-12-01\tsì\tother',
+    );
+    expect(full.errors).toEqual([]);
+    expect(toSave(full.rows, []).map(({ part, owned, category }) => [part, owned, category])).toEqual([
+      ['Radio', null, 'rc'],
+      ['Strap', 1, 'other'],
+    ]);
+
+    const positional = paste('Radio\t1\t\t\t\t\t\t\tfpv');
+    expect(positional.errors).toEqual([]);
+    expect(toSave(positional.rows, [])[0]?.category).toBe('fpv');
+
+    expect(
+      paste(
+        'Part\tQty\tOwned\tPrice\tPrice seen\tCategory\n' +
+          'Radio\t1\t\t\t\tboat\n' +
+          'frame-plate@1\t1\t\t\t\tother\n' +
+          'Esc\t1\tyes\t\t\tfpv\n' +
+          'Servo\t1\t\t9 EUR\t2026-12-01\trc',
+      ),
+    ).toEqual({
+      rows: [],
+      errors: [
+        'Row 2, Category: write fpv, rc or other, or leave it empty',
+        'Row 3, Category: a printed part has none',
+        'Row 4, Owned: FPVBuddy counts this part',
+        'Row 5, Price: FPVBuddy counts this part, and its price belongs there',
+      ],
+    });
+  });
+
+  it('keeps the category of a removed part that comes back, and counts pasted fpv or rc rows in FPVBuddy', () => {
+    const motor = saved({ part: 'Gear motor', category: 'fpv' });
+    const back = paste('Gear motor\t6', [motor], []);
+    expect(toSave(back.rows, [])[0]).toMatchObject({ row: 0, part: 'Gear motor', quantity: 6, category: 'fpv' });
+
+    const byHand = edited([{ part: 'Gear motor', quantity: 4, supplier: '', link: '', owned: false, count: null }], []);
+    expect(toSave(byHand, [motor])[0]).toMatchObject({ row: 0, category: 'fpv' });
+
+    const changed = paste('Part\tQty\tCategory\nGear motor\t6\tother', [motor], []);
+    expect(toSave(changed.rows, [])[0]).toMatchObject({ row: 0, category: 'other' });
+
+    const pastedRows = paste('Part\tQty\tCategory\nRadio\t1\tfpv\nStrap\t2\tother').rows;
+    expect(toCost(pastedRows).map(({ name, elsewhere }) => [name, elsewhere])).toEqual([
+      ['Radio', true],
+      ['Strap', false],
+    ]);
+
+    // Turning a bought row into a printed part drops its category.
+    const printed = change(fromSaved([motor]), { part: 'frame-plate@1' });
+    expect(printed[0]?.category).toBe('');
+  });
 });
