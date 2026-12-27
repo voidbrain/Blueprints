@@ -26,9 +26,12 @@ import { COLUMNS, edited, fromSaved, pasted, type PartsRow, toCost, toSave } fro
 import { PictureGallery } from './picture-gallery';
 
 const API = '/api/blueprints';
-const READ_COLUMNS: TableColumn[] = COLUMNS.map(({ key, label, type }) =>
-  type === 'number' ? { id: key, label, align: 'end' } : { id: key, label },
-);
+const READ_COLUMNS: TableColumn[] = [
+  ...COLUMNS.map(({ key, label, type }) =>
+    type === 'number' ? { id: key, label, align: 'end' as const } : { id: key, label },
+  ),
+  { id: 'category', label: 'Category' },
+];
 const WHEN = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -137,7 +140,8 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
               Write a printed part as its id and revision, such as frame-plate&#64;1. Paste rows from a spreadsheet into
               any cell, in this order: part, quantity, supplier, link, owned (yes, no or how many). A price for one piece may
               follow: 12.50 EUR, the day it was seen (2026-12-24), and yes when it was checked; without a yes it is a
-              guess.
+              guess. A bought part's category (fpv, rc or other) may follow, or sit under a Category or Categoria
+              heading.
             </p>
             <bx-edit-table caption="Parts" [columns]="columns" [rows]="rows()" (rowsChange)="edit($event)" />
           } @else {
@@ -406,20 +410,23 @@ export class BlueprintPage {
     return drawing && drawingBoards(drawing, this.narrow());
   });
   protected readonly readRows = computed(() =>
-    this.rows().map(({ part, quantity, supplier, link, owned, count, price = '', seen = '', checked }, i) => ({
-      id: String(i),
-      cells: {
-        part,
-        quantity: String(quantity ?? ''),
-        supplier,
-        link,
-        owned: owned ? 'Yes' : 'No',
-        count: String(count ?? ''),
-        price,
-        seen: isDay(seen) && isOld(seen, new Date()) ? `${seen} (older than 90 days)` : seen,
-        checked: price === '' ? '' : checked ? 'Yes' : 'No, a guess',
-      },
-    })),
+    this.rows().map(
+      ({ part, quantity, supplier, link, owned, count, price = '', seen = '', checked, category = '' }, i) => ({
+        id: String(i),
+        cells: {
+          part,
+          quantity: String(quantity ?? ''),
+          supplier,
+          link,
+          owned: owned ? 'Yes' : 'No',
+          count: String(count ?? ''),
+          price,
+          seen: isDay(seen) && isOld(seen, new Date()) ? `${seen} (older than 90 days)` : seen,
+          checked: price === '' ? '' : checked ? 'Yes' : 'No, a guess',
+          category,
+        },
+      }),
+    ),
   );
 
   constructor() {

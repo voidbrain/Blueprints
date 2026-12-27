@@ -1,7 +1,7 @@
 // Schemas of the blueprint folder format (F-001-T03): each `parse*` checks one parsed JSON value
 // and returns the typed value or the list of problems, each prefixed with its JSON path.
 
-import { isDay, type Price } from './costs.ts';
+import { isBoughtCategory, isDay, type BoughtCategory, type Price } from './costs.ts';
 import { isHttpLink, PART_REF } from './refs.ts';
 
 export type Problems = string[];
@@ -18,7 +18,7 @@ export type Version = {
   notes?: string;
 };
 // Q3: an `fpv` or `rc` row is checked against FPVBuddy's spares; any other row carries its own `owned` count.
-export type BoughtCategory = 'fpv' | 'rc' | 'other';
+export type { BoughtCategory };
 export type BomRow =
   | { kind: 'printed'; part: string; qty: number; positions?: string[]; owned?: number }
   | {
@@ -335,7 +335,7 @@ export function parseBom(input: unknown): Result<Bom> {
           checkKeys(row, path, ['kind', 'model', 'qty'], ['category', 'owned', 'supplier', 'link', 'price'], problems);
           checkString(row, 'model', path, problems);
           checkQty(row, path, problems);
-          if ('category' in row && !['fpv', 'rc', 'other'].includes(row.category as string)) {
+          if ('category' in row && !(typeof row.category === 'string' && isBoughtCategory(row.category))) {
             problems.push(`${path}category: must be "fpv", "rc" or "other"`);
           }
           checkOwned(row, path, problems);
