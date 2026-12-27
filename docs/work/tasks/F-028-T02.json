@@ -6,6 +6,7 @@
   "goal": "The blueprint page opens on the Mac without a terminal",
   "status": "planned",
   "acceptance": [
+    "2026-12-27: what is left is smaller. The page is installed (0.0.0+23bb18e, by an agent with the owner's standing yes) and off. NERV's Apps page shows it as changed until it is registered again: paste `nerv apps add blueprints` in a terminal on the Mac and type blueprints as the yes. Then press Open on its card. Expected: the list of your blueprints; one opens with its parts and notes as before. The lines below are the first way, for a Mac without it",
     "Paste in Terminal on the Mac: `cd ~/Projects/NERV/Blueprints && git pull --ff-only && npm ci && npm run app -- install ~/Projects/NERV/blueprints-data`",
     "Expected, as the last two lines: `Blueprints 0.0.0+<7 characters> is installed and runs on http://127.0.0.1:4340` and `It serves /Users/<you>/Projects/NERV/blueprints-data in place`",
     "Then open http://127.0.0.1:4340. Expected: the list of your blueprints; one opens with its parts and notes as before",
@@ -42,5 +43,6 @@
   "prs": [],
   "areas": [
     "app"
-  ]
+  ],
+  "ownerLink": "docs/work/records/F-028.md"
 }
