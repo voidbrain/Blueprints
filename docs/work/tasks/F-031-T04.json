@@ -4,11 +4,12 @@
   "parent": "F-031",
   "title": "What is known about whether a design works",
   "goal": "The owner reads at the top if it is worth building",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A version may carry an evaluation: verdict in a sentence, what was measured, what is only assumed, what would stop it, and the next test with its pass mark",
     "It stands above the parts list; measured and assumed are told apart in words, not by colour alone",
-    "Written by whoever designs, never computed by the page"
+    "Written by whoever designs, never computed by the page",
+    "2026-12-26, verified on main by a reader who did not build it, closed: schemas.test.ts:418, page.test.ts:1154 pass; blueprint-page.spec.ts:86 asserts order above Bill of materials and the words Measured / Only assumed; axe.test.mjs checks its place. CI green."
   ],
   "dependsOn": [],
   "resources": [
@@ -30,8 +31,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-24",
+    "basis": "Estimated 2026-12-24 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
     "agentHours": 0
   },
   "category": "code",

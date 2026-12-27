@@ -4,10 +4,11 @@
   "parent": "B-016",
   "title": "The half-typed number test needs no caret and waits until the page has heard of each answer",
   "goal": "The browser test fails only when the page is wrong",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The checks stay as strict: the bad number is refused, and the test now also compares the file on disk",
-    "2026-12-23 on a Mac, Bricks 0.41.0: the whole file 25 of 25 and the test alone 91 of 91, each in a new process; before it, the whole file failed 8 of 8. On Bricks 0.40.0 the test alone 95 of 95; before it, 3 of 6 failed"
+    "2026-12-23 on a Mac, Bricks 0.41.0: the whole file 25 of 25 and the test alone 91 of 91, each in a new process; before it, the whole file failed 8 of 8. On Bricks 0.40.0 the test alone 95 of 95; before it, 3 of 6 failed",
+    "2026-12-26, verified on main by a reader who did not build it, closed: axe.test.mjs \"a half-typed number is not saved, and leaving with unsaved edits asks first\": selectText in place of a caret, waits for close heard, compares bom.json on disk. Read only; green in CI on main."
   ],
   "dependsOn": [],
   "resources": [
@@ -26,8 +27,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-23",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
     "agentHours": 0
   },
   "category": "code",

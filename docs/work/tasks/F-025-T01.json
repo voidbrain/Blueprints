@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "part.json accepts an optional aliases list (validated: short lowercase words, no duplicates across a blueprint's parts); blueprint_lookup and part_file match an alias as they match the name; AOS 5 foot carries piede, piedino, braccetto, feet, arm; tests for a match, a clash and invalid aliases.",
-    "Open until the data is there (2026-12-22): the aliases need B-011 first, because the foot is a left and a right part and the folder check refused one alias on both; then the data PR in voidbrain/blueprints-data, whose CI runs this repository's validator from main. Order: B-011 on main, then the owner updates the tool (F-025-T04), then the data PR; tried 2026-12-22, the code from before B-011 and #102 refuses to read the whole blueprint with these aliases"
+    "Open until the data is there (2026-12-22): the aliases need B-011 first, because the foot is a left and a right part and the folder check refused one alias on both; then the data PR in voidbrain/blueprints-data, whose CI runs this repository's validator from main. Order: B-011 on main, then the owner updates the tool (F-025-T04), then the data PR; tried 2026-12-22, the code from before B-011 and #102 refuses to read the whole blueprint with these aliases",
+    "2026-12-26, read on main: the step stays open. Left: The AOS 5 foot does not carry piede, piedino, braccetto, feet, arm; the data PR waits on the owner step F-025-T04."
   ],
   "dependsOn": [],
   "resources": [
