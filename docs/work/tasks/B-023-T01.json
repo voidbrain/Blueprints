@@ -4,9 +4,10 @@
   "parent": "B-023",
   "title": "Rows of one model share its spares in bom_check, test first",
   "goal": "Rows of one model share its spares in bom_check, test first",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Rows of one model, in any case and with spaces around it, share its spares: the example above says that two are missing. The answer keeps the shape of `test/fixtures/bom-check-answer.json`."
+    "Rows of one model, in any case and with spaces around it, share its spares: the example above says that two are missing. The answer keeps the shape of `test/fixtures/bom-check-answer.json`.",
+    "2026-12-27, implemented in #133: one entry for each model, under the first row's name; rows with a count of their own stay apart"
   ],
   "dependsOn": [],
   "resources": [
@@ -36,6 +37,10 @@
     {
       "pr": 132,
       "note": "recorded"
+    },
+    {
+      "pr": 133,
+      "note": "implemented"
     }
   ],
   "areas": [
