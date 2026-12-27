@@ -197,3 +197,39 @@ test('bom_check failures are tool errors: no address, unreachable, refused, a to
     }
   }
 });
+
+// B-023
+test('rows of one model share its spares, whatever the case, the spaces and the category', async () => {
+  const fake = await fakeFpvBuddy({
+    spares: [
+      { componentModel: 'Invented motor 2207', category: 'motor', newCount: 3, usedCount: 1 },
+      { componentModel: 'Invented VTX', category: 'vtx', newCount: 2, usedCount: 0 },
+    ],
+  });
+  const price = { amount: 12.5, currency: 'EUR', seen: '2026-12-24', basis: 'checked' };
+  try {
+    const rows = [
+      { kind: 'bought', model: 'Invented motor 2207', qty: 4, category: 'fpv' },
+      { kind: 'bought', model: 'Invented VTX', qty: 1, category: 'fpv' },
+      { kind: 'bought', model: 'invented MOTOR 2207 ', qty: 2, category: 'rc' },
+      { kind: 'bought', model: 'Invented VTX', qty: 1, category: 'fpv' },
+      { kind: 'bought', model: 'Invented glue', qty: 2, owned: 1, price },
+      { kind: 'bought', model: 'Invented glue', qty: 1, owned: 1 },
+    ];
+    await withData(rows, async (root) => {
+      const out = (await bomCheck(root, { blueprint: 'toy-glider' }, fake.url)).structuredContent;
+      assert.deepEqual(out, {
+        blueprint: 'toy-glider',
+        version: '1.10',
+        missing: [
+          { model: 'Invented motor 2207', need: 6, have: 4, source: 'fpvbuddy' },
+          { model: 'Invented glue', need: 2, have: 1, source: 'owned', price },
+        ],
+        inbox:
+          'Toy glider v1.10 still lacks 2 parts:\n- Invented motor 2207: need 6, have 4\n- Invented glue: need 2, have 1',
+      });
+    });
+  } finally {
+    await fake.close();
+  }
+});
