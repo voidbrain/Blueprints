@@ -1,5 +1,6 @@
 import { type EditColumn, type EditRow, parsePastedRows } from '@voidbrain/bricks/components';
 import {
+  BOUGHT_CATEGORIES,
   CATEGORY_HELP,
   type CostRow,
   inFpvBuddy,
@@ -45,13 +46,23 @@ export const COLUMNS: EditColumn[] = [
   { key: 'price', label: 'Price', type: 'text' },
   { key: 'seen', label: 'Price seen', type: 'text' },
   { key: 'checked', label: 'Price checked', type: 'yes-no' },
+  {
+    key: 'category',
+    label: 'Category',
+    type: 'choice',
+    options: BOUGHT_CATEGORIES.map((value) => ({ value, label: value })),
+    editable: ({ part }) => !PART_REF.test(String(part ?? '').trim()),
+    notEditableText: '—',
+  },
 ];
 // What a paste brings: the columns up to Owned, which takes yes, no or a count, then the price's three and category.
+// Pasted words are read below, so that a wrong one is named with its row.
 const PASTED: EditColumn[] = [
   ...COLUMNS.filter(({ key }) => key !== 'count').map((column): EditColumn =>
-    column.type === 'yes-no' ? { ...column, type: 'text' } : column,
+    column.type === 'yes-no' || column.type === 'choice'
+      ? { key: column.key, label: column.label, type: 'text' }
+      : column,
   ),
-  { key: 'category', label: 'Category', type: 'text' },
 ];
 const HEADINGS = [
   ['part', 'parte', 'pezzo', 'componente'],
@@ -122,7 +133,8 @@ function rejoined(rows: readonly PartsRow[], saved: readonly PageRow[], present:
     if (!back) return { ...row, row: null };
     used.add(back.row ?? null);
     const count = row.count ?? back.owned;
-    const category = row.category !== undefined ? row.category : back.category;
+    // An empty one was not chosen: Add row starts with it.
+    const category = row.category || back.category;
     const { price, seen, checked } = row.price ? row : back;
     return {
       ...row,

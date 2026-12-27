@@ -16,7 +16,7 @@ export type Cost = {
   inFpvBuddy: string[];
 };
 
-const BOUGHT_CATEGORIES = ['fpv', 'rc', 'other'] as const;
+export const BOUGHT_CATEGORIES = ['fpv', 'rc', 'other'] as const;
 // Q3: an `fpv` or `rc` row is checked against FPVBuddy's spares; any other row carries its own `owned` count.
 export type BoughtCategory = (typeof BOUGHT_CATEGORIES)[number];
 export const isBoughtCategory = (value: string): value is BoughtCategory =>

@@ -336,7 +336,7 @@ export function savePage(root: string, id: string, input: unknown, filesRoot?: s
     if (dropped && had && inFpvBuddy(had.category)) {
       notices.push(
         `${had.model} is now ${row.part}. FPVBuddy no longer counts it: ` +
-          'set its category again in bom.json and reload this page, or fill in Owned.',
+          'set its category again in the parts table, or fill in Owned.',
       );
     }
     const counted = inFpvBuddy(category.category);

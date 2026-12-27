@@ -26,12 +26,9 @@ import { COLUMNS, edited, fromSaved, pasted, type PartsRow, toCost, toSave } fro
 import { PictureGallery } from './picture-gallery';
 
 const API = '/api/blueprints';
-const READ_COLUMNS: TableColumn[] = [
-  ...COLUMNS.map(({ key, label, type }) =>
-    type === 'number' ? { id: key, label, align: 'end' as const } : { id: key, label },
-  ),
-  { id: 'category', label: 'Category' },
-];
+const READ_COLUMNS: TableColumn[] = COLUMNS.map(({ key, label, type }) =>
+  type === 'number' ? { id: key, label, align: 'end' as const } : { id: key, label },
+);
 const WHEN = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
