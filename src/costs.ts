@@ -16,6 +16,13 @@ export type Cost = {
   inFpvBuddy: string[];
 };
 
+export const BOUGHT_CATEGORIES = ['fpv', 'rc', 'other'] as const;
+// Q3: an `fpv` or `rc` row is checked against FPVBuddy's spares; any other row carries its own `owned` count.
+export type BoughtCategory = (typeof BOUGHT_CATEGORIES)[number];
+export const isBoughtCategory = (value: string): value is BoughtCategory =>
+  (BOUGHT_CATEGORIES as readonly string[]).includes(value);
+export const CATEGORY_HELP = 'write fpv, rc or other, or leave it empty';
+
 /** A part of these kinds is counted in FPVBuddy, never here. */
 export const inFpvBuddy = (category?: string): boolean => category === 'fpv' || category === 'rc';
 

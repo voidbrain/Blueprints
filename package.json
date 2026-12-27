@@ -91,7 +91,7 @@
     "@angular/core": "22.3.2",
     "@angular/platform-browser": "22.3.2",
     "@angular/router": "22.3.2",
-    "@voidbrain/bricks": "0.41.0",
+    "@voidbrain/bricks": "https://github.com/voidbrain/bricks/releases/download/next-c819cfc/voidbrain-bricks-0.41.0.tgz",
     "rxjs": "7.8.2",
     "three": "0.187.0",
     "tslib": "2.9.1"

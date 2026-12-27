@@ -355,4 +355,90 @@ describe('BlueprintPage', () => {
     expect(wrong.textContent).toContain('wires[0].to: unknown pad');
     expect(wrong.querySelector('bx-edit-table')).not.toBeNull();
   });
+
+  it("changes a bought part's category in the table, where a printed part has none (F-004-T08)", async () => {
+    const rows: PageData['rows'] = [
+      { row: 0, part: 'arm@1', quantity: 2, supplier: 'Printed', link: '', owned: null },
+      { row: 1, part: 'Radio', quantity: 1, supplier: '', link: '', owned: null, category: 'fpv' },
+      { row: 2, part: 'Bolt', quantity: 4, supplier: '', link: '', owned: 4 },
+    ];
+    const fixture = await open({ ...PAGE, rows });
+    const element: HTMLElement = fixture.nativeElement;
+    const cells = [...element.querySelectorAll<HTMLSelectElement>('bx-edit-table select')];
+    expect(cells.map((cell) => [cell.getAttribute('aria-label'), cell.value])).toEqual([
+      ['Category, row 2', 'fpv'],
+      ['Category, row 3', ''],
+    ]);
+    expect([...cells[0]!.options].map((o) => o.value)).toEqual(['', 'fpv', 'rc', 'other']);
+    cells[1]!.value = 'other';
+    cells[1]!.dispatchEvent(new Event('change', { bubbles: true }));
+    cells[0]!.value = '';
+    cells[0]!.dispatchEvent(new Event('change', { bubbles: true }));
+    await fixture.whenStable();
+    button(element, 'Save')?.click();
+    const put = http.expectOne((r) => r.method === 'PUT');
+    expect(put.request.body.rows.map((r: { category?: string }) => r.category)).toEqual([undefined, '', 'other']);
+  });
+
+  it('shows bought categories on a frozen version, and none for printed parts (F-004-T08)', async () => {
+    const rows: PageData['rows'] = [
+      { row: 0, part: 'arm@1', quantity: 2, supplier: 'Printed', link: '', owned: null },
+      { row: 1, part: 'Radio', quantity: 1, supplier: '', link: '', owned: null, category: 'fpv' },
+      { row: 2, part: 'Strap', quantity: 2, supplier: '', link: '', owned: 1, category: 'other' },
+      { row: 3, part: 'Bolt', quantity: 4, supplier: '', link: '', owned: 4 },
+    ];
+    const element: HTMLElement = (await open({ ...PAGE, status: 'frozen', rows })).nativeElement;
+    const headers = [...element.querySelectorAll('bx-data-table th')].map((th) => th.textContent?.trim());
+    const at = headers.indexOf('Category');
+    expect(at).toBeGreaterThan(-1);
+    const cells = [...element.querySelectorAll('bx-data-table tbody tr')].map(
+      (tr) => tr.querySelectorAll('td')[at]?.textContent?.trim() ?? '',
+    );
+    expect(cells).toEqual(['', 'fpv', 'other', '']);
+  });
+
+  it('pastes a category, refuses an unknown one, asks before leaving unsaved, and saves it (F-004-T08)', async () => {
+    const fixture = await open(PAGE);
+    const element: HTMLElement = fixture.nativeElement;
+    for (const dialog of element.querySelectorAll('dialog')) {
+      dialog.showModal = () => dialog.setAttribute('open', '');
+      dialog.close = () => {
+        if (!dialog.hasAttribute('open')) return;
+        dialog.removeAttribute('open');
+        dialog.dispatchEvent(new Event('close'));
+      };
+    }
+    const paste = (text: string) => {
+      const event = new Event('paste', { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'clipboardData', { value: { getData: () => text } });
+      element.querySelector('[aria-label="Part, row 1"]')!.dispatchEvent(event);
+    };
+
+    paste('Part\tQty\tCategory\nRadio\t1\tboat');
+    await fixture.whenStable();
+    expect(element.querySelector('.page-errors')?.textContent).toContain(
+      'Row 2, Category: write fpv, rc or other, or leave it empty',
+    );
+    expect(fixture.componentInstance.leave()).toBe(true);
+
+    paste('Parte\tQtà\tCategoria\nRadio\t1\tfpv');
+    await fixture.whenStable();
+    expect(element.querySelector('.page-note')?.textContent).toContain('Not saved yet, 1 row pasted');
+    expect(element.querySelector('bp-parts-cost')?.textContent).toContain(
+      'Not in the totals, because their price belongs in FPVBuddy: Radio.',
+    );
+
+    const leaving = fixture.componentInstance.leave();
+    expect(leaving).toBeInstanceOf(Promise);
+    await fixture.whenStable();
+    button(element, 'Stay')?.click();
+    expect(await leaving).toBe(false);
+
+    button(element, 'Save')?.click();
+    const put = http.expectOne(URL);
+    expect(put.request.body.rows[1]).toMatchObject({ part: 'Radio', quantity: 1, category: 'fpv' });
+    put.flush({ ...PAGE, rows: [...PAGE.rows, { ...put.request.body.rows[1], row: 1 }], fpvbuddy: [1] });
+    await fixture.whenStable();
+    expect(element.querySelector('.page-note')?.textContent?.trim()).toBe('Saved');
+  });
 });

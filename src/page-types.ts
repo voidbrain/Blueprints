@@ -10,6 +10,9 @@ export type PageRow = {
   link: string;
   // How many are owned; null when nobody has counted.
   owned: number | null;
+  // A bought part's category (`fpv`, `rc`, `other`, or empty for none); printed parts have none.
+  // Without it the saved category stays: an older page knows nothing of it.
+  category?: string;
   // What one piece costs, as the page writes it: `12.50 EUR`, the day it was seen, and whether somebody looked it up
   // (F-031-T03). Without the three the saved price stays: a page from before they existed knows nothing of them.
   price?: string;

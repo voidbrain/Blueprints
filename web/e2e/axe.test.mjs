@@ -499,3 +499,60 @@ for (const width of [1440, 390]) {
     await page.close();
   });
 }
+
+// F-004-T08: pasted categories are checked and saved, kept on remove and paste back, and axe-clean.
+test('a pasted category is checked, saved and kept when brought back, and passes axe', async () => {
+  const file = versionFile('trail-rover', 'bom.json');
+  const before = readFileSync(file, 'utf8');
+  const page = await browser.newPage();
+  const paste = (text) =>
+    page.getByLabel('Part, row 1').evaluate((cell, t) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', t);
+      cell.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, text);
+  try {
+    await page.goto(`${origin}/b/trail-rover`);
+    await paste('Part\tQty\tCategory\nRadio\t1\tboat\n');
+    await page
+      .getByRole('alert')
+      .filter({ hasText: 'Row 2, Category: write fpv, rc or other, or leave it empty' })
+      .waitFor();
+    assert.equal(readFileSync(file, 'utf8'), before);
+
+    await paste('Parte\tQtà\tCategoria\nRadio\t1\tfpv\n');
+    await page.getByText('Not saved yet, 1 row pasted').waitFor();
+    await page
+      .locator('bp-parts-cost')
+      .getByText('Not in the totals, because their price belongs in FPVBuddy: Radio.')
+      .waitFor();
+    for (const mode of ['light', 'dark']) {
+      await page.evaluate((m) => document.documentElement.setAttribute('data-bx-mode', m), mode);
+      const results = await axeRoutes(['/b/trail-rover'], {
+        open: async () => {},
+        evaluate: (expression) => page.evaluate(expression),
+      });
+      const { failed, text } = axeReport(results);
+      assert.equal(failed, false, `${mode}: ${text}`);
+    }
+
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByText('Saved', { exact: true }).waitFor();
+    const afterSave = JSON.parse(readFileSync(file, 'utf8')).rows;
+    assert.deepEqual(afterSave.at(-1), { kind: 'bought', model: 'Radio', qty: 1, category: 'fpv' });
+
+    await page.getByRole('button', { name: `Remove row ${afterSave.length}` }).click();
+    await paste('Radio\t2\n');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByText('Saved', { exact: true }).waitFor();
+    assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).rows.at(-1), {
+      kind: 'bought',
+      model: 'Radio',
+      qty: 2,
+      category: 'fpv',
+    });
+  } finally {
+    writeFileSync(file, before);
+    await page.close();
+  }
+});
