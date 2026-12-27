@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 38 h agent + 4.5 h owner across 46 open steps of 11 features and 7 other records. Generated from the task files.
+**Remaining effort:** 37 h agent + 4.5 h owner across 46 open steps of 11 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -296,9 +296,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h agent + 0.25 h owner | [F-025-T04](#f-025-t04) | — | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h owner | [F-025-T04](#f-025-t04) | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-028-T03 — A build file in the installed copy, so NERV's Update button can make the next version (Planned).
+💻 **→** Next: F-028-T03 — A build file in the installed copy, so NERV's Update button can make the next version (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -310,9 +310,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-028-t03"></a>F-028-T03 — A build file in the installed copy, so NERV's Update button can make the next version | — | 0 h | 1 h | Planned | — | — | app | 🤖 | — |
+| 🟢 Small | <a id="f-028-t03"></a>F-028-T03 — A build file in the installed copy, so NERV's Update button can make the next version | 1 h | 0 h | 0 h | Implemented; verification pending | — | — | app | 🤖 | [PR #134](https://github.com/voidbrain/Blueprints/pull/134) implemented |
 | 🟢 Small | <a id="f-028-t02"></a>F-028-T02 — 🧑 Owner: install the page on the Mac and open it on its new address | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-025-T04](#f-025-t04) | — | app | ⏳ 🧑‍🔧 | — |
-| 🟢 Small | **Total** | 1.25 h (1 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h agent + 0.25 h owner | 1 of 3 completed | | | | | |
+| 🟢 Small | **Total** | 2.25 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.25 h owner | 1 of 3 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -329,7 +329,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-028-T01: [PR #103](https://github.com/voidbrain/Blueprints/pull/103) recorded; [PR #105](https://github.com/voidbrain/Blueprints/pull/105) the installed page; [PR #112](https://github.com/voidbrain/Blueprints/pull/112) closing sweep 2026-12-23. — |
+| PR / evidence | Steps: F-028-T01: [PR #103](https://github.com/voidbrain/Blueprints/pull/103) recorded; [PR #105](https://github.com/voidbrain/Blueprints/pull/105) the installed page; [PR #112](https://github.com/voidbrain/Blueprints/pull/112) closing sweep 2026-12-23 · F-028-T03: [PR #134](https://github.com/voidbrain/Blueprints/pull/134) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

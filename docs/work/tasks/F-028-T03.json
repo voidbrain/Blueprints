@@ -4,12 +4,13 @@
   "parent": "F-028",
   "title": "A build file in the installed copy, so NERV's Update button can make the next version",
   "goal": "An update from NERV's Apps page works for Blueprints",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "app.json names a `build` file in the version folder; run as `<node> <version folder>/<build file> <new folder> <commit>` with HOME, PATH and LANG only, it builds that commit in a temporary folder and never pulls, switches or writes in the checkout (nerv:F-265-T02, \"Update\")",
     "Only `version` and `source.commit` of app.json differ from the version before",
     "Tests committed failing first, with an invented repository",
-    "Not needed to start, stop or open the app from NERV; adding it later means registering the app once more, so it goes in before the owner registers it"
+    "Not needed to start, stop or open the app from NERV; adding it later means registering the app once more, so it goes in before the owner registers it",
+    "2026-12-26, implemented on branch coding/f-028-t03-60c18d69: PR #105 had only written this step, nothing of it was on main. src/app-build.ts is the build file; its tests were committed failing first, with an invented repository. It also built this repository's own page once, with a scratch home. It never fetches: a commit the checkout does not have yet is an error. NERV's Update button itself has not run it"
   ],
   "dependsOn": [
     "F-028-T01"
@@ -31,13 +32,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1
+    "reviewed": "2026-12-26",
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 134,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "app"
   ]

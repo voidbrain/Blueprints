@@ -158,27 +158,39 @@ function isComplete(version: string): boolean {
   }
 }
 
+/** The version a copy of this commit has, from the package.json beside its sources. */
+export function versionOf(source: string, commit: string): string {
+  const { version } = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8')) as { version: string };
+  return `${version}+${commit.slice(0, 7)}`;
+}
+
+/** Fills a version folder from built sources. */
+export function fillCopy(source: string, folder: string, app: object): void {
+  mkdirSync(folder, { recursive: true });
+  // First: it says whose folder this is if the copy is killed.
+  writeFileSync(join(folder, 'app.json'), `${JSON.stringify(app, null, 2)}\n`);
+  for (const part of ['src', 'package.json']) cpSync(join(source, part), join(folder, part), { recursive: true });
+  cpSync(join(source, 'dist/web/browser'), join(folder, 'page'), { recursive: true });
+}
+
 function copy({ repo, port }: AppOptions, folder: string, commit: string): void {
   const next = `${folder}.new`;
   removeCopy(next);
-  mkdirSync(next, { recursive: true });
-  const { version } = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')) as { version: string };
   const app = {
     contract: 1,
     id: 'blueprints',
     name: 'Blueprints',
     icon: '🏗️',
     what: { en: 'Parts lists and notes of your designs', it: 'Elenchi dei pezzi e note dei tuoi progetti' },
-    version: `${version}+${commit.slice(0, 7)}`,
+    version: versionOf(repo, commit),
     source: { checkout: repo, commit },
     address: `http://127.0.0.1:${port}`,
     runs: 'on-demand',
     data: 'elsewhere',
+    // NERV's Update button runs it to make the next version (app-build.ts).
+    build: 'src/app-build.ts',
   };
-  // First: it says whose folder this is if the copy is killed.
-  writeFileSync(join(next, 'app.json'), `${JSON.stringify(app, null, 2)}\n`);
-  for (const part of ['src', 'package.json']) cpSync(join(repo, part), join(next, part), { recursive: true });
-  cpSync(join(repo, 'dist/web/browser'), join(next, 'page'), { recursive: true });
+  fillCopy(repo, next, app);
   removeCopy(folder);
   renameSync(next, folder);
 }
