@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-026-T01",
+  "parent": "B-026",
+  "title": "Renew the coverage table, and decide how it stays current",
+  "goal": "Renew the coverage table, and decide how it stays current",
+  "status": "planned",
+  "acceptance": [
+    "The saved table shows the files of main. The step also says how it stays so, or that the saved table goes and CI's is the only one."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/agents/coverage.md",
+    "docs/agents/coverage.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [
+    {
+      "pr": 132,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
