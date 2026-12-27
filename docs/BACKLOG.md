@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 34.5 h agent + 4.5 h owner across 38 open steps of 11 features and 2 other records. Generated from the task files.
+**Remaining effort:** 37.75 h agent + 4.5 h owner across 44 open steps of 11 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -248,6 +248,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-022"></a>[🐞 B-022](#top)
+
+**A part file that names another part makes a write change the other part**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-022-T01 — A write refuses a part file whose id is not its folder, test first (Planned).
+
+| | |
+|---|---|
+| **Issue** | `readPart` in `src/files.ts` does not compare the `id` in `part.json` with its folder, and `writePart` saves to the folder of that `id`. With a part folder copied from another one and its `id` left as it was, `upload_file` for the copy writes over the original part's `part.json`: its newer revisions are gone from the file, and the answer says that all went well. `unlink_file` and `revise_model` read and write the same way (read in the code, not run). The folder check refuses such a folder, but no write runs it. A blueprint whose `id` is not its folder is refused already. |
+| **Reproduce** | With invented parts: `parts/toy-arm/part.json` with three revisions, `parts/toy-arm-copy/part.json` with `"id": "toy-arm"` and one revision; call `upload_file` with `part: "toy-arm-copy"`. The answer names `toy-arm-copy`, revision 2; `toy-arm` now has two revisions instead of three and `toy-arm-copy` still has one (run on 9b7f036, 2026-12-27). |
+| **Check** | Every write to a part refuses a part whose `id` is not its folder, names both, and leaves both files as they were, byte for byte. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-022-t01"></a>B-022-T01 — A write refuses a part file whose id is not its folder, test first | — | 0 h | 0.5 h | Planned | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-022.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-022-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
 ### <a id="f-028"></a>[✨ F-028](#top)
 
 **The blueprint page runs as an installed app on the Mac**
@@ -357,7 +398,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 6 h agent + 0.25 h owner | `clay:F-002-T04`, `bricks:F-053-T02` | [F-005-T02](#f-005-t02), [F-006-T04](#f-006-t04) | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 7 h agent + 0.25 h owner | `clay:F-002-T04`, `bricks:F-053-T02` | [F-005-T02](#f-005-t02), [F-006-T04](#f-006-t04) | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-004-T01 — BOM edited row by row or pasted from a spreadsheet; notes in Markdown (Implemented; verification pending).
 
@@ -372,13 +413,14 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟢 Small | <a id="f-004-t01"></a>F-004-T01 — BOM edited row by row or pasted from a spreadsheet; notes in Markdown | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-004-T02](#f-004-t02), [F-004-T04](#f-004-t04), [F-004-T05](#f-004-t05), [F-004-T07](#f-004-t07), [F-004-T08](#f-004-t08), [F-005-T02](#f-005-t02), [F-006-T04](#f-006-t04) | app | 🤖 | [PR #28](https://github.com/voidbrain/Blueprints/pull/28) dependsOn recorded; [PR #67](https://github.com/voidbrain/Blueprints/pull/67) skipped: waits on a Bricks release with F-067; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: still waits on a Bricks release with F-067; [PR #100](https://github.com/voidbrain/Blueprints/pull/100) implemented |
+| 🟢 Small | <a id="f-004-t09"></a>F-004-T09 — Pictures of the built page beside its two approved drawings, saved in the repository | — | 0 h | 1 h | Planned | — | — | app | 🤖 | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded |
 | 🟡 Medium | <a id="f-004-t02"></a>F-004-T02 — Drop zone and 3D preview from 🧱 Bricks; old and new preview before a replace | 1.5 h | 0 h | 1.5 h | Planned | [F-004-T01](#f-004-t01) | [F-004-T03](#f-004-t03) | app | ⏳ 🤖 | — |
 | 🟢 Small | <a id="f-004-t03"></a>F-004-T03 — Owner: check the drop zone and the old and new preview before a replace | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-004-T02](#f-004-t02) | — | app | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
 | 🟡 Medium | <a id="f-004-t04"></a>F-004-T04 — The blueprint's 🗿 Clay board on the page, saved in the blueprint's private folder | — | 0 h | 1.5 h | Planned | [F-004-T01](#f-004-t01), `clay:F-002-T04` | — | app | ⏳ 🤖 | [PR #6](https://github.com/voidbrain/Blueprints/pull/6) recorded |
 | 🟢 Small | <a id="f-004-t05"></a>F-004-T05 — The blueprint page in 🧱 Bricks' Blueprint theme, light and dark, compared with its 🗿 Clay mock | — | 0 h | 1 h | Planned | [F-004-T01](#f-004-t01), `bricks:F-053-T02` | — | app | ⏳ 🤖 | [PR #6](https://github.com/voidbrain/Blueprints/pull/6) recorded |
 | 🟢 Small | <a id="f-004-t07"></a>F-004-T07 — The parts table with columns as wide as their content, from 🧱 Bricks | — | 0 h | 0.5 h | Planned | [F-004-T01](#f-004-t01) | — | app | ⏳ 🤖 | [PR #101](https://github.com/voidbrain/Blueprints/pull/101) recorded |
 | 🟡 Medium | <a id="f-004-t08"></a>F-004-T08 — The blueprint page shows a bought part's category and lets the owner change it | 1.5 h | 0 h | 1.5 h | Planned | [F-004-T01](#f-004-t01) | — | app | ⏳ 🤖 | [PR #101](https://github.com/voidbrain/Blueprints/pull/101) recorded |
-| 🔴 Large | **Total** | 7 h (4 of 8 steps) | 0 h (0 of 8 steps recorded) | 6 h agent + 0.25 h owner | 1 of 8 completed | | | | | |
+| 🔴 Large | **Total** | 7 h (4 of 9 steps) | 0 h (0 of 9 steps recorded) | 7 h agent + 0.25 h owner | 1 of 9 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -395,7 +437,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-004-T01: [PR #28](https://github.com/voidbrain/Blueprints/pull/28) dependsOn recorded; [PR #67](https://github.com/voidbrain/Blueprints/pull/67) skipped: waits on a Bricks release with F-067; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: still waits on a Bricks release with F-067; [PR #100](https://github.com/voidbrain/Blueprints/pull/100) implemented · F-004-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-004-T04: [PR #6](https://github.com/voidbrain/Blueprints/pull/6) recorded · F-004-T05: [PR #6](https://github.com/voidbrain/Blueprints/pull/6) recorded · F-004-T06: [PR #28](https://github.com/voidbrain/Blueprints/pull/28) planned; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: app · F-004-T07: [PR #101](https://github.com/voidbrain/Blueprints/pull/101) recorded · F-004-T08: [PR #101](https://github.com/voidbrain/Blueprints/pull/101) recorded. — |
+| PR / evidence | Steps: F-004-T01: [PR #28](https://github.com/voidbrain/Blueprints/pull/28) dependsOn recorded; [PR #67](https://github.com/voidbrain/Blueprints/pull/67) skipped: waits on a Bricks release with F-067; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: still waits on a Bricks release with F-067; [PR #100](https://github.com/voidbrain/Blueprints/pull/100) implemented · F-004-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-004-T04: [PR #6](https://github.com/voidbrain/Blueprints/pull/6) recorded · F-004-T05: [PR #6](https://github.com/voidbrain/Blueprints/pull/6) recorded · F-004-T06: [PR #28](https://github.com/voidbrain/Blueprints/pull/28) planned; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: app · F-004-T07: [PR #101](https://github.com/voidbrain/Blueprints/pull/101) recorded · F-004-T08: [PR #101](https://github.com/voidbrain/Blueprints/pull/101) recorded · F-004-T09: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -544,6 +586,170 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-23 |
 | Verification | Pending |
 | Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="b-023"></a>[🐞 B-023](#top)
+
+**bom_check counts the same spares again for each row of one model**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-023-T01 — Rows of one model share its spares in bom&#95;check, test first (Planned).
+
+| | |
+|---|---|
+| **Issue** | `bomCheck` in `src/bom.ts` compares each bought row alone with 🚁 FPVBuddy's stock. When a parts list has two `fpv` or `rc` rows of the same model, both are measured against the same spares, so the check can say that nothing is missing when some are. |
+| **Reproduce** | An invented list with `Toy motor` 4 and `toy motor` 2, both `fpv`, and a local server that answers 4 new spares of `Toy motor`: `bom_check` answers `"missing":[],"inbox":null` (run on 9b7f036, 2026-12-27). Six are needed. |
+| **Check** | Rows of one model, in any case and with spaces around it, share its spares: the example above says that two are missing. The answer keeps the shape of `test/fixtures/bom-check-answer.json`. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — Rows of one model share its spares in bom&#95;check, test first | — | 0 h | 0.5 h | Planned | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-023.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-023-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### <a id="b-024"></a>[🐞 B-024](#top)
+
+**A changed model part loses its print profile and its notes**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-024-T01 — revise&#95;model keeps the print profile, and the notes are decided, test first (Planned).
+
+| | |
+|---|---|
+| **Issue** | `reviseModel` in `src/files.ts` gives the new revision the material of the one before, but not its `printProfile` nor its `notes`. `part_file` answers `printProfile: null` for a revision without one, so a print by chat no longer knows the profile. Nothing written says that they should go. |
+| **Reproduce** | An invented printed part whose revision 1 has a model, `material`, `printProfile` and `notes`; `revise_model` with one changed parameter: revision 2 has the material only (run on 9b7f036, 2026-12-27). |
+| **Check** | The new revision of a changed model keeps the profile and the notes, or the README says why not. For notes that speak of the old size, the step decides and writes the reason. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-024-t01"></a>B-024-T01 — revise&#95;model keeps the print profile, and the notes are decided, test first | — | 0 h | 0.5 h | Planned | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-024.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-024-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### <a id="b-025"></a>[🐞 B-025](#top)
+
+**A purge deletes a file that a part began to use while the card waited**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-025-T01 — purgeFile reads the list again after the yes, test first (Planned).
+
+| | |
+|---|---|
+| **Issue** | `purgeFile` in `src/files.ts` lists the revisions that use a file, asks, and deletes after the yes without looking again. A part that starts to use the file meanwhile loses its bytes. The other writes look again since B-007. Not reachable through the MCP tool today: it compares `refers` and approves in the same step. |
+| **Reproduce** | A stored file that no part uses; start `purgeFile` with an approval that waits, add the same bytes to a part with `uploadFile`, then answer yes: `part.json` names the file and the file is gone (run on 9b7f036, 2026-12-27). |
+| **Check** | After the yes the list is read again; when it is not the one on the card, nothing is deleted and the error says so. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-025-t01"></a>B-025-T01 — purgeFile reads the list again after the yes, test first | — | 0 h | 0.5 h | Planned | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-025.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-025-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### <a id="b-026"></a>[🐞 B-026](#top)
+
+**The coverage table in docs/agents/coverage.md is older than the code**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-026-T01 — Renew the coverage table, and decide how it stays current (Planned).
+
+| | |
+|---|---|
+| **Issue** | The table lists 22 files and 97.3 % of lines. The tests with coverage give 29 files, 96.4 % of lines and 94.2 % of branches on 9b7f036. The audit of 2026-12-20 found the same and renewed it; seven files came since. CI prints the fresh table, but never says that the saved one is old. |
+| **Reproduce** | `npm run test:coverage && node tools/coverage-table.mjs --check`, beside docs/agents/coverage.md (run 2026-12-27). |
+| **Check** | The saved table shows the files of main. The step also says how it stays so, or that the saved table goes and CI's is the only one. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-026-t01"></a>B-026-T01 — Renew the coverage table, and decide how it stays current | — | 0 h | 0.25 h | Planned | maintenance | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-026.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-026-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
 
 </details>
 

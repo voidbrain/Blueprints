@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-004-T09",
+  "parent": "F-004",
+  "title": "Pictures of the built page beside its two approved drawings, saved in the repository",
+  "goal": "F-004-T01 and F-005-T02 can close, and the steps that wait for them can start",
+  "status": "planned",
+  "acceptance": [
+    "The 2026-12-26 reading of F-004-T01 and F-005-T02 names this as missing: no picture of the built page beside the approved mock (docs/design/F-004/) or the approved drawing (docs/design/wiring/) is saved or named",
+    "At 1440 and 390 px, light and dark where the page has the mode, with invented data only: each pair saved under docs/design/, each difference written down as wanted or as a step",
+    "F-004-T01 closes on it if nothing is left; F-005-T02 then waits for the owner's F-005-T04 only. F-004-T02, T04, T05, T07 and T08 and F-006-T04 wait for F-004-T01 (audit of 2026-12-27)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/design/**",
+    "web/e2e/**"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-27",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 132,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "app"
+  ]
+}
