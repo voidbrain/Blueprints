@@ -40,7 +40,12 @@
     "estimateAgentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 134,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "app"
   ]
