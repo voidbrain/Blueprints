@@ -41,7 +41,12 @@
     "ownerKind": "procedure"
   },
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 136,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "designs-and-mcp"
   ],
