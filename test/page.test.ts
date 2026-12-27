@@ -311,7 +311,7 @@ test('a save names the renamed parts FPVBuddy no longer counts', (t) => {
   assert.equal(same.notices, undefined);
   const renamed = save(same.base, [{ ...(same.rows[0] as PageRow), part: 'Toothed belt' }]);
   assert.deepEqual(renamed.notices, [
-    'GEAR motor is now Toothed belt. FPVBuddy no longer counts it: set its category again in bom.json and reload this page, or fill in Owned.',
+    'GEAR motor is now Toothed belt. FPVBuddy no longer counts it: set its category again in the parts table, or fill in Owned.',
   ]);
   // said once: the row has no category to lose any more
   assert.equal(save(renamed.base, [{ ...(renamed.rows[0] as PageRow), part: 'Belt' }]).notices, undefined);

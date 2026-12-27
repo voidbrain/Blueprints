@@ -356,6 +356,30 @@ describe('BlueprintPage', () => {
     expect(wrong.querySelector('bx-edit-table')).not.toBeNull();
   });
 
+  it("changes a bought part's category in the table, where a printed part has none (F-004-T08)", async () => {
+    const rows: PageData['rows'] = [
+      { row: 0, part: 'arm@1', quantity: 2, supplier: 'Printed', link: '', owned: null },
+      { row: 1, part: 'Radio', quantity: 1, supplier: '', link: '', owned: null, category: 'fpv' },
+      { row: 2, part: 'Bolt', quantity: 4, supplier: '', link: '', owned: 4 },
+    ];
+    const fixture = await open({ ...PAGE, rows });
+    const element: HTMLElement = fixture.nativeElement;
+    const cells = [...element.querySelectorAll<HTMLSelectElement>('bx-edit-table select')];
+    expect(cells.map((cell) => [cell.getAttribute('aria-label'), cell.value])).toEqual([
+      ['Category, row 2', 'fpv'],
+      ['Category, row 3', ''],
+    ]);
+    expect([...cells[0]!.options].map((o) => o.value)).toEqual(['', 'fpv', 'rc', 'other']);
+    cells[1]!.value = 'other';
+    cells[1]!.dispatchEvent(new Event('change', { bubbles: true }));
+    cells[0]!.value = '';
+    cells[0]!.dispatchEvent(new Event('change', { bubbles: true }));
+    await fixture.whenStable();
+    button(element, 'Save')?.click();
+    const put = http.expectOne((r) => r.method === 'PUT');
+    expect(put.request.body.rows.map((r: { category?: string }) => r.category)).toEqual([undefined, '', 'other']);
+  });
+
   it('shows bought categories on a frozen version, and none for printed parts (F-004-T08)', async () => {
     const rows: PageData['rows'] = [
       { row: 0, part: 'arm@1', quantity: 2, supplier: 'Printed', link: '', owned: null },

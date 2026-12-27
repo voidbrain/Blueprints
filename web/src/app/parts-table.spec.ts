@@ -240,6 +240,8 @@ describe('the parts table', () => {
 
     const byHand = edited([{ part: 'Gear motor', quantity: 4, supplier: '', link: '', owned: false, count: null }], []);
     expect(toSave(byHand, [motor])[0]).toMatchObject({ row: 0, category: 'fpv' });
+    // The table's Add row starts with an empty category, which nobody chose.
+    expect(toSave([{ ...byHand[0]!, category: '' }], [motor])[0]).toMatchObject({ row: 0, category: 'fpv' });
 
     const changed = paste('Part\tQty\tCategory\nGear motor\t6\tother', [motor], []);
     expect(toSave(changed.rows, [])[0]).toMatchObject({ row: 0, category: 'other' });
