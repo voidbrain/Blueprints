@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-27T17:46:00.000Z",
+  "baseline": "9b7f0364a552a6e71bff8c53da98609586a778b3",
+  "report": "docs/audits/2026-12-27-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-27-full.md: All of `src/` and all non-spec files of `web/src` read today at the baseline. No TODO, FIXME or stub in `src/`, `web/src` or `examples/`. `check:conventions`: 42 files, no unused export. Defects: findings 1 to 4. One rule written in several modules: finding 7. The page draws with Bricks parts; the picture gallery is plain pictures in Bricks' card, button and dialog, as F-031 says.",
+      "limits": "The specs were run, and only partly read."
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-27-full.md: Traced: a tool call to its reply; upload, revise, unlink and purge up to the file on disk; a save from the page; the folder check; the copy to another folder and back; `bom_check` against a local stand-in for FPVBuddy; the wiring questions. Findings 1 to 4 were each run against the baseline with invented data.",
+      "limits": "NERV's approval card was not exercised. No AVL run and no build123d run on this Mac."
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-27-full.md: `npm run test:coverage`: 224 of 224 pass, none skipped; 96.4 % of lines, 94.2 % of branches, 29 files. `test:web`: 56 of 56. `test:axe`: 13 of 13. No `.skip`, `.only` or `todo`. No `bp-` or `blueprints-` folder was left in the temporary folder. No test covers findings 1 to 4. The saved coverage table is old: finding 5.",
+      "limits": "`test:axe` ran with the browser choice of the open PR #131, taken into the working tree for that run only, so main's own copy of that test ran only in CI. No device and no screen reader."
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-27-full.md: README read whole, against the code: commands exist in `package.json`, five read and four write tools as `evals/gauntlet/tools.json` lists them, folder format, page, installed app, copy job. No broken relative link in README, AGENTS, the style guide or the area notes. `areas.md` and the style guide match the code. \"System Chrome\" in AGENTS and README changes with #131.",
+      "limits": "The examples were read, not run here; CI's `cad` job ran them on the baseline. The pictures in `docs/design/` were not compared by eye."
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-27-full.md: v14.14.0: all 81 copied files are byte for byte those of the tag. v14.15.0 is out; `check:freshness` says to wait, because the template's backlog has 27 open records. `check:rules`, `check:tooling`, `check:maintenance` (evidence of 2026-12-23) pass. `check:rule-load`: 15 budgets over, a warning.",
+      "limits": "The 38 adapted files were not compared with the template."
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-27-full.md: Tracked files searched for keys, tokens, personal folders and tailnet addresses: none found. Actions pinned by commit; `contents: read`, except the job that publishes the backlog views. `npm audit`: 0; `deps:audit`: nothing high or critical. GitHub: secret scanning and push protection on; Dependabot alerts off, no code scanning (finding 8). The page's service, the paths it serves and the call to FPVBuddy were read. Details of security matters are not written in this public report.",
+      "limits": "The secret scanning list could not be read (the token lacks the right). No attack and no fuzzing was tried."
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-27-full.md: All 48 CI runs of pushes to main since 2026-12-20 passed, the baseline's too (run 51987998710, `check` and `cad`, no heavy step skipped). Red today only for the age of the last audit: the daily Maintenance freshness (run 52132914435) and #131. main requires `check`, also for administrators, and refuses force-pushes. `build:web` passes: 481 kB at the start.",
+      "limits": "The installed page was looked at only from outside: installed, older than main, not running. The nightly copy is not on the Mac (B-003)."
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-27-full.md: All 18 active records and their open steps read, with their state on main. Before this PR: 109 steps, 71 closed, 30 planned, 8 implemented. `check:backlog`, `check:work`, `check:queue`, `check:dependencies` and `check:overlap` pass. Findings 6, 9, 10 and 11.",
+      "limits": "The acceptance of steps already closed was not checked again. Bricks and Clay: only the state of ten named steps was read on their main, and F-067-T04. FPVBuddy and NERV records were not read."
+    }
+  },
+  "findings": [
+    {
+      "id": "B-022",
+      "text": "A copied part folder with the old `id`: `upload_file` for the copy left the original with two revisions instead of three (run). A part's newer revisions vanish from its file and the answer says all went well. Needs a wrong folder first, which the folder check names. High confidence",
+      "evidence": "src/files.ts"
+    },
+    {
+      "id": "B-023",
+      "text": "Two rows of one model, need 4 and 2, 4 in stock: nothing missing (run). A part to buy is not named. Needs two rows of one model. High confidence",
+      "evidence": "src/bom.ts"
+    },
+    {
+      "id": "B-024",
+      "text": "Revision 2 keeps the material and loses `printProfile` and `notes` (run). A print by chat no longer knows the profile. That it is lost is certain; that it was not meant is a reading, for nothing written says so",
+      "evidence": "src/files.ts"
+    },
+    {
+      "id": "B-025",
+      "text": "A part takes up the file while the card waits; after the yes the file is gone and the part still names it (run). Loss of a file in use, only for a caller whose approval waits. High confidence",
+      "evidence": "src/files.ts"
+    },
+    {
+      "id": "B-026",
+      "text": "22 files in the table, 29 in the run. The same as finding 5 of 2026-12-20. A reader does not see the newest files",
+      "evidence": "docs/agents/coverage.md"
+    },
+    {
+      "id": "F-004-T09",
+      "text": "Both stay open for a picture of the built page beside the approved drawing; no step asked for it. Six steps wait for F-004-T01. Work that could start does not show as ready",
+      "evidence": "docs/work/tasks/F-004-T01.json"
+    },
+    {
+      "id": "P1",
+      "text": "The id pattern stands in 3 modules, the version pattern in 2, the hash pattern in 2, `sha256Of` in 2; the name of a stored file now in 3 (`backup.ts`, `models.ts`, `files.ts`). No difference between the copies today",
+      "evidence": "src/store.ts"
+    },
+    {
+      "id": "P2",
+      "text": "The alerts API answers \"disabled\"; code scanning \"no analysis found\". News of a weak dependency comes only with a CI run",
+      "evidence": null
+    },
+    {
+      "id": "owner-steps",
+      "text": "The Mac's checkout has the nickname code and the tool was started today; the page was installed on 2026-12-24. Two owner steps may be done, in whole or part, and the nicknames' data waits for one of them",
+      "evidence": "docs/work/records/F-028.md"
+    },
+    {
+      "id": "pr-120",
+      "text": "It closes B-014-T01, B-015-T01 and B-016-T01, which #130 closed; it conflicts with main. None; one open PR too many",
+      "evidence": "https://github.com/voidbrain/Blueprints/pull/120"
+    },
+    {
+      "id": "closed-records",
+      "text": "Every step is closed and the record is still active. The list of open records is longer than it is",
+      "evidence": "docs/work/records/F-031.md"
+    },
+    {
+      "id": "no-copy",
+      "text": "No job file in `~/Library/LaunchAgents`, and the folder of iCloud Drive is not there; the files folder has 64 entries. The part files have no nightly copy",
+      "evidence": "docs/work/records/B-003.md"
+    },
+    {
+      "id": "prev-fixed",
+      "text": "Read in the code: a leftover `.tmp` no longer counts as a stored file; unlink reads again after the yes. Settled",
+      "evidence": "src/files.ts"
+    }
+  ]
+}
