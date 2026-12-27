@@ -31,14 +31,28 @@ export async function bomCheck(root: string, fpvbuddy: string | undefined, input
     if (!fpvbuddy) throw new ToolError("bom_check: FPVBuddy's MCP address is not set (the server's third argument)");
     spares = await listSpares(fpvbuddy);
   }
-  const missing: Missing[] = [];
+  // Rows of one model share its spares, so they are one need, under the first row's name (B-023). Any other row has a
+  // count of its own.
+  const wanted: Missing[] = [];
+  const shared = new Map<string, Missing>();
   for (const row of bought) {
-    const source = fromSpares(row) ? 'fpvbuddy' : 'owned';
-    const have = source === 'fpvbuddy' ? (spares?.get(row.model.trim().toLowerCase()) ?? 0) : (row.owned ?? 0);
-    if (have < row.qty) {
-      missing.push({ model: row.model, need: row.qty, have, source, ...(row.price && { price: row.price }) });
+    const { model, qty: need, price } = row;
+    if (!fromSpares(row)) {
+      wanted.push({ model, need, have: row.owned ?? 0, source: 'owned', ...(price && { price }) });
+      continue;
     }
+    const key = model.trim().toLowerCase();
+    const same = shared.get(key);
+    if (same) {
+      same.need += need;
+      continue;
+    }
+    // No price: an fpv or rc row has none, FPVBuddy keeps it (F-031-T03).
+    const first: Missing = { model, need, have: spares?.get(key) ?? 0, source: 'fpvbuddy' };
+    shared.set(key, first);
+    wanted.push(first);
   }
+  const missing = wanted.filter(({ need, have }) => have < need);
   const inbox =
     missing.length === 0
       ? null
