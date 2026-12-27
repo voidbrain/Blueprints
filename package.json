@@ -20,7 +20,7 @@
     "check:gauntlet": "gauntlet validate --pack=evals/gauntlet/blueprints-v1.json",
     "build:web": "ng build",
     "test:web": "ng test --watch=false",
-    "test:axe": "node --test --import ./test/fixtures/temp-folder.ts web/e2e/axe.test.mjs",
+    "test:axe": "node --test --import ./test/fixtures/temp-folder.ts web/e2e/browser-to-start.test.mjs web/e2e/axe.test.mjs",
     "check:conventions": "node tools/check-conventions.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
