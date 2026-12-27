@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "B-012-T02",
+  "parent": "B-012",
+  "title": "The browser tests leave the owner's own Chrome free to open on a Mac",
+  "goal": "The browser tests leave the owner's own Chrome free to open on a Mac",
+  "status": "implemented",
+  "acceptance": [
+    "The browser tests start the browser CHROME_BIN names; else, on a Mac, the newest chrome-headless-shell already in Playwright's cache; only then the installed Chrome, with one line saying that the owner's Chrome cannot be opened meanwhile. Nothing is downloaded, and CI keeps the runner's Chrome",
+    "2026-12-27, web/e2e/browser-to-start.test.mjs failed first (invented folders: CHROME_BIN, several downloads, an unfinished one, none, another system). On a Mac with CHROME_BIN naming the headless shell, test:axe passed 17 of 17 on the production build, the 3D view included"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "web/e2e/browser-to-start.mjs",
+    "web/e2e/browser-to-start.test.mjs",
+    "web/e2e/axe.test.mjs",
+    "package.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. Implemented 2026-12-27.",
+    "reviewed": "2026-12-27",
+    "agentHours": 0,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 131,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
