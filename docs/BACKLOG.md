@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 37.75 h agent + 4.5 h owner across 44 open steps of 11 features and 7 other records. Generated from the task files.
+**Remaining effort:** 37.75 h agent + 4.5 h owner across 45 open steps of 11 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -523,7 +523,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-012-t01"></a>B-012-T01 — The browser tests leave no copy of Chrome, also when killed | — | 0 h | 0.5 h | Planned | maintenance | [PR #108](https://github.com/voidbrain/Blueprints/pull/108) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-012-t02"></a>B-012-T02 — The browser tests leave the owner's own Chrome free to open on a Mac | 0.5 h | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #131](https://github.com/voidbrain/Blueprints/pull/131) recorded |
+| 🟢 Small | **Total** | 0.5 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -532,7 +533,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-012-T01: [PR #108](https://github.com/voidbrain/Blueprints/pull/108) recorded. — |
+| PR / evidence | Steps: B-012-T01: [PR #108](https://github.com/voidbrain/Blueprints/pull/108) recorded · B-012-T02: [PR #131](https://github.com/voidbrain/Blueprints/pull/131) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

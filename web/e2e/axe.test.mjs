@@ -1,7 +1,7 @@
 // The production build in a browser, served by the page's own service (src/page-server.ts) over an invented data
 // folder. Accessibility (F-004-T06): one axe pass per main route, with the harness helper tools/axe-routes.mjs; a
 // serious or critical violation fails, a moderate or minor one is printed. F-004-T01: rows pasted from a spreadsheet
-// and notes reach the files, a half-typed number is not saved, and leaving with unsaved edits asks first. Run `npm run build:web` first: npm run test:axe. Uses the system Chrome, no download.
+// and notes reach the files, a half-typed number is not saved, and leaving with unsaved edits asks first. Run `npm run build:web` first: npm run test:axe. The browser: browser-to-start.mjs, no download.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -11,6 +11,7 @@ import { after, before, test } from 'node:test';
 import { chromium } from 'playwright-core';
 import { pageServer } from '../../src/page-server.ts';
 import { axeReport, axeRoutes } from '../../tools/axe-routes.mjs';
+import { browserToStart } from './browser-to-start.mjs';
 
 // The main routes (web/src/app/app.routes.ts): add a main page here when it is added there.
 const ROUTES = ['/', '/b/trail-rover', '/b/old-rover', '/b/toy-quad'];
@@ -99,7 +100,7 @@ before(async () => {
   writeFileSync(versionFile('priced-lamp', 'bom.json'), JSON.stringify({ schema: 1, rows: lamp }));
   writeFileSync(versionFile('toy-quad', 'wiring.json'), JSON.stringify(toyWiring()));
   writeFileSync(versionFile('toy-quad', 'layout.json'), JSON.stringify(toyLayout));
-  browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
+  browser = await chromium.launch({ ...browserToStart(), args: ['--enable-unsafe-swiftshader'] });
   // Invented pictures: a plain toy drawn here, so no picture is kept in Git.
   const canvas = await browser.newPage();
   const drawn = await canvas.evaluate(() =>
