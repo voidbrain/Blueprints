@@ -4,7 +4,7 @@
   "parent": "F-025",
   "title": "🧑 Owner: give 𖣂 NERV's Blueprints tool the new code",
   "goal": "The tool NERV runs reads nicknames and the new part fields",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Do it once B-011-T01 is on main, and before the first Save in the page (F-028-T02): the running tool still has the code of 8c3e839, which refuses a blueprint with nicknames, a supplier or a link. This is also the restart the F-004 note of 2026-12-22 asks for. NERV itself keeps running",
     "1. Paste in Terminal on the Mac: `git -C ~/Projects/NERV/Blueprints pull --ff-only && git -C ~/Projects/NERV/Blueprints grep -c aliasClashes HEAD -- src/validate.ts`. Expected as the last line: `HEAD:src/validate.ts:` and a number of 1 or more. Anything else: stop here",
@@ -12,7 +12,8 @@
     "3. Ask Misato for the parts of one of your blueprints. Expected: the parts, as before. NERV starts the tool again by itself when it needs it; if the first question says the tool is not connected or ended, ask once more",
     "4. Paste: `ps -axo lstart,command | grep '[B]lueprints/src/mcp.ts'`. Expected: one line, with a start time after step 2",
     "To undo: `git -C ~/Projects/NERV/Blueprints switch --detach 8c3e839`, then step 2 again. To come forward again: `git -C ~/Projects/NERV/Blueprints switch main`, then step 2. Undo only while no nickname, supplier or link has been saved in blueprints-data: the old code cannot read them",
-    "Then tell the agent it is done: the nicknames' data PR follows (F-025-T01)"
+    "Then tell the agent it is done: the nicknames' data PR follows (F-025-T01)",
+    "2026-12-27, closed: the owner ran the commands and said \"done\" in chat. Measured afterwards: the tool's checkout stands at 06a4e5c, the tool runs with a start time after it, and blueprint_lookup, bom_check and part_file are granted with the new code. Not seen: Misato's answer to a question about a blueprint's parts"
   ],
   "dependsOn": [
     "B-011-T01"
@@ -32,15 +33,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-27 (owner).",
+    "reviewed": "2026-12-27",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "procedure"
   },
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 136,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "designs-and-mcp"
   ],
