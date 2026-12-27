@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 37.75 h agent + 4.5 h owner across 45 open steps of 11 features and 7 other records. Generated from the task files.
+**Remaining effort:** 38 h agent + 4.5 h owner across 46 open steps of 11 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -254,9 +254,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-022-T01 — A write refuses a part file whose id is not its folder, test first (Planned).
+💻 **→** Next: B-022-T01 — A write refuses a part file whose id is not its folder, test first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -268,8 +268,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-022-t01"></a>B-022-T01 — A write refuses a part file whose id is not its folder, test first | — | 0 h | 0.5 h | Planned | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-022-t01"></a>B-022-T01 — A write refuses a part file whose id is not its folder, test first | — | 0 h | 0.5 h | Implemented; verification pending | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #133](https://github.com/voidbrain/Blueprints/pull/133) implemented |
+| 🟢 Small | <a id="b-022-t02"></a>B-022-T02 — The data folder is resolved once at start | — | 0 h | 0.25 h | Implemented; verification pending | designs-and-mcp | [PR #133](https://github.com/voidbrain/Blueprints/pull/133) implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.75 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -278,7 +279,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-022-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded. — |
+| PR / evidence | Steps: B-022-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #133](https://github.com/voidbrain/Blueprints/pull/133) implemented · B-022-T02: [PR #133](https://github.com/voidbrain/Blueprints/pull/133) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-27 |
@@ -598,9 +599,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-023-T01 — Rows of one model share its spares in bom&#95;check, test first (Planned).
+💻 **→** Next: B-023-T01 — Rows of one model share its spares in bom&#95;check, test first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -612,7 +613,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — Rows of one model share its spares in bom&#95;check, test first | — | 0 h | 0.5 h | Planned | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded |
+| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — Rows of one model share its spares in bom&#95;check, test first | — | 0 h | 0.5 h | Implemented; verification pending | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #133](https://github.com/voidbrain/Blueprints/pull/133) implemented |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -622,7 +623,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-023-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded. — |
+| PR / evidence | Steps: B-023-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #133](https://github.com/voidbrain/Blueprints/pull/133) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-27 |
@@ -639,9 +640,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-024-T01 — revise&#95;model keeps the print profile, and the notes are decided, test first (Planned).
+💻 **→** Next: B-024-T01 — revise&#95;model keeps the print profile, and the notes are decided, test first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -653,17 +654,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-024-t01"></a>B-024-T01 — revise&#95;model keeps the print profile, and the notes are decided, test first | — | 0 h | 0.5 h | Planned | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded |
+| 🟢 Small | <a id="b-024-t01"></a>B-024-T01 — revise&#95;model keeps the print profile, and the notes are decided, test first | — | 0 h | 0.5 h | Implemented; verification pending | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #133](https://github.com/voidbrain/Blueprints/pull/133) implemented |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-024.md)
+[Full notes & evidence](work/records/B-024.md) · [Notes](work/notes/B-024/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-024-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded. — |
+| PR / evidence | Steps: B-024-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #133](https://github.com/voidbrain/Blueprints/pull/133) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-27 |
@@ -680,9 +681,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-025-T01 — purgeFile reads the list again after the yes, test first (Planned).
+💻 **→** Next: B-025-T01 — purgeFile reads the list again after the yes, test first (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -694,7 +695,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-025-t01"></a>B-025-T01 — purgeFile reads the list again after the yes, test first | — | 0 h | 0.5 h | Planned | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded |
+| 🟢 Small | <a id="b-025-t01"></a>B-025-T01 — purgeFile reads the list again after the yes, test first | — | 0 h | 0.5 h | Implemented; verification pending | designs-and-mcp | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #133](https://github.com/voidbrain/Blueprints/pull/133) implemented |
 | 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -704,7 +705,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-025-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded. — |
+| PR / evidence | Steps: B-025-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #133](https://github.com/voidbrain/Blueprints/pull/133) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-27 |

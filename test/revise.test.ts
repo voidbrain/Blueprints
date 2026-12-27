@@ -174,3 +174,17 @@ test('a missing or altered model source is refused before the runner', async () 
     /not in the files folder/,
   );
 });
+
+// B-024
+test('a changed model keeps the material, the print profile and the notes of the revision before', async () => {
+  const { store } = await setup();
+  const path = join(store.dataRoot, 'parts', 'bracket', 'part.json');
+  const part = JSON.parse(readFileSync(path, 'utf8'));
+  const said = { material: 'PETG', printProfile: 'Invented fine', notes: 'Print it on its side.' };
+  Object.assign(part.revisions[1], said);
+  writeFileSync(path, JSON.stringify(part));
+  await reviseModel(store, { part: 'bracket', changes: { length: 45 } }, run);
+  const { material, printProfile, notes } = JSON.parse(readFileSync(path, 'utf8')).revisions[2];
+  assert.deepEqual({ material, printProfile, notes }, said);
+  assert.deepEqual(validateFolder(store.dataRoot), []);
+});

@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import {
   purgeFile,
   referencesTo,
+  reviseModel,
   unlinkFile,
   uploadFile,
   uploadModel,
@@ -348,4 +349,49 @@ test("unlink refuses a model revision's STL, 3MF or STEP export, which the model
   assert.equal(cards.length, 1);
   await unlinkFile(store, { part: 'bracket', revision, sha256: hashOf(exports[3]!.bytes) });
   assert.deepEqual(validateFolder(store.dataRoot), []);
+});
+
+// B-022: `bracket-copy` is a copied folder whose part.json still says "bracket".
+test('every write refuses a part whose id is not its folder, and leaves both part files as they were', async () => {
+  const { store, cards } = setup(true);
+  const at = (id: string) => join(store.dataRoot, 'parts', id, 'part.json');
+  const part = JSON.parse(readFileSync(at('bracket'), 'utf8'));
+  const files = [part.revisions[0].files[0], { sha256: hashOf(B), name: 'extra.stl' }];
+  mkdirSync(join(store.dataRoot, 'parts', 'bracket-copy'));
+  writeFileSync(at('bracket-copy'), JSON.stringify({ ...part, revisions: [{ revision: 1, files }] }));
+  await uploadFile(store, { part: 'bracket', name: 'c.stl', bytes: Buffer.from('invented bytes C') });
+  cards.length = 0;
+  const both = () => [readFileSync(at('bracket'), 'utf8'), readFileSync(at('bracket-copy'), 'utf8')];
+  const before = both();
+  const stored = readdirSync(store.filesRoot);
+  const exports = ['stl', '3mf', 'step'].map((ext) => ({ name: `b.${ext}`, bytes: Buffer.from(`1 ${ext}`) }));
+  const source = { name: 'b.py', bytes: Buffer.from('length = 40') };
+  const copy = 'bracket-copy';
+  for (const write of [
+    () => uploadFile(store, { part: copy, name: 'd.stl', bytes: Buffer.from('invented bytes D') }),
+    () => uploadModel(store, { part: copy, source, parameters: { length: 40 }, exports }),
+    () => unlinkFile(store, { part: copy, revision: 1, sha256: hashOf(B) }),
+    () => reviseModel(store, { part: copy, changes: { length: 45 } }, async () => exports),
+  ]) {
+    await assert.rejects(write, /"bracket-copy".*"bracket"/);
+    assert.deepEqual(both(), before);
+  }
+  assert.deepEqual(readdirSync(store.filesRoot), stored);
+  assert.equal(cards.length, 0);
+});
+
+// B-025
+test('a purge whose card was held open while a part took up the file deletes nothing', async () => {
+  const { store } = setup(true);
+  const free = `${hashOf(B).slice(7)}.stl`;
+  writeFileSync(join(store.filesRoot, free), B);
+  const uploader: Store = { ...store, approve: async () => true };
+  store.approve = async (card) => {
+    assert.deepEqual(card.refers, []);
+    await uploadFile(uploader, { part: 'bracket', name: 'b.stl', bytes: B });
+    return true;
+  };
+  await assert.rejects(purgeFile(store, { sha256: hashOf(B) }), /changed during the approval/);
+  assert.ok(existsSync(join(store.filesRoot, free)));
+  assert.deepEqual(referencesTo(store, hashOf(B)), ['bracket@2']);
 });

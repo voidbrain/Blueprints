@@ -1192,3 +1192,19 @@ test('the evaluation is shown as it was written, and a wrong one closes nothing 
     assert.match(validateFolder(root).join(), why);
   }
 });
+
+test('the service answers the same whichever way its data folder is written', async (t) => {
+  const { root } = dataFolder(t);
+  writeFileSync(join(root, 'blueprints/trail-rover/v2/bom.json'), '{');
+  const answer = async (data: string) => {
+    const server = pageServer(data, root);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    t.after(() => server.close());
+    const { port } = server.address() as AddressInfo;
+    return (await fetch(`http://127.0.0.1:${port}/api/blueprints/trail-rover`)).text();
+  };
+  const plain = await answer(root);
+  assert.match(plain, /bom\.json/);
+  assert.equal(await answer(`${root}/`), plain);
+  assert.equal(await answer(`${root}/parts/..`), plain);
+});
