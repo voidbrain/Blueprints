@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-026",
+  "kind": "bug",
+  "title": "The coverage table in docs/agents/coverage.md is older than the code",
+  "priority": "P3",
+  "opened": "2026-12-27",
+  "reviewed": "2026-12-27"
+}
