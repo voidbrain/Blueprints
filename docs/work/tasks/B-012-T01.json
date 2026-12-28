@@ -4,10 +4,11 @@
   "parent": "B-012",
   "title": "The browser tests leave no copy of Chrome, also when killed",
   "goal": "The browser tests leave no copy of Chrome, also when killed",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The same count after a killed run: no copy more. The tests still pass.",
-    "Choose between Playwright's own Chromium, which makes no copy, where nothing needs the installed Chrome, and `--disable-features=MacAppCodeSignClone`. Check first whether that option replaces the list Playwright already passes under the same name: then add it to that list instead of sending a second one"
+    "Choose between Playwright's own Chromium, which makes no copy, where nothing needs the installed Chrome, and `--disable-features=MacAppCodeSignClone`. Check first whether that option replaces the list Playwright already passes under the same name: then add it to that list instead of sending a second one",
+    "2026-12-28, chosen: Playwright's own headless shell. Playwright 1.66.0 passes one `--disable-features=` list (coreBundle.js, chromiumSwitches) and a later one replaces it, with no way to add to it, so the option is not used. On a Mac with no downloaded headless shell the browser tests now stop and name the install command, instead of falling back to the installed Chrome (web/e2e/browser-to-start.mjs, B-012-T02's last fallback removed). Not run in a browser or counted on a Mac: the job's sandbox starts none; the copy is made only by the installed Chrome, which is no longer started on a Mac"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,12 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Implemented 2026-12-28.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
   },
   "category": "code",
   "prs": [
