@@ -4,9 +4,10 @@
   "parent": "B-026",
   "title": "Renew the coverage table, and decide how it stays current",
   "goal": "Renew the coverage table, and decide how it stays current",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "The saved table shows the files of main. The step also says how it stays so, or that the saved table goes and CI's is the only one."
+    "The saved table shows the files of main. The step also says how it stays so, or that the saved table goes and CI's is the only one.",
+    "2026-12-28, implemented: `npm run coverage` renewed docs/agents/coverage.md and coverage.json: 30 files in src/, 95.6 % of lines, 94.4 % of branches, 99.8 % of functions. It stays current by the rule of docs/agents/coverage-guide.md, kept: the saved table changes only in a PR that changes coverage on purpose and in audits, never as a side effect; CI prints the live table on every PR and warns on a drop. No new rule, no new check."
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-27",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. Implemented 2026-12-28.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
