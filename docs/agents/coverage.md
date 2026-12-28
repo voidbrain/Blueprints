@@ -6,9 +6,9 @@ How much of the code the unit tests run, per folder. It says what ran, not that 
 
 | Folder | Files | Lines | Statements | Branches | Functions |
 |---|---|---|---|---|---|
-| `src/` | 22 | 97.3 % | 97.3 % | 92.6 % | 99.2 % |
-| **all** | 22 | 97.3 % | 97.3 % | 92.6 % | 99.2 % |
+| `src/` | 30 | 95.6 % | 95.6 % | 94.4 % | 99.8 % |
+| **all** | 30 | 95.6 % | 95.6 % | 94.4 % | 99.8 % |
 
 ## Files no unit test runs
 
-- `src/`: `page-types.ts`
+- `src/`: `app-build.ts`, `app-cli.ts`, `page-types.ts`

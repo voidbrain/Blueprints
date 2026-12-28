@@ -1,6 +1,5 @@
 // Which browser the browser tests start. On a Mac a hidden test in Google Chrome.app keeps the owner from opening their
-// own Chrome, so that one comes last (B-012-T02).
-import console from 'node:console';
+// own Chrome, and it leaves a copy of itself when killed (B-012-T01), so it is not started on a Mac (B-012-T02).
 import { existsSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -21,18 +20,16 @@ function newestShell(home) {
 }
 
 // Which browser to start, as Playwright's launch options.
-export function browserToStart({
-  env = process.env,
-  platform = process.platform,
-  home = homedir(),
-  say = console.warn,
-} = {}) {
+export function browserToStart({ env = process.env, platform = process.platform, home = homedir() } = {}) {
   if (env.CHROME_BIN) return { executablePath: env.CHROME_BIN };
   if (platform !== 'darwin') return { channel: 'chrome' };
   const executablePath = newestShell(home);
   if (executablePath) return { executablePath };
-  say(
-    'Testing in the installed Google Chrome: until this ends, your own Chrome cannot be opened. CHROME_BIN can name another browser.',
+  // B-012-T01: the installed Chrome copies itself into the temporary folder at each start (about 1,350 files) and leaves
+  // the copy when it is killed. `--disable-features=MacAppCodeSignClone` is no way out: Playwright passes its own
+  // `--disable-features` list, and a second one replaces it instead of adding to it, so the browser would start with other
+  // features than the ones the tests were written for. Playwright's own headless shell makes no copy.
+  throw new Error(
+    "No headless shell for the browser tests. Install Playwright's: node node_modules/playwright-core/cli.js install chromium-headless-shell. CHROME_BIN can name another browser.",
   );
-  return { channel: 'chrome' };
 }

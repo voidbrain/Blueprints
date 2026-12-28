@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 36.5 h agent + 4.25 h owner across 46 open steps of 12 features and 7 other records. Generated from the task files.
+**Remaining effort:** 35.75 h agent + 4.25 h owner across 46 open steps of 12 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -509,9 +509,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-012-T01 — The browser tests leave no copy of Chrome, also when killed (Planned).
+💻 **→** Next: B-012-T01 — The browser tests leave no copy of Chrome, also when killed (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -523,9 +523,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-012-t01"></a>B-012-T01 — The browser tests leave no copy of Chrome, also when killed | — | 0 h | 0.5 h | Planned | maintenance | [PR #108](https://github.com/voidbrain/Blueprints/pull/108) recorded |
+| 🟢 Small | <a id="b-012-t01"></a>B-012-T01 — The browser tests leave no copy of Chrome, also when killed | 0.5 h | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #108](https://github.com/voidbrain/Blueprints/pull/108) recorded; [PR #138](https://github.com/voidbrain/Blueprints/pull/138) recorded |
 | 🟢 Small | <a id="b-012-t02"></a>B-012-T02 — The browser tests leave the owner's own Chrome free to open on a Mac | 0.5 h | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #131](https://github.com/voidbrain/Blueprints/pull/131) recorded |
-| 🟢 Small | **Total** | 0.5 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -534,7 +534,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-012-T01: [PR #108](https://github.com/voidbrain/Blueprints/pull/108) recorded · B-012-T02: [PR #131](https://github.com/voidbrain/Blueprints/pull/131) recorded. — |
+| PR / evidence | Steps: B-012-T01: [PR #108](https://github.com/voidbrain/Blueprints/pull/108) recorded; [PR #138](https://github.com/voidbrain/Blueprints/pull/138) recorded · B-012-T02: [PR #131](https://github.com/voidbrain/Blueprints/pull/131) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -722,9 +722,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-026-T01 — Renew the coverage table, and decide how it stays current (Planned).
+💻 **→** Next: B-026-T01 — Renew the coverage table, and decide how it stays current (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -736,8 +736,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-026-t01"></a>B-026-T01 — Renew the coverage table, and decide how it stays current | — | 0 h | 0.25 h | Planned | maintenance | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-026-t01"></a>B-026-T01 — Renew the coverage table, and decide how it stays current | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #138](https://github.com/voidbrain/Blueprints/pull/138) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -746,7 +746,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-026-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded. — |
+| PR / evidence | Steps: B-026-T01: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #138](https://github.com/voidbrain/Blueprints/pull/138) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-27 |
