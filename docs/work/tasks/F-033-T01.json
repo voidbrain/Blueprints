@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "F-033-T01",
+  "parent": "F-033",
+  "title": "Reconcile Harness 14.16.0 from 14.14.0 and move the stamp",
+  "goal": "Reconcile Harness 14.16.0 from 14.14.0 and move the stamp",
+  "status": "implemented",
+  "acceptance": [
+    "check-harness --strict matches v14.16.0; checks and CI green",
+    "2026-12-28, implemented: 14.14.0 -> 14.16.0; check-harness --strict matches v14.16.0. 21 copied files byte for byte; two lines of AGENTS.md's safety block word for word from the template (the sweep's second exception, agreed by the owner on 2026-12-27; a shorter line on stopping one's own processes), every project line kept.",
+    "The sweep's optional clean-up of temporary leftovers stays off: no worktreeSweep setting is added. No script, workflow or guide here calls work:tasks without an ID or reads the old maintenance review file."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    "contract:agents-md",
+    ".harness.json",
+    ".claude/agents/design-reviewer.md",
+    ".claude/agents/mechanical-reviewer.md",
+    "docs/agents/audit-outputs.md",
+    "docs/agents/audit.md",
+    "docs/agents/maintenance.md",
+    "docs/agents/parallel-work.md",
+    "docs/agents/rule-review.md",
+    "docs/agents/session-start.md",
+    "docs/agents/skills.md",
+    "docs/agents/solution-profile.md",
+    "docs/agents/verification-groups.md",
+    "docs/agents/work-usage.md",
+    "tools/check-audits.mjs",
+    "tools/check-freshness.mjs",
+    "tools/maintenance.mjs",
+    "tools/new.mjs",
+    "tools/rule-load.mjs",
+    "tools/verification.mjs",
+    "tools/work-items.mjs",
+    "tools/work-usage.mjs",
+    "tools/worktree-sweep.mjs"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
