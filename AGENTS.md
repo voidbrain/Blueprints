@@ -1,14 +1,13 @@
 ## Project conventions (Blueprints)
 
-The project is **Blueprints** 🏗️: designs, builds and ideas in one place. A **blueprint** is a versioned design (a parts list, part files by revision, print profiles, wiring, a top-view layout and notes), for example AOS 5 v5.1; a **build** made from it (Smoke, Supernova, Butter) lives in 🚁 FPVBuddy, never here. 𖣂 NERV reads blueprints over MCP read tools (`blueprint_lookup`, `part_file`, `blueprint_drawing`) to print a part or draw a drone. The repository is `https://github.com/voidbrain/Blueprints` (public); the default branch is `main`. It is Node 24 native TypeScript (type stripping: `.ts` files run as they are, no build step), with an MCP server over stdio (`src/mcp.ts`) and a page for a blueprint's parts list and notes (`web/`, Angular on 🧱 Bricks), served on this Mac only by `src/page-server.ts`. Nothing is hosted or published; the page can also be installed as a local app that runs from its own copy in `~/.blueprints` (README, "The page as an installed app").
+The project is **Blueprints** 🏗️: designs, builds and ideas in one place. The repository is `https://github.com/voidbrain/Blueprints` (public); the default branch is `main`.
 
 ### Architecture
 
+Before changing code, read [architecture](docs/agents/areas/architecture.md) (binding).
+
 - This repository holds the **code only**: the folder format, its schemas and validator, the read and write tools and the page. The owner's blueprint text (`blueprint.json`, `bom.json`, `wiring.json`, `layout.json`, Markdown notes) lives in the private repository `voidbrain/blueprints-data`; big files (STL, 3MF, STEP, GLB, PDFs, photos) live outside Git in a folder on the Mac, named by SHA-256 (owner 2026-12-10, Q1a).
-- `src/` is plain TypeScript run by Node 24 directly (`erasableSyntaxOnly`: no enums, namespaces or parameter properties); tests in `test/` run with `node --test`.
-- A blueprint stores the drawing, never a build's state: a damaged part is a crash in 🚁 FPVBuddy, drawn on the blueprint's drawing by FPVBuddy's view.
 - A file is never overwritten: a new upload is a new hash and a new part revision; deleting bytes for good is a purge the owner approves on a NERV card (F-003-T01).
-- **Bricks first** for every UI part (drop zone, 3D viewer, pads and wires); a blueprint's free-form board (notes, images, sketches) is a 🗿 Clay board kept in the blueprint's private folder, never a board editor of Blueprints' own.
 
 ### Style guide
 
@@ -16,10 +15,7 @@ The project is **Blueprints** 🏗️: designs, builds and ideas in one place. A
 
 ### Adding things
 
-- **A format change** (a field of `blueprint.json`, `bom.json`, a part or a file reference): its schema and the validator first, with tests for valid and invalid invented data; then the docs that describe the format, in the same PR.
-- **An MCP tool**: a validated input and output, a test across the tool and the store with invented data, and a line in the README; a write tool goes through an approval, as FPVBuddy's writes do.
-- **A UI part Blueprints lacks**: a record in 🧱 Bricks first (Bricks first); the Blueprints step names it in `dependsOn` as `bricks:<STEP-ID>`.
-- **A UI component or view**: first search the solution's shared UI library, 🧱 Bricks, and this project's own parts (the style guide's Components and UI families). Reuse or extend what exists, in the library first; a project-local copy needs its reason recorded: in the work's record, and in the UI families table.
+First read [adding things](docs/agents/areas/adding-things.md).
 
 ### Checks before you finish
 
@@ -38,18 +34,11 @@ Before you open, update or merge a PR, read [pull requests](docs/agents/pull-req
 
 ```bash
 npm run check:freshness   # first, at session start: backlog behind main, merged branches, audit age
-npm run lint              # ESLint (typescript-eslint)
-npm test                  # node --test on test/*.test.ts (quiet reporter; full report in .test-report.txt)
-npm run typecheck         # tsc --noEmit on src/ and test/
-npm run coverage          # test with coverage, then the table in docs/agents/coverage.md
-npm run check:work        # record and step sources build the ledger
-npm run check:fast        # pre-push bundle: format, lint, typecheck, backlog, work, queue, rules, tooling, maintenance <!-- project -->
 npm run check:backlog     # active record layout and lifecycle cues
 npm run format:check      # formatter (or the script `tooling.format` names); `npm run format` fixes it
 npm run check:tooling     # a formatter check and a linter exist and run in CI (required for every stack)
 npm run code:map -- <path> # exports with line ranges: read those lines, not the whole file
-npm run check:conventions # stack conventions (docs/agents/angular.md) and unused exports
-npm run build:web && npm run test:web && npm run test:axe # the page (web/): build, Vitest specs, axe on the build (system Chrome) <!-- project -->
+# the other commands: docs/agents/areas/architecture.md, "Commands"
 ```
 
 - Format and lint in CI too (`check:tooling`; a project with no source code records `tooling.exempt` with its reason).
@@ -73,6 +62,7 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 
 | Before you | Read |
 |---|---|
+| change code or add a format field, MCP tool or view | [architecture](docs/agents/areas/architecture.md), [adding things](docs/agents/areas/adding-things.md) |
 | start a session | [session start](docs/agents/session-start.md) |
 | open, update or merge a PR | [pull requests](docs/agents/pull-requests.md) |
 | change Angular code (`web/`) | [Angular rules](docs/agents/angular.md) <!-- project --> |
@@ -96,10 +86,6 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 ### Testing the joins
 
 - A change that touches how two parts meet gets a test across both, not one per side. Unit tests on each part did not catch the bugs that reached users.
-
-### Known pitfalls
-
-- `docs/BACKLOG.md` is generated: edit the record and step sources in `docs/work/`, then `npm run work:build`.
 
 ## Area notes
 
