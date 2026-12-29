@@ -143,5 +143,11 @@
       "by": "text",
       "why": "It says what a blueprint is, and where a build of it lives"
     }
+  },
+  "procedures": {
+    "96511258": {
+      "by": "text",
+      "why": "says where the rules stand"
+    }
   }
 }
