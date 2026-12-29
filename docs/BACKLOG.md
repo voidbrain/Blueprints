@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 35.75 h agent + 4.25 h owner across 50 open steps of 12 features and 7 other records. Generated from the task files.
+**Remaining effort:** 37.5 h agent + 4.25 h owner across 53 open steps of 12 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -809,51 +809,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-033"></a>[✨ F-033](#top)
-
-**Reconcile Harness 14.16.0 from 14.14.0 and move the stamp**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-033-T01 — Reconcile Harness 14.16.0 from 14.14.0 and move the stamp (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The stamp is 14.14.0 and the template is at 14.16.0 (released 2026-12-27). This copy of the nightly worktree sweep stops for the whole repository when a worktree goes away during its scan; 14.16.0 goes on. |
-| **Reproduce** | npm run check:freshness |
-| **Check** | check-harness --strict matches v14.16.0; checks and CI green |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-033-t01"></a>F-033-T01 — Reconcile Harness 14.16.0 from 14.14.0 and move the stamp | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #137](https://github.com/voidbrain/Blueprints/pull/137) implemented |
-| 🟢 Small | <a id="f-033-t02"></a>F-033-T02 — Harness 14.16.0 to 15.0.0: every rule has something behind it, and every check is on | — | 0 h | 0 h | Implemented; verification pending | maintenance | — |
-| 🟢 Small | <a id="f-033-t03"></a>F-033-T03 — The rules still open in docs/rules-enforced.json get their check, one by one | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #139](https://github.com/voidbrain/Blueprints/pull/139) built; [PR #140](https://github.com/voidbrain/Blueprints/pull/140) opened by NERV from coding/f-033-t03-c5454819 |
-| 🟢 Small | <a id="f-033-t04"></a>F-033-T04 — Harness 16.0.1: dead code, literal colours and private data stop the pull request | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #144](https://github.com/voidbrain/Blueprints/pull/144) built |
-| 🟢 Small | <a id="f-033-t05"></a>F-033-T05 — Harness 17.0.0: a reading limit that refuses, and no way round the checks | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #146](https://github.com/voidbrain/Blueprints/pull/146) built |
-| 🟢 Small | **Total** | — | 0 h (0 of 5 steps recorded) | 1 h | 0 of 5 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-033.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-033-T01: [PR #137](https://github.com/voidbrain/Blueprints/pull/137) implemented · F-033-T03: [PR #139](https://github.com/voidbrain/Blueprints/pull/139) built; [PR #140](https://github.com/voidbrain/Blueprints/pull/140) opened by NERV from coding/f-033-t03-c5454819 · F-033-T04: [PR #144](https://github.com/voidbrain/Blueprints/pull/144) built · F-033-T05: [PR #146](https://github.com/voidbrain/Blueprints/pull/146) built. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
 ### <a id="f-003"></a>[✨ F-003](#top)
 
 **The files folder: files by SHA-256, never overwritten, gated writes and a nightly checked copy**
@@ -955,6 +910,54 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="f-033"></a>[✨ F-033](#top)
+
+**Reconcile Harness 14.16.0 from 14.14.0 and move the stamp**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.75 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-033-T01 — Reconcile Harness 14.16.0 from 14.14.0 and move the stamp (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The stamp is 14.14.0 and the template is at 14.16.0 (released 2026-12-27). This copy of the nightly worktree sweep stops for the whole repository when a worktree goes away during its scan; 14.16.0 goes on. |
+| **Reproduce** | npm run check:freshness |
+| **Check** | check-harness --strict matches v14.16.0; checks and CI green |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-033-t01"></a>F-033-T01 — Reconcile Harness 14.16.0 from 14.14.0 and move the stamp | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #137](https://github.com/voidbrain/Blueprints/pull/137) implemented |
+| 🟢 Small | <a id="f-033-t02"></a>F-033-T02 — Harness 14.16.0 to 15.0.0: every rule has something behind it, and every check is on | — | 0 h | 0 h | Implemented; verification pending | maintenance | — |
+| 🟢 Small | <a id="f-033-t03"></a>F-033-T03 — The rules still open in docs/rules-enforced.json get their check, one by one | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #139](https://github.com/voidbrain/Blueprints/pull/139) built; [PR #140](https://github.com/voidbrain/Blueprints/pull/140) opened by NERV from coding/f-033-t03-c5454819 |
+| 🟢 Small | <a id="f-033-t04"></a>F-033-T04 — Harness 16.0.1: dead code, literal colours and private data stop the pull request | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #144](https://github.com/voidbrain/Blueprints/pull/144) built |
+| 🟢 Small | <a id="f-033-t05"></a>F-033-T05 — Harness 17.0.0: a reading limit that refuses, and no way round the checks | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #146](https://github.com/voidbrain/Blueprints/pull/146) built |
+| 🟢 Small | <a id="f-033-t06"></a>F-033-T06 — Harness 18.0.1: procedure pages and findings have answers, heavy runs wait their turn | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #147](https://github.com/voidbrain/Blueprints/pull/147) built |
+| 🟢 Small | <a id="f-033-t07"></a>F-033-T07 — Archive the finished records | — | 0 h | 0.25 h | Planned | maintenance | — |
+| 🟢 Small | <a id="f-033-t08"></a>F-033-T08 — One definition of the shared patterns | — | 0 h | 0.5 h | Planned | maintenance | — |
+| 🟡 Medium | **Total** | — | 0 h (0 of 8 steps recorded) | 2.75 h | 0 of 8 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-033.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-033-T01: [PR #137](https://github.com/voidbrain/Blueprints/pull/137) implemented · F-033-T03: [PR #139](https://github.com/voidbrain/Blueprints/pull/139) built; [PR #140](https://github.com/voidbrain/Blueprints/pull/140) opened by NERV from coding/f-033-t03-c5454819 · F-033-T04: [PR #144](https://github.com/voidbrain/Blueprints/pull/144) built · F-033-T05: [PR #146](https://github.com/voidbrain/Blueprints/pull/146) built · F-033-T06: [PR #147](https://github.com/voidbrain/Blueprints/pull/147) built. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 

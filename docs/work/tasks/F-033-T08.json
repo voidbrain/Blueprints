@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "parent": "F-033",
+  "dependsOn": [],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md; CI"
+  ],
+  "escalation": [
+    "A finding of the private scan that is real is told to the owner, not described in Git"
+  ],
+  "category": "code",
+  "areas": [
+    "maintenance"
+  ],
+  "id": "F-033-T08",
+  "title": "One definition of the shared patterns",
+  "goal": "The id, version, hash and file name patterns and sha256Of stand once; every module imports them",
+  "status": "planned",
+  "acceptance": [
+    "The id, version, hash and file name patterns and sha256Of stand once; every module imports them.",
+    "Finding P1 of docs/audits/2026-12-27-full.md."
+  ],
+  "resources": [
+    ".harness.json",
+    "package.json",
+    "docs/rules-enforced.json",
+    "tools/check-unused.mjs",
+    "tools/check-private.mjs"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-29. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 0.5
+  }
+}

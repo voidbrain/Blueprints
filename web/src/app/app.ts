@@ -30,8 +30,7 @@ const MINUTE = 60_000;
       min-height: 100vh;
     }
     .shell-header {
-      padding: var(--bx-space-3) var(--bx-space-5);
-      border-bottom: 1px solid var(--bx-border);
+      padding: var(--bx-space-3) var(--bx-space-5) 0;
     }
     .shell-name {
       margin: 0;
