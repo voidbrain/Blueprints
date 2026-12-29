@@ -117,3 +117,7 @@ Merge train #99: #72, #98, merged together from main and tested by one CI run; e
 ## 2026-12-23 — main `bf43aff`
 
 Closing sweep #112, records only: PRs #78, #96, #97, #99–#103, #105–#108, #110 and #111 merged on green CI. Closed B-008, B-010, B-011, B-013, F-029 and five more steps. Replaces the derived-closing PR #109.
+
+## 2026-12-29 — AGENTS.md reads less (F-173-T20)
+
+PR #145: recipes and detail moved word for word from AGENTS.md to pages it links (project-harness step F-173-T20).
