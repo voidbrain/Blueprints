@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 38.75 h agent + 4.25 h owner across 48 open steps of 12 features and 7 other records. Generated from the task files.
+**Remaining effort:** 38.75 h agent + 4.25 h owner across 49 open steps of 12 features and 7 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -938,7 +938,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="f-033-t01"></a>F-033-T01 — Reconcile Harness 14.16.0 from 14.14.0 and move the stamp | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #137](https://github.com/voidbrain/Blueprints/pull/137) implemented |
 | 🟢 Small | <a id="f-033-t02"></a>F-033-T02 — Harness 14.16.0 to 15.0.0: every rule has something behind it, and every check is on | — | 0 h | 0 h | Implemented; verification pending | maintenance | — |
 | 🟡 Medium | <a id="f-033-t03"></a>F-033-T03 — The rules still open in docs/rules-enforced.json get their check, one by one | — | 0 h | 3 h | Ready | maintenance | [PR #139](https://github.com/voidbrain/Blueprints/pull/139) built |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 4 h | 0 of 3 completed | | |
+| 🟢 Small | <a id="f-033-t04"></a>F-033-T04 — Harness 16.0.1: dead code, literal colours and private data stop the pull request | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #144](https://github.com/voidbrain/Blueprints/pull/144) built |
+| 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 4 h | 0 of 4 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -947,7 +948,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-033-T01: [PR #137](https://github.com/voidbrain/Blueprints/pull/137) implemented · F-033-T03: [PR #139](https://github.com/voidbrain/Blueprints/pull/139) built. — |
+| PR / evidence | Steps: F-033-T01: [PR #137](https://github.com/voidbrain/Blueprints/pull/137) implemented · F-033-T03: [PR #139](https://github.com/voidbrain/Blueprints/pull/139) built · F-033-T04: [PR #144](https://github.com/voidbrain/Blueprints/pull/144) built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
