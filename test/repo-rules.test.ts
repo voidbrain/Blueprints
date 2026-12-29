@@ -3,8 +3,9 @@
 // repository, which must not. Invented data only.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -202,4 +203,33 @@ test('a tool with no README line, no test, an open input or a write tool not des
     'call new_write',
   );
   assert.deepEqual(ok, []);
+});
+
+// "Bricks first": check:conventions refuses a part built by hand, so a missing one starts in Bricks. Run over an invented project.
+test('a UI part built by hand is refused: it comes from Bricks', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bricks-first-'));
+  const put = (path: string, text: string) => {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), text);
+  };
+  const check = () => spawnSync(process.execPath, ['tools/check-conventions.mjs'], { cwd: dir, encoding: 'utf8' });
+  const page = (template: string) =>
+    `import { Component } from '@angular/core';\n@Component({ selector: 'app-page', template: '${template}' })\nexport class Page {}\n`;
+  try {
+    for (const f of ['check-conventions.mjs', 'convention-imports.mjs', 'literal-colours.mjs'])
+      put(`tools/${f}`, readFileSync(join(root, 'tools', f), 'utf8'));
+    symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules'));
+    put('package.json', '{ "dependencies": { "@angular/core": "22.0.0", "@voidbrain/bricks": "0.41.0" } }');
+    put('.harness.json', '{}');
+    put('src/main.ts', "import { Page } from './app/page';\nvoid Page;\n");
+    put('src/app/page.ts', page('<bx-button>Go</bx-button>'));
+    const clean = check();
+    assert.equal(clean.status, 0, clean.stdout + clean.stderr);
+    put('src/app/page.ts', page('<button>Go</button>'));
+    const breach = check();
+    assert.equal(breach.status, 1, breach.stdout);
+    assert.match(breach.stdout + breach.stderr, /page\.ts: 1 hand-built button: use the shared UI library/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

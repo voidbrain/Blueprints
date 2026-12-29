@@ -38,9 +38,9 @@
     },
     "3989d85a": {
       "rule": "**Bricks first** for every UI part (drop zone, 3D viewer, pads and wires); a blu",
-      "by": "judgement",
-      "who": "the design reviewer (.claude/agents/design-reviewer.md), against the style guide's UI families table",
-      "note": "Survey 2026-12-29: the harness's tools/ui-own.mjs (deny by default) is not in this project yet; check:conventions refuses what it knows. Until it ships, a hand-built part is the reviewer's to refuse."
+      "by": "check",
+      "check": "check:conventions",
+      "proof": "test/repo-rules.test.ts"
     },
     "8aef253c": {
       "rule": "**A format change** (a field of `blueprint.json`, `bom.json`, a part or a file r",
@@ -58,9 +58,9 @@
     },
     "7085c75e": {
       "rule": "**A UI part Blueprints lacks**: a record in 🧱 Bricks first (Bricks first); the ",
-      "by": "judgement",
-      "who": "the design reviewer, who reads the Bricks record in its repository",
-      "note": "Survey 2026-12-29: the Bricks backlog is another repository, which no check here can read; the step's dependsOn names bricks:<STEP-ID> and the reviewer opens that record."
+      "by": "check",
+      "check": "check:conventions",
+      "proof": "test/repo-rules.test.ts"
     },
     "667a1f1c": {
       "rule": "**A UI component or view**: first search the solution's shared UI library, 🧱 Br",
