@@ -10,7 +10,7 @@
     "tablist",
     "toolbar"
   ],
-  "total": 14,
+  "total": 12,
   "files": {
     "web/src/app/app.ts": {
       "header": 1,
@@ -20,7 +20,6 @@
       "figcaption": 1,
       "figure": 1,
       "img": 3,
-      "look": 2,
       "tokens": 1
     },
     "web/src/app/picture-gallery.ts": {
