@@ -12,8 +12,8 @@ import type { PageDrawing } from '../../../src/page-types';
 // The blueprint page's two drawings (F-005-T02), placed as docs/design/wiring/ shows: the wiring for bx-wiring-board
 // and the top view for bx-board-card. The files hold no places, so the boards get them here.
 
-type Part = PageDrawing['parts'][number];
-type End = { part: Part; pad: Part['pads'][number] };
+type DrawnPart = PageDrawing['parts'][number];
+type End = { part: DrawnPart; pad: DrawnPart['pads'][number] };
 type Wire = PageDrawing['wires'][number] & { id: string; ends: [End, End] };
 
 export type DrawingBoards = {
@@ -69,7 +69,7 @@ export function drawingBoards(drawing: PageDrawing, narrow: boolean): DrawingBoa
   // The board joins two different parts: a bridge between two pads of one part is said in words.
   const between = wires.filter(({ ends: [a, b] }) => a.part !== b.part);
   const { items, names } = place(drawing.parts, between, narrow);
-  const nameOf = (part: Part) => names.get(part.id) ?? part.name;
+  const nameOf = (part: DrawnPart) => names.get(part.id) ?? part.name;
   const said = ({ ends: [a, b], kind, plusToGround }: Wire) => ({
     text: `${nameOf(a.part)} ${a.pad.label} to ${nameOf(b.part)} ${b.pad.label}: ${KIND_WORDS[kind]}`,
     ...(plusToGround && { warning: WARNINGS[plusToGround] }),
@@ -119,10 +119,10 @@ function link({ id, ends: [a, b], kind, plusToGround }: Wire): BoardLink {
 
 // The parts of the wiring: the ones wired to several others (hubs) in the middle, the rest beside their hub. Pads stand
 // in the order of the pads they are wired to, so wires do not cross.
-function place(parts: Part[], wires: Wire[], narrow: boolean): { items: BoardItem[]; names: Map<string, string> } {
+function place(parts: DrawnPart[], wires: Wire[], narrow: boolean): { items: BoardItem[]; names: Map<string, string> } {
   // Where each wired pad goes: its first wire's other end.
-  const goes = new Map<Part['pads'][number], End>();
-  const beside = new Map<Part, Set<Part>>();
+  const goes = new Map<DrawnPart['pads'][number], End>();
+  const beside = new Map<DrawnPart, Set<DrawnPart>>();
   for (const { ends: both } of wires) {
     for (const [here, there] of [both, [both[1], both[0]] as const]) {
       if (!goes.has(here.pad)) goes.set(here.pad, there);
@@ -130,48 +130,48 @@ function place(parts: Part[], wires: Wire[], narrow: boolean): { items: BoardIte
     }
   }
   const wired = parts.filter((part) => beside.has(part));
-  const isHub = (part: Part) => {
+  const isHub = (part: DrawnPart) => {
     const others = [...beside.get(part)!];
     // Of two parts joined only to each other, the first.
     return others.length > 1 || (beside.get(others[0]!)!.size === 1 && parts.indexOf(part) < parts.indexOf(others[0]!));
   };
-  const phases = (part: Part) =>
+  const phases = (part: DrawnPart) =>
     wires.filter((w) => w.kind === 'motor' && w.ends.some((end) => end.part === part)).length;
   const hubs = wired.filter(isHub).sort((a, b) => phases(a) - phases(b));
 
   // The motor a part is, by the pads its wires go to: M4A to M4C are motor M4's.
-  const motorOf = (part: Part): string | undefined => {
+  const motorOf = (part: DrawnPart): string | undefined => {
     const said = part.pads
       .flatMap((pad) => goes.get(pad) ?? [])
       .map((end) => /^M([1-4])[ABC]$/i.exec(end.pad.label)?.[1]);
     return said.every((n) => n === said[0]) ? said[0] : undefined;
   };
-  const rank = (part: Part) => {
+  const rank = (part: DrawnPart) => {
     const at = FRONT_FIRST.indexOf(motorOf(part) ?? '');
     return at < 0 ? FRONT_FIRST.length : at;
   };
-  const leavesOf = (hub: Part) =>
+  const leavesOf = (hub: DrawnPart) =>
     wired.filter((part) => !hubs.includes(part) && beside.get(part)!.has(hub)).sort((a, b) => rank(a) - rank(b));
-  const padsTo = (part: Part, other: Part, inOrderOf: 'own' | 'other') => {
+  const padsTo = (part: DrawnPart, other: DrawnPart, inOrderOf: 'own' | 'other') => {
     const pads = part.pads.filter((pad) => goes.get(pad)?.part === other);
-    const at = (pad: Part['pads'][number]) => other.pads.indexOf(goes.get(pad)!.pad);
+    const at = (pad: DrawnPart['pads'][number]) => other.pads.indexOf(goes.get(pad)!.pad);
     return inOrderOf === 'own' ? pads : pads.sort((a, b) => at(a) - at(b));
   };
 
   const items: BoardItem[] = [];
   const names = new Map<string, string>();
   const put = (
-    part: Part,
+    part: DrawnPart,
     { x, w, letters }: Column,
     y: number,
     h: number,
-    sides: Partial<Record<BoardSide, Part['pads']>>,
+    sides: Partial<Record<BoardSide, DrawnPart['pads']>>,
   ) => {
     const pads = Object.entries(sides).flatMap(([side, list]) =>
       list.map((pad): BoardPad => ({ id: pad.id, label: clip(pad.label, 40), side: side as BoardSide })),
     );
     // Four motors of one model share a name, and so may two names cut short: those say which one they are.
-    const shown = (one: Part) => clip(one.name, letters).toLowerCase();
+    const shown = (one: DrawnPart) => clip(one.name, letters).toLowerCase();
     const same = wired.some((other) => other !== part && shown(other) === shown(part));
     const motor = motorOf(part);
     const label = clip(!same ? part.name : motor ? `Motor M${motor}` : part.id, letters);
@@ -179,7 +179,7 @@ function place(parts: Part[], wires: Wire[], narrow: boolean): { items: BoardIte
     items.push({ id: part.id, kind: 'box', x, y, w, h, label, pads });
   };
   const height = (pads: number) => PAD_ROOM * (pads + 1);
-  const column = (hub: Part, at: Column, side: BoardSide, top: number, gap: number): number => {
+  const column = (hub: DrawnPart, at: Column, side: BoardSide, top: number, gap: number): number => {
     let y = top;
     for (const leaf of leavesOf(hub)) {
       const pads = padsTo(leaf, hub, 'own');
@@ -188,10 +188,10 @@ function place(parts: Part[], wires: Wire[], narrow: boolean): { items: BoardIte
     }
     return Math.max(0, y - gap - top);
   };
-  const toLeaves = (hub: Part) => leavesOf(hub).flatMap((leaf) => padsTo(hub, leaf, 'other'));
+  const toLeaves = (hub: DrawnPart) => leavesOf(hub).flatMap((leaf) => padsTo(hub, leaf, 'other'));
 
   if (!narrow && hubs.length === 2) {
-    const [a, b] = hubs as [Part, Part];
+    const [a, b] = hubs as [DrawnPart, DrawnPart];
     const sidesOfA = { e: padsTo(a, b, 'own'), w: toLeaves(a) };
     const sidesOfB = { e: toLeaves(b), w: padsTo(b, a, 'other') };
     const pads = [...Object.values(sidesOfA), ...Object.values(sidesOfB)].map((list) => height(list.length));

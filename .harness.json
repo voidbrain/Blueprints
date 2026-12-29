@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.16.0",
+  "version": "15.0.0",
   "stacks": [
     "core",
     "angular"
@@ -89,7 +89,12 @@
     "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md",
     "tools/check-conventions.mjs": "angular/tools/check-conventions.mjs",
     "tools/axe-routes.mjs": "angular/tools/axe-routes.mjs",
-    "docs/agents/angular.md": "angular/docs/agents/angular.md"
+    "docs/agents/angular.md": "angular/docs/agents/angular.md",
+    "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
+    "tools/check-private.mjs": "core/tools/check-private.mjs",
+    "tools/rules-enforced.json": "core/tools/rules-enforced.json",
+    "tools/harness-files.json": "core/tools/harness-files.json",
+    "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs"
   },
   "forked": {},
   "freshness": {
@@ -233,7 +238,8 @@
   },
   "audit": {
     "days": 7,
-    "enforce": true
+    "enforce": true,
+    "dependencies": "enforce"
   },
   "reviews": {
     "token": {
@@ -267,7 +273,12 @@
   "verification": {
     "enabled": true,
     "level": "records",
-    "records": ["docs/work/**", "docs/archive/**", "docs/audits/**", "docs/BACKLOG.md"],
+    "records": [
+      "docs/work/**",
+      "docs/archive/**",
+      "docs/audits/**",
+      "docs/BACKLOG.md"
+    ],
     "notRecords": []
   },
   "workItems": {
@@ -281,7 +292,8 @@
     "estimation": {
       "since": "2026-12-10"
     },
-    "repository": "voidbrain/Blueprints"
+    "repository": "voidbrain/Blueprints",
+    "categoryRequired": true
   },
   "liveIndex": {
     "repo": "blueprints"
@@ -295,7 +307,8 @@
     "folders": [
       "src/"
     ],
-    "drop": 2
+    "drop": 2,
+    "enforce": true
   },
   "conventions": {
     "sourceDirs": [
@@ -305,6 +318,24 @@
     "publicEntries": [
       "src/index.ts"
     ],
-    "pureDirs": []
+    "pureDirs": [
+      [
+        "src/",
+        []
+      ]
+    ],
+    "uiReconciled": {
+      "version": "15.0.0",
+      "total": 16
+    }
+  },
+  "mainWorkflows": [
+    "backlog-views.yml",
+    "ci.yml",
+    "maintenance.yml"
+  ],
+  "sourceSize": {
+    "maxLines": 600,
+    "exclude": []
   }
 }

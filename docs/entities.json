@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "read": "2026-12-29, written from what two or more pages import (harness 15.0.0, F-173)",
+  "entities": [
+    {
+      "id": "src-schemas",
+      "what": "What src/schemas.ts defines for the pages that share it",
+      "file": "src/schemas.ts",
+      "names": [
+        "Problems",
+        "Layout",
+        "WireKind",
+        "Wiring",
+        "WiringPad",
+        "WiringPart",
+        "Evaluation",
+        "Part",
+        "BomRow",
+        "Bom",
+        "Result"
+      ]
+    },
+    {
+      "id": "src-costs",
+      "what": "What src/costs.ts defines for the pages that share it",
+      "file": "src/costs.ts",
+      "names": [
+        "Price",
+        "CostRow"
+      ]
+    },
+    {
+      "id": "src-store",
+      "what": "What src/store.ts defines for the pages that share it",
+      "file": "src/store.ts",
+      "names": [
+        "ToolError"
+      ]
+    },
+    {
+      "id": "src-files",
+      "what": "What src/files.ts defines for the pages that share it",
+      "file": "src/files.ts",
+      "names": [
+        "RunModel"
+      ]
+    },
+    {
+      "id": "src-page-types",
+      "what": "What src/page-types.ts defines for the pages that share it",
+      "file": "src/page-types.ts",
+      "names": [
+        "PageError",
+        "BlueprintLink",
+        "PageData",
+        "PageModel",
+        "PagePicture",
+        "PageRow"
+      ]
+    }
+  ],
+  "allow": []
+}
