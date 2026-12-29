@@ -11,7 +11,15 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BxButton, BxCard, BxDialog, BxEditTable, BxMarkdownEditor, type EditRow } from '@voidbrain/bricks/components';
+import {
+  BxButton,
+  BxCard,
+  BxDialog,
+  BxEditTable,
+  BxListRow,
+  BxMarkdownEditor,
+  type EditRow,
+} from '@voidbrain/bricks/components';
 import { BxDataTable, BxEmptyState, BxStatusRow, type TableColumn } from '@voidbrain/bricks/patterns';
 import { BxBoardCard, BxWiringBoard } from '@voidbrain/bricks/surfaces';
 import type { BlueprintLink, PageData, PageError, PagePicture, PageSave } from '../../../src/page-types';
@@ -40,6 +48,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     BxBoardCard,
     BxButton,
     BxCard,
+    BxListRow,
     BxDataTable,
     BxDialog,
     BxEditTable,
@@ -233,12 +242,18 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
           @for (link of links(); track link.blueprint) {
             <li>
               <a [routerLink]="['/b', link.blueprint]">
-                <span class="page-thumb">
+                <bx-list-row [label]="link.name">
                   @if (link.picture && !failed().has(link.picture)) {
-                    <img [src]="link.picture" alt="" loading="lazy" (error)="fail(link.picture)" />
+                    <img
+                      bx-list-row-leading
+                      class="page-thumb"
+                      [src]="link.picture"
+                      alt=""
+                      loading="lazy"
+                      (error)="fail(link.picture)"
+                    />
                   }
-                </span>
-                {{ link.name }}
+                </bx-list-row>
               </a>
               @if (link.problem) {
                 <p class="page-hint">{{ link.problem }}</p>
@@ -327,21 +342,12 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
       margin-block-start: var(--bx-space-4);
     }
     .page-list a {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--bx-space-3);
+      display: block;
       color: var(--bx-accent);
     }
     .page-thumb {
       inline-size: 4rem;
       block-size: 3rem;
-      border-radius: var(--bx-radius-sm);
-      background: var(--bx-surface-sunken);
-      overflow: hidden;
-    }
-    .page-thumb img {
-      inline-size: 100%;
-      block-size: 100%;
       object-fit: cover;
     }
   `,

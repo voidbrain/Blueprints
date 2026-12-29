@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "16.0.1",
+  "version": "17.0.0",
   "stacks": [
     "core",
     "angular"
@@ -97,7 +97,11 @@
     "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs",
     "tools/check-unused.mjs": "core/tools/check-unused.mjs",
     "tools/left-processes.mjs": "core/tools/left-processes.mjs",
-    "tools/literal-colours.mjs": "angular/tools/literal-colours.mjs"
+    "tools/literal-colours.mjs": "angular/tools/literal-colours.mjs",
+    "tools/tighter.mjs": "core/tools/tighter.mjs",
+    "tools/check-switches.mjs": "core/tools/check-switches.mjs",
+    "tools/shell-words.mjs": "core/tools/shell-words.mjs",
+    "docs/agents/angular-checks.md": "angular/docs/agents/angular-checks.md"
   },
   "forked": {},
   "freshness": {
@@ -296,7 +300,8 @@
       "since": "2026-12-10"
     },
     "repository": "voidbrain/Blueprints",
-    "categoryRequired": true
+    "categoryRequired": true,
+    "derivedRepositories": []
   },
   "liveIndex": {
     "repo": "blueprints"
@@ -328,9 +333,9 @@
       ]
     ],
     "uiReconciled": {
-      "version": "16.0.1",
-      "total": 14,
-      "previous": 16
+      "version": "17.0.0",
+      "total": 12,
+      "previous": 14
     }
   },
   "mainWorkflows": [

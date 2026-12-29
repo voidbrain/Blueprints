@@ -4,7 +4,7 @@ Moved out of AGENTS.md, word for word, so a session starts with less to read. Re
 
 ## About the project
 
-A **blueprint** is a versioned design (a parts list, part files by revision, print profiles, wiring, a top-view layout and notes), for example AOS 5 v5.1; a **build** made from it (Smoke, Supernova, Butter) lives in 🚁 FPVBuddy, never here. 𖣂 NERV reads blueprints over MCP read tools (`blueprint_lookup`, `part_file`, `blueprint_drawing`) to print a part or draw a drone. It is Node 24 native TypeScript (type stripping: `.ts` files run as they are, no build step), with an MCP server over stdio (`src/mcp.ts`) and a page for a blueprint's parts list and notes (`web/`, Angular on 🧱 Bricks), served on this Mac only by `src/page-server.ts`. Nothing is hosted or published; the page can also be installed as a local app that runs from its own copy in `~/.blueprints` (README, "The page as an installed app").
+- A **blueprint** is a versioned design (a parts list, part files by revision, print profiles, wiring, a top-view layout and notes), for example AOS 5 v5.1; a **build** made from it (Smoke, Supernova, Butter) lives in 🚁 FPVBuddy, never here. 𖣂 NERV reads blueprints over MCP read tools (`blueprint_lookup`, `part_file`, `blueprint_drawing`) to print a part or draw a drone. It is Node 24 native TypeScript (type stripping: `.ts` files run as they are, no build step), with an MCP server over stdio (`src/mcp.ts`) and a page for a blueprint's parts list and notes (`web/`, Angular on 🧱 Bricks), served on this Mac only by `src/page-server.ts`. Nothing is hosted or published; the page can also be installed as a local app that runs from its own copy in `~/.blueprints` (README, "The page as an installed app").
 
 ## Commands
 
