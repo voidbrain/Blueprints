@@ -88,7 +88,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
       <div class="page-cards" [attr.inert]="saving() ? '' : null">
         @if (page.pictures[0]; as first) {
           <bx-card heading="Pictures">
-            <figure class="page-picture">
+            <figure class="page-picture bx-stack bx-gap-2">
               @if (failed().has(first.src)) {
                 <p class="page-hint">This picture could not be shown. Its file may be damaged.</p>
               } @else {
@@ -290,8 +290,6 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
       white-space: pre-wrap;
     }
     .page-picture {
-      display: grid;
-      gap: var(--bx-space-2);
       margin: 0;
     }
     .page-picture img {

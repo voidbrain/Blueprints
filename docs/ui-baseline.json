@@ -10,14 +10,13 @@
     "tablist",
     "toolbar"
   ],
-  "total": 16,
+  "total": 14,
   "files": {
     "web/src/app/app.ts": {
       "header": 1,
       "look": 1
     },
     "web/src/app/blueprint-page.ts": {
-      "copy": 1,
       "figcaption": 1,
       "figure": 1,
       "img": 3,
@@ -25,7 +24,6 @@
       "tokens": 1
     },
     "web/src/app/picture-gallery.ts": {
-      "copy": 1,
       "figcaption": 1,
       "figure": 1,
       "img": 1,
