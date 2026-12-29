@@ -1,0 +1,71 @@
+{
+  "2026-12-27-full.audit.json": {
+    "B-022": {
+      "by": "fixed",
+      "ref": "#133",
+      "date": "2026-12-27"
+    },
+    "B-023": {
+      "by": "fixed",
+      "ref": "#133",
+      "date": "2026-12-27"
+    },
+    "B-024": {
+      "by": "fixed",
+      "ref": "#133",
+      "date": "2026-12-27"
+    },
+    "B-025": {
+      "by": "fixed",
+      "ref": "#133",
+      "date": "2026-12-27"
+    },
+    "B-026": {
+      "by": "fixed",
+      "ref": "#138",
+      "date": "2026-12-28"
+    },
+    "F-004-T09": {
+      "by": "step",
+      "ref": "F-004-T09",
+      "date": "2026-12-29"
+    },
+    "P2": {
+      "by": "step",
+      "ref": "coordinator:F-067-T05",
+      "date": "2026-12-29"
+    },
+    "owner-steps": {
+      "by": "step",
+      "ref": "F-028-T02",
+      "date": "2026-12-29"
+    },
+    "pr-120": {
+      "by": "nothing",
+      "why": "PR #120 was closed unmerged on 2026-12-29",
+      "date": "2026-12-29",
+      "confirmed": "Claude Opus, reading after the Sonnet agent that proposed it"
+    },
+    "no-copy": {
+      "by": "step",
+      "ref": "B-003-T01",
+      "date": "2026-12-29"
+    },
+    "prev-fixed": {
+      "by": "nothing",
+      "why": "the audit itself found these already settled",
+      "date": "2026-12-29",
+      "confirmed": "Claude Opus, reading after the Sonnet agent that proposed it"
+    },
+    "closed-records": {
+      "by": "step",
+      "ref": "F-033-T07",
+      "date": "2026-12-29"
+    },
+    "P1": {
+      "by": "step",
+      "ref": "F-033-T08",
+      "date": "2026-12-29"
+    }
+  }
+}
