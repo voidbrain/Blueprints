@@ -4,10 +4,11 @@
   "parent": "B-024",
   "title": "revise_model keeps the print profile, and the notes are decided, test first",
   "goal": "revise_model keeps the print profile, and the notes are decided, test first",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The new revision of a changed model keeps the profile and the notes, or the README says why not. For notes that speak of the old size, the step decides and writes the reason.",
-    "2026-12-27, implemented in #133: profile and notes are kept, because nothing says they should go; written in the README"
+    "2026-12-27, implemented in #133: profile and notes are kept, because nothing says they should go; written in the README",
+    "2026-12-29, closed (derived closing, F-034-T02): #132 merged 2026-12-27 and #133 merged 2026-12-27, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
     "reviewed": "2026-12-27",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -41,6 +42,10 @@
     {
       "pr": 133,
       "note": "implemented"
+    },
+    {
+      "pr": 141,
+      "note": "derived closing 2026-12-29"
     }
   ],
   "areas": [

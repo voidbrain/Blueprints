@@ -4,10 +4,11 @@
   "parent": "B-025",
   "title": "purgeFile reads the list again after the yes, test first",
   "goal": "purgeFile reads the list again after the yes, test first",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "After the yes the list is read again; when it is not the one on the card, nothing is deleted and the error says so.",
-    "2026-12-27, implemented in #133"
+    "2026-12-27, implemented in #133",
+    "2026-12-29, closed (derived closing, F-034-T02): #132 merged 2026-12-27 and #133 merged 2026-12-27, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
     "reviewed": "2026-12-27",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -40,6 +41,10 @@
     {
       "pr": 133,
       "note": "implemented"
+    },
+    {
+      "pr": 141,
+      "note": "derived closing 2026-12-29"
     }
   ],
   "areas": [
