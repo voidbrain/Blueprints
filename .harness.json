@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "15.0.0",
+  "version": "16.0.1",
   "stacks": [
     "core",
     "angular"
@@ -94,7 +94,10 @@
     "tools/check-private.mjs": "core/tools/check-private.mjs",
     "tools/rules-enforced.json": "core/tools/rules-enforced.json",
     "tools/harness-files.json": "core/tools/harness-files.json",
-    "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs"
+    "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs",
+    "tools/check-unused.mjs": "core/tools/check-unused.mjs",
+    "tools/left-processes.mjs": "core/tools/left-processes.mjs",
+    "tools/literal-colours.mjs": "angular/tools/literal-colours.mjs"
   },
   "forked": {},
   "freshness": {
@@ -325,8 +328,9 @@
       ]
     ],
     "uiReconciled": {
-      "version": "15.0.0",
-      "total": 16
+      "version": "16.0.1",
+      "total": 14,
+      "previous": 16
     }
   },
   "mainWorkflows": [
@@ -337,5 +341,8 @@
   "sourceSize": {
     "maxLines": 600,
     "exclude": []
+  },
+  "overlap": {
+    "index": "~/.coordinator-index/index.sqlite"
   }
 }
