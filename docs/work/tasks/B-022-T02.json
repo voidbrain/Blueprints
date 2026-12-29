@@ -4,10 +4,11 @@
   "parent": "B-022",
   "title": "The data folder is resolved once at start",
   "goal": "Every way to write the data folder gives the same answers",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The MCP server and the page's service resolve the data folder once, when they start; the tests ask with the folder written in several ways and get the same answer each time",
-    "2026-12-27, implemented in #133"
+    "2026-12-27, implemented in #133",
+    "2026-12-29, closed (derived closing, F-034-T02): #133 merged 2026-12-27, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,7 +32,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
     "reviewed": "2026-12-27",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
