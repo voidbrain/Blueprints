@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 31 h agent + 4.5 h owner across 38 open steps of 13 features and 1 other record. Generated from the task files.
+**Remaining effort:** 29.5 h agent + 4.5 h owner across 38 open steps of 13 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -252,6 +252,59 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-003"></a>[✨ F-003](#top)
+
+**The files folder: files by SHA-256, never overwritten, gated writes and a nightly checked copy**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.75 h owner | [B-003-T01](#b-003-t01) | — | 🤖 | ⏳ 🧑‍🔧 | — |
+
+💻 **→** Next: F-003-T02 — Nightly copy to the off-host folders and the restore from it, checked by hash (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Part files (STL, 3MF, STEP, GLB, PDFs, photos) need a home outside Git that never loses or silently replaces a file, and a backup the owner can restore. |
+| **Reproduce** | No files folder, write tool or backup exists. |
+| **Check** | Files are stored as `<sha256>.<ext>` and never overwritten; upload and unlink write tools are gated by approval; a purge happens only on an owner card; a nightly copy goes to the off-host folder, checked by hash, and a restore drill passes. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-003-t02"></a>F-003-T02 — Nightly copy to the off-host folders and the restore from it, checked by hash | 1.5 h | 0 h | 0 h | Implemented; verification pending | — | [F-003-T03](#f-003-t03) | designs-and-mcp | 🤖 | [PR #24](https://github.com/voidbrain/Blueprints/pull/24); [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22; [PR #151](https://github.com/voidbrain/Blueprints/pull/151) opened by NERV from coding/f-003-t02-35301cd4; [PR #156](https://github.com/voidbrain/Blueprints/pull/156) the drill is F-003-T03's alone |
+| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Owner: turn on iCloud Drive on this Mac if needed, then load the nightly copy | — | 0 h | 0 h agent + 0.25 h owner | Planned | [B-003-T01](#b-003-t01) | [F-003-T03](#f-003-t03) | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded |
+| 🟢 Small | <a id="f-003-t03"></a>F-003-T03 — Owner: run the restore drill from the off-host copy | — | 0 h | 0 h agent + 0.5 h owner | Planned | [F-003-T02](#f-003-t02), [F-003-T05](#f-003-t05) | — | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #156](https://github.com/voidbrain/Blueprints/pull/156) takes the drill over whole |
+| 🟢 Small | **Total** | 3.75 h (3 of 6 steps) | 0 h (0 of 6 steps recorded) | 0.75 h owner | 3 of 6 completed | | | | | |
+
+<details><summary>Done steps (3)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-003-t01"></a>F-003-T01 — Files by SHA-256, never overwritten; upload and unlink write tools gated by approval; purge only on an owner card | 2 h | 0 h | Completed | [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job |
+| — | <a id="f-003-t04"></a>F-003-T04 — Write the launchd job for the nightly copy to iCloud Drive (NERV-backups/blueprints), not loaded | 0.25 h | 0 h | Completed | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #42](https://github.com/voidbrain/Blueprints/pull/42) implemented: job written and linted, not loaded; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main |
+| — | <a id="f-003-t06"></a>F-003-T06 — MCP write tools for upload, unlink, purge and revise&#95;model, each with an approval card | — | 0 h | Completed | [PR #67](https://github.com/voidbrain/Blueprints/pull/67) implemented, branch queue/qa2-1216; design review before landing; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-003.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-003-T01: [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job · F-003-T02: [PR #24](https://github.com/voidbrain/Blueprints/pull/24); [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22; [PR #151](https://github.com/voidbrain/Blueprints/pull/151) opened by NERV from coding/f-003-t02-35301cd4; [PR #156](https://github.com/voidbrain/Blueprints/pull/156) the drill is F-003-T03's alone · F-003-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #156](https://github.com/voidbrain/Blueprints/pull/156) takes the drill over whole · F-003-T04: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #42](https://github.com/voidbrain/Blueprints/pull/42) implemented: job written and linted, not loaded; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-003-T05: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded · F-003-T06: [PR #67](https://github.com/voidbrain/Blueprints/pull/67) implemented, branch queue/qa2-1216; design review before landing; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
 ### <a id="f-008"></a>[✨ F-008](#top)
 
 **Milled parts: carbon plates cut on the Cubiko CNC**
@@ -461,59 +514,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-28 |
 | Verification | Pending |
 | Reviewed | 2026-12-28 |
-
-</details>
-
----
-
-### <a id="f-003"></a>[✨ F-003](#top)
-
-**The files folder: files by SHA-256, never overwritten, gated writes and a nightly checked copy**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h agent + 0.75 h owner | [B-003-T01](#b-003-t01) | — | 🤖 | ⏳ 🧑‍🔧 | — |
-
-💻 **→** Next: F-003-T02 — Nightly copy to the off-host folders, checked by hash; restore drill (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Part files (STL, 3MF, STEP, GLB, PDFs, photos) need a home outside Git that never loses or silently replaces a file, and a backup the owner can restore. |
-| **Reproduce** | No files folder, write tool or backup exists. |
-| **Check** | Files are stored as `<sha256>.<ext>` and never overwritten; upload and unlink write tools are gated by approval; a purge happens only on an owner card; a nightly copy goes to the off-host folder, checked by hash, and a restore drill passes. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-003-t02"></a>F-003-T02 — Nightly copy to the off-host folders, checked by hash; restore drill | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-003-T03](#f-003-t03) | designs-and-mcp | 🤖 | [PR #24](https://github.com/voidbrain/Blueprints/pull/24); [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22; [PR #151](https://github.com/voidbrain/Blueprints/pull/151) opened by NERV from coding/f-003-t02-35301cd4 |
-| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Owner: turn on iCloud Drive on this Mac if needed, then load the nightly copy | — | 0 h | 0 h agent + 0.25 h owner | Planned | [B-003-T01](#b-003-t01) | [F-003-T03](#f-003-t03) | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded |
-| 🟢 Small | <a id="f-003-t03"></a>F-003-T03 — Owner: run the restore drill from the off-host copy | — | 0 h | 0 h agent + 0.5 h owner | Planned | [F-003-T02](#f-003-t02), [F-003-T05](#f-003-t05) | — | designs-and-mcp | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
-| 🟡 Medium | **Total** | 3.75 h (3 of 6 steps) | 0 h (0 of 6 steps recorded) | 1.5 h agent + 0.75 h owner | 3 of 6 completed | | | | | |
-
-<details><summary>Done steps (3)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-003-t01"></a>F-003-T01 — Files by SHA-256, never overwritten; upload and unlink write tools gated by approval; purge only on an owner card | 2 h | 0 h | Completed | [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job |
-| — | <a id="f-003-t04"></a>F-003-T04 — Write the launchd job for the nightly copy to iCloud Drive (NERV-backups/blueprints), not loaded | 0.25 h | 0 h | Completed | [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #42](https://github.com/voidbrain/Blueprints/pull/42) implemented: job written and linted, not loaded; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main |
-| — | <a id="f-003-t06"></a>F-003-T06 — MCP write tools for upload, unlink, purge and revise&#95;model, each with an approval card | — | 0 h | Completed | [PR #67](https://github.com/voidbrain/Blueprints/pull/67) implemented, branch queue/qa2-1216; design review before landing; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-003.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-003-T01: [PR #22](https://github.com/voidbrain/Blueprints/pull/22) implemented; started by a NERV API job · F-003-T02: [PR #24](https://github.com/voidbrain/Blueprints/pull/24); [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22; [PR #151](https://github.com/voidbrain/Blueprints/pull/151) opened by NERV from coding/f-003-t02-35301cd4 · F-003-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-003-T04: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #42](https://github.com/voidbrain/Blueprints/pull/42) implemented: job written and linted, not loaded; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16; [PR #79](https://github.com/voidbrain/Blueprints/pull/79) closing sweep 2026-12-21; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-003-T05: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded · F-003-T06: [PR #67](https://github.com/voidbrain/Blueprints/pull/67) implemented, branch queue/qa2-1216; design review before landing; [PR #69](https://github.com/voidbrain/Blueprints/pull/69) closing sweep 2026-12-16. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
 
 </details>
 

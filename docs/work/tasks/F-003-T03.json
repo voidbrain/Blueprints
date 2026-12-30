@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
-    "Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's part of F-003-T02: run the restore drill from the off-host copy"
+    "Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's part of F-003-T02: run the restore drill from the off-host copy",
+    "The owner runs one restore drill from the off-host copy into an empty folder and confirms that the files come back (README, \"The nightly copy and the restore drill\"); until then nobody has shown that the real copy can be restored. Moved here whole from F-003-T02 on 2026-12-30"
   ],
   "dependsOn": [
     "F-003-T02",
@@ -50,6 +51,10 @@
     {
       "pr": 4,
       "note": "split"
+    },
+    {
+      "pr": 156,
+      "note": "takes the drill over whole"
     }
   ],
   "relates": [

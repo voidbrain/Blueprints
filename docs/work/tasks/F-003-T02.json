@@ -2,19 +2,20 @@
   "version": 1,
   "id": "F-003-T02",
   "parent": "F-003",
-  "title": "Nightly copy to the off-host folders, checked by hash; restore drill",
+  "title": "Nightly copy to the off-host folders and the restore from it, checked by hash",
   "goal": "A lost Mac does not lose the part files",
   "status": "implemented",
   "acceptance": [
     "Owner 2026-12-10 in chat: \"blueprints all yes\" (every recommendation Q0 to Q8 of coordinator docs/ideas/blueprints.md, \"Evaluation (F-027-T05, 2026-12-10)\")",
     "A nightly copy of the files folder to the off-host folder chosen for FPVBuddy (fpvbuddy:F-016-T02, Q1b)",
     "Every copied file checked against its hash",
-    "The owner runs one restore drill and confirms it",
+    "The restore command brings the files back, each checked by its hash; the owner's drill on the real copy is F-003-T03 (split 2026-12-10)",
     "2026-12-14, kept implemented (closing sweep): acceptance names an owner, visual, device or live check: the owner runs",
     "2026-12-21, kept implemented (closing sweep): the owner restore drill (F-003-T03) is still open",
     "2026-12-22, kept implemented (closing sweep): the copy and restore commands are on main (#24); missing: the owner's restore drill (F-003-T03), after the nightly job is loaded (F-003-T05)",
     "2026-12-26, read on main: the step stays open. Left: The owner runs one restore drill from the off-host copy and confirms the files come back (F-003-T03; the nightly job F-003-T05 must run first).",
-    "2026-12-30, read on main by a reader who did not build it, kept implemented: the copy and the check of each file by its hash are in src/backup.ts (test/backup.test.ts, run today on temporary folders only). No nightly copy runs on the Mac yet: its job file is not there (B-003-T01, an agent's), then the owner loads it (F-003-T05) and runs the restore drill (F-003-T03)"
+    "2026-12-30, read on main by a reader who did not build it, kept implemented: the copy and the check of each file by its hash are in src/backup.ts (test/backup.test.ts, run today on temporary folders only). No nightly copy runs on the Mac yet: its job file is not there (B-003-T01, an agent's), then the owner loads it (F-003-T05) and runs the restore drill (F-003-T03)",
+    "2026-12-30, the owner's drill is out of this step's acceptance: this step waited for F-003-T03, and F-003-T03 rightly waits for this one, for a drill needs the copy. The split of 2026-12-10 had moved the drill and its half hour there and had missed this line. The rest is on main: src/backup.ts copies and restores, each file checked (test/backup.test.ts, a lost folder brought back included). The job on the Mac is B-003-T01 and F-003-T05. Nothing is left to check."
   ],
   "dependsOn": [
     "F-003-T01"
@@ -41,10 +42,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent + 0.5 h owner",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-10 in the F-027-T05 evaluation; not a measurement. Split 2026-12-10 (owner \"ok\" to one actor per step): the owner's 0.5 h moved to F-003-T03.",
-    "reviewed": "2026-12-10",
-    "agentHours": 1.5,
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5,
     "ownerHours": 0
@@ -68,6 +69,10 @@
     {
       "pr": 151,
       "note": "opened by NERV from coding/f-003-t02-35301cd4"
+    },
+    {
+      "pr": 156,
+      "note": "the drill is F-003-T03's alone"
     }
   ]
 }
