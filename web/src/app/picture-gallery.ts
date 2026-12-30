@@ -43,9 +43,6 @@ const SWIPE_RATIO = 1.5;
     </bx-dialog>
   `,
   styles: `
-    .page-large {
-      --bx-dialog-width: 72rem;
-    }
     .gallery-figure {
       display: grid;
       gap: var(--bx-space-2);
