@@ -1,30 +1,39 @@
 {
   "version": 1,
-  "open": 9,
+  "open": 0,
   "rules": {
     "56863265": {
       "rule": "This repository is public: the owner's blueprints, parts lists, wiring, notes an",
-      "by": "open",
-      "step": "F-033-T03",
-      "note": "Harness: ship NERV tools/check-device-details.mjs to every project and extend it (coordinates, Wi-Fi names, tailnet names, photo files); the same file check as cdf94aae; likeness to the owner’s data needs review"
+      "by": "check",
+      "check": "test/repo-rules.test.ts",
+      "proof": "test/repo-rules.test.ts",
+      "note": "Survey 2026-12-29: refuses a tracked blueprint, BOM, wiring or part file and any STL, 3MF, STEP, GLB, PDF or photo outside test/ and examples/. Likeness of invented data to the owner's is for the design reviewer; the harness's tools/check-device-details.mjs (coordinates, Wi-Fi and tailnet names) is not here yet."
+    },
+    "77459030": {
+      "rule": "Verify: `npm run build:web && npm run test:web && npm run test:axe`.",
+      "by": "text",
+      "why": "It names the commands; CI runs them"
     },
     "cdf94aae": {
       "rule": "This repository holds the **code only**: the folder format, its schemas and vali",
-      "by": "open",
-      "step": "F-033-T03",
-      "note": "Harness: ship NERV tools/check-device-details.mjs to every project and extend it (coordinates, Wi-Fi names, tailnet names, photo files); refuse blueprint.json, bom.json, wiring.json, STL, 3MF, STEP, GLB and PDF outside test and examples"
+      "by": "check",
+      "check": "test/repo-rules.test.ts",
+      "proof": "test/repo-rules.test.ts",
+      "note": "Survey 2026-12-29: the same file check as 56863265."
     },
     "a158332c": {
       "rule": "`src/` is plain TypeScript run by Node 24 directly (`erasableSyntaxOnly`: no enu",
-      "by": "open",
-      "step": "F-033-T03",
-      "note": "checked by npm run typecheck with erasableSyntaxOnly (ci.yml check); its proof is not named"
+      "by": "check",
+      "check": "test/repo-rules.test.ts",
+      "proof": "test/repo-rules.test.ts",
+      "note": "Survey 2026-12-29: npm run typecheck (tsconfig erasableSyntaxOnly) refuses it in CI; the test names the proof: tsconfig keeps the setting, and src/ has no enum, namespace or parameter property."
     },
     "ce9b768f": {
       "rule": "A blueprint stores the drawing, never a build's state: a damaged part is a crash",
-      "by": "open",
-      "step": "F-033-T03",
-      "note": "a schema test that lists the allowed fields"
+      "by": "check",
+      "check": "test/repo-rules.test.ts",
+      "proof": "test/repo-rules.test.ts",
+      "note": "Survey 2026-12-29: every schema refuses an unknown field; the test shows it refuses the fields of a build's state (damaged, crashed, condition, build)."
     },
     "54e91d19": {
       "rule": "A file is never overwritten: a new upload is a new hash and a new part revision;",
@@ -34,27 +43,29 @@
     },
     "3989d85a": {
       "rule": "**Bricks first** for every UI part (drop zone, 3D viewer, pads and wires); a blu",
-      "by": "open",
-      "step": "F-033-T03",
-      "note": "NERV PR 3020 tools/ui-own.mjs (deny by default: any hand-built part, look or copied piece), moved to the Harness and required in every Angular project; conventions.uiRoles set in Blueprints"
+      "by": "check",
+      "check": "check:conventions",
+      "proof": "test/repo-rules.test.ts"
     },
     "8aef253c": {
       "rule": "**A format change** (a field of `blueprint.json`, `bom.json`, a part or a file r",
-      "by": "open",
-      "step": "F-033-T03",
-      "note": "Harness: a \"together\" list in .harness.json (when path A changes, path B must change in the same PR), read against the merge base; src schema files with test/schemas.test.ts and the format document"
+      "by": "check",
+      "check": "test/repo-rules.test.ts",
+      "proof": "test/repo-rules.test.ts",
+      "note": "Survey 2026-12-29: every field a schema accepts must be named in README.md, The folder format; its schema tests (test/schemas.test.ts) stay the proof of valid and invalid data."
     },
     "ed21363f": {
       "rule": "**An MCP tool**: a validated input and output, a test across the tool and the st",
-      "by": "open",
-      "step": "F-033-T03",
-      "note": "a test that walks tools/list: each name stands in README and in a test, each write tool is marked destructive"
+      "by": "check",
+      "check": "test/repo-rules.test.ts",
+      "proof": "test/repo-rules.test.ts",
+      "note": "Survey 2026-12-29: walks the server's tool list: each name has a README line and a test, a closed input, and a write tool is marked destructive."
     },
     "7085c75e": {
       "rule": "**A UI part Blueprints lacks**: a record in 🧱 Bricks first (Bricks first); the ",
-      "by": "open",
-      "step": "F-033-T03",
-      "note": "as the Clay rule: check that repo:STEP exists"
+      "by": "check",
+      "check": "check:conventions",
+      "proof": "test/repo-rules.test.ts"
     },
     "667a1f1c": {
       "rule": "**A UI component or view**: first search the solution's shared UI library, 🧱 Br",
@@ -64,10 +75,79 @@
       "like": "31e3ebe1"
     },
     "aa4dd149": {
-      "rule": "`docs/BACKLOG.md` is generated: edit the record and step sources in `docs/work/`",
-      "by": "open",
-      "step": "F-033-T03",
-      "note": "checked by npm run check:work; its proof is not named"
+      "rule": "`docs/BACKLOG.md` is generated: edit the record and step sources in `docs/work/",
+      "by": "check",
+      "check": "test/repo-rules.test.ts",
+      "proof": "test/repo-rules.test.ts",
+      "note": "Survey 2026-12-29: npm run check:work rebuilds the ledger from the sources; the test refuses a tracked docs/BACKLOG.md."
+    },
+    "d965f728": {
+      "rule": "Code: `src/` (plain TypeScript run by Node 24, no build step), tests in `test/*.",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "d5fad18d": {
+      "rule": "The format follows the evaluation's worked example (coordinator `docs/ideas/blue",
+      "by": "check",
+      "check": "test/schemas.test.ts",
+      "proof": "test/schemas.test.ts"
+    },
+    "421dcadb": {
+      "rule": "A version is frozen once a build in 🚁 FPVBuddy points at it; a change makes a n",
+      "by": "check",
+      "check": "test/validate.test.ts",
+      "proof": "test/validate.test.ts"
+    },
+    "288e7529": {
+      "rule": "Tests and examples use invented data only, marked as invented; never the owner's",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "a891b3f5": {
+      "rule": "Verify: `npm test`, `npm run typecheck`, `npm run coverage`.",
+      "by": "text",
+      "why": "It names the commands; CI runs them"
+    },
+    "785fba79": {
+      "rule": "Code: `src/mcp.ts` (server and read tools), `src/mcp-writes.ts` (write tools). E",
+      "by": "judgement",
+      "who": "the independent reviewer of the pull request"
+    },
+    "45da6062": {
+      "rule": "Verify: `npm test`, `npm run check:gauntlet`.",
+      "by": "text",
+      "why": "It names the commands; CI runs them"
+    },
+    "7c1ec8a3": {
+      "rule": "Code: `web/` ([Angular rules](angular.md)), `src/page-server.ts` (the page's ser",
+      "by": "text",
+      "why": "It says where the code is"
+    },
+    "bdc62edf": {
+      "rule": "Code: `tools/` (copied harness tools, byte-identical with the template: never ed",
+      "by": "text",
+      "why": "It says where the code is; the harness has the rule about a copied file, and check:rules refuses a changed one"
+    },
+    "ea3cc5d3": {
+      "rule": "Verify: `npm run check:fast`, `npm run check:freshness`.",
+      "by": "text",
+      "why": "It names the commands; CI runs them"
+    },
+    "d55a38e7": {
+      "rule": "Branch protection on `main` (owner setting): a PR is required and the `check` jo",
+      "by": "text",
+      "why": "The harness says it as \"Never: merge with a failing or pending check\", and check:switches refuses a main without its required check"
+    },
+    "cf172126": {
+      "rule": "A **blueprint** is a versioned design (a parts list, part files by revision, pri",
+      "by": "text",
+      "why": "It says what a blueprint is, and where a build of it lives"
+    }
+  },
+  "procedures": {
+    "96511258": {
+      "by": "text",
+      "why": "says where the rules stand"
     }
   }
 }

@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-025",
-  "kind": "bug",
-  "title": "A purge deletes a file that a part began to use while the card waited",
-  "priority": "P3",
-  "opened": "2026-12-27",
-  "reviewed": "2026-12-27"
-}
