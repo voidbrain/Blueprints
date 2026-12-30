@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 26.25 h agent + 4.25 h owner across 35 open steps of 12 features and 1 other record. Generated from the task files.
+**Remaining effort:** 33.25 h agent + 4.5 h owner across 38 open steps of 13 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -345,6 +345,49 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-24 |
 | Verification | Pending |
 | Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
+### <a id="f-034"></a>[✨ F-034](#top)
+
+**Legged balancer v1: a two-wheeler with legs, drawn here, with what a simulation needs**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🔴 Large | 7 h agent + 0.25 h owner | — | — | 🤖 | — | ⏳ 🤔 |
+
+💻 **→** Next: F-034-T01 — What a simulation needs, in the format, and the read tool sim&#95;inputs (Planned).
+
+| | |
+|---|---|
+| **Issue** | 👺 J. F. Sebastian Army simulates this robot first (owner, 2026-12-30, from two pictures: "b. skip a"). No design of it exists, and a blueprint cannot say what a simulation has to know: what a part weighs, where it sits, which joints move, how far and how hard. |
+| **Reproduce** | Look for a robot with joints in Blueprints, or ask a tool for the mass and the joints of any design: there is none. |
+| **Check** | "Legged balancer v1" validates: a body and, on each side, a hip joint, a knee joint and a driven wheel; sim_inputs gives its masses, inertias, mount positions, joints and limits, each with its source or the word estimate; every part is drawn by ourselves. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-034-t01"></a>F-034-T01 — What a simulation needs, in the format, and the read tool sim&#95;inputs | — | 0 h | 3 h | Planned | — | [F-034-T02](#f-034-t02) | designs-and-mcp | 🤖 | [PR #153](https://github.com/voidbrain/Blueprints/pull/153) recorded |
+| 🟡 Medium | <a id="f-034-t02"></a>F-034-T02 — The draft design: body, legs, wheels and parts list, drawn as code | — | 0 h | 4 h | Planned | [F-034-T01](#f-034-t01) | [F-034-T03](#f-034-t03) | cad-and-analysis | ⏳ 🤖 | [PR #153](https://github.com/voidbrain/Blueprints/pull/153) recorded |
+| 🟢 Small | <a id="f-034-t03"></a>F-034-T03 — Owner: the motors and the look of the robot | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-034-T02](#f-034-t02) | — | cad-and-analysis | ⏳ 🤔 | [PR #153](https://github.com/voidbrain/Blueprints/pull/153) recorded |
+| 🔴 Large | **Total** | — | 0 h (0 of 3 steps recorded) | 7 h agent + 0.25 h owner | 0 of 3 completed | | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-034.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-034-T01: [PR #153](https://github.com/voidbrain/Blueprints/pull/153) recorded · F-034-T02: [PR #153](https://github.com/voidbrain/Blueprints/pull/153) recorded · F-034-T03: [PR #153](https://github.com/voidbrain/Blueprints/pull/153) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-30 |
+| Verification | Pending |
+| Reviewed | 2026-12-30 |
 
 </details>
 
