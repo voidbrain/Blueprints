@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-034-T02",
+  "parent": "F-034",
+  "title": "The draft design: body, legs, wheels and parts list, drawn as code",
+  "goal": "A robot that can be simulated before anything is bought",
+  "status": "planned",
+  "acceptance": [
+    "The version v0.1 validates in the private data folder; its printed parts are code CAD of our own, nothing is copied from Printables 1533590, whose page names no licence",
+    "Every size, mass, motor and limit is a source or says estimate; sizes in the picture shown to the owner (wheel 80 mm, body 96 x 84 x 58 mm) were invented and are chosen again here",
+    "sim_inputs on it gives six driven joints, an inertial sensor in the body and distance sensors"
+  ],
+  "dependsOn": [
+    "F-034-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "4 h agent",
+    "basis": "An estimate of 2026-12-30 at agent speed, not a measurement: about eight printed parts as code CAD, the parts list with its sources, and the joints.",
+    "reviewed": "2026-12-30",
+    "agentHours": 4
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 153,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "cad-and-analysis"
+  ]
+}
