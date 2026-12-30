@@ -2,7 +2,6 @@
 // overwritten; upload and unlink are write tools that run only after an approval; bytes are removed
 // only by a purge the owner approves on a card that lists what still refers to the file.
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import {
   existsSync,
   lstatSync,
@@ -17,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { writeAtomic } from './atomic.ts';
+import { HEX64, sha256Of, SLUG } from './patterns.ts';
 import { parsePart, type Part, type PartFile } from './schemas.ts';
 
 // What the owner sees before a write runs. `refers` lists what still points at the file (a purge card).
@@ -34,17 +34,11 @@ export type Store = {
 };
 
 const EXT = /^[a-z0-9]{1,10}$/;
-const HEX = /^[0-9a-f]{64}$/;
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function partFile(store: Store, id: string): string {
   // The id is checked before it becomes a path: no `..`, no separator.
   if (!SLUG.test(id)) throw new Error(`not a part id: "${id}"`);
   return join(store.dataRoot, 'parts', id, 'part.json');
-}
-
-function sha256Of(bytes: Buffer): string {
-  return `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 }
 
 function readPart(store: Store, id: string): Part {
@@ -76,7 +70,7 @@ export function extOf(name: string): string {
 
 function hexOf(sha256: string): string {
   const hex = sha256.startsWith('sha256:') ? sha256.slice(7) : '';
-  if (!HEX.test(hex)) throw new Error(`not a sha256: ${sha256}`);
+  if (!HEX64.test(hex)) throw new Error(`not a sha256: ${sha256}`);
   return hex;
 }
 

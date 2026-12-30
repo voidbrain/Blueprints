@@ -2,6 +2,7 @@
 // and returns the typed value or the list of problems, each prefixed with its JSON path.
 
 import { isBoughtCategory, isDay, type BoughtCategory, type Price } from './costs.ts';
+import { SHA256, SLUG, VERSION_ID } from './patterns.ts';
 import { isHttpLink, PART_REF } from './refs.ts';
 
 export type Problems = string[];
@@ -108,9 +109,6 @@ export type AeroInputs = {
   assumptions?: string;
 };
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-// The designer's version id (`5.1`); its folder is `v<id>` (`v5.1`), as the evaluation's worked example shows.
-const VERSION_ID = /^\d+(?:\.\d+)*$/;
 // A part's nickname: one lowercase word (F-025-T01).
 const ALIAS = /^\p{Ll}{1,20}$/u;
 // A file's plain name: no folder, no `..`.
@@ -118,7 +116,6 @@ const FILE_NAME = /^(?!\.\.?$)[^/\\]+$/;
 const IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpe?g|webp)$/;
 const CAN_DO_WITHOUT: unknown[] = ['pictures', 'models', 'wiring', 'prices'];
 const CURRENCY = /^[A-Z]{3}$/;
-const SHA256 = /^sha256:[0-9a-f]{64}$/;
 // A milled part's cut file is a DXF or an SVG.
 const CUT_FILE_NAME = /^(?!\.\.?$)[^/\\]+\.(?:dxf|svg)$/i;
 // A model source is a Python file; a parameter is named as a Python variable is.

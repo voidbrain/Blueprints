@@ -3,12 +3,12 @@
 //   blueprints/<id>/<version>/version.json and bom.json (wiring.json, layout.json, aero/ and images/ optional)
 //   parts/<id>/part.json            (one library for every blueprint)
 //   machines/<id>/machine.json, tools/<id>/tool.json, workflows/<id>/workflow.json   (milling profiles)
-import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { checkAero } from './aero.ts';
 import { evaluationOf } from './evaluation.ts';
+import { sha256Of } from './patterns.ts';
 import { picturesOf } from './pictures.ts';
 
 import {
@@ -63,9 +63,7 @@ function load<T>(
   return { value: result.value, bytes };
 }
 
-export function sha256Of(bytes: Buffer): string {
-  return `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
-}
+export { sha256Of };
 
 // Why a printed row's reference is not a printed part of the library, or undefined.
 export function printedPartProblem(ref: string, parts: Map<string, Part>): string | undefined {
