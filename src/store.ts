@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { costOf, inFpvBuddy, type Cost, type Price } from './costs.ts';
 import { evaluationOf } from './evaluation.ts';
 import { extOf } from './files.ts';
+import { SLUG, VERSION_ID } from './patterns.ts';
 import {
   parseBlueprint,
   parseBom,
@@ -21,8 +22,7 @@ import { aliasClashes } from './validate.ts';
 
 export class ToolError extends Error {}
 
-export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const VERSION_ID = /^\d+(?:\.\d+)*$/;
+export { SLUG, VERSION_ID };
 const POSITION = /^m[1-4]$/;
 
 export type PartInfo = {
