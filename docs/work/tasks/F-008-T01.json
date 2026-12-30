@@ -11,7 +11,8 @@
     "2026-12-16, kept implemented (closing sweep): its acceptance still spans F-008-T02 (the owner OKs each file moved) and F-008-T03",
     "2026-12-21, kept implemented (closing sweep): its acceptance still spans F-008-T02 (planned: the owner OKs each file moved)",
     "2026-12-22, kept implemented (closing sweep): its acceptance still spans F-008-T02 (planned: the owner OKs each file moved); F-008-T03 is closed",
-    "2026-12-26, read on main: the step stays open. Left: The owner says yes or no to each file from ~/Projects/cnc to be moved into blueprints-data (F-008-T02, planned)."
+    "2026-12-26, read on main: the step stays open. Left: The owner says yes or no to each file from ~/Projects/cnc to be moved into blueprints-data (F-008-T02, planned).",
+    "2026-12-30, read on main by a reader who did not build it: a part says printed or milled, a milled revision names its DXF or SVG cut file by hash, and the machine, tool and workflow profiles are read from the data folder and checked (src/schemas.ts, src/files.ts, src/validate.ts; test/schemas.test.ts, test/files.test.ts, test/validate.test.ts). blueprints-data holds no profile yet: F-008-T02 enters them with the owner's yes for each file, and that is not kept open twice here. The DXF export is F-008-T03, closed. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,10 +30,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-10",
-    "agentHours": 2
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -51,6 +52,10 @@
     {
       "pr": 97,
       "note": "closing sweep 2026-12-22"
+    },
+    {
+      "pr": 150,
+      "note": "opened by NERV from coding/f-008-t01-2ccd0305"
     }
   ],
   "areas": [
