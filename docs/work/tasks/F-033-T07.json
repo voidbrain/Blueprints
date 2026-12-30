@@ -19,10 +19,11 @@
   "id": "F-033-T07",
   "title": "Archive the finished records",
   "goal": "B-014 to B-017 and F-031 are gone from the open list",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "B-014 to B-017 and F-031 are gone from the open list.",
-    "Finding closed-records of docs/audits/2026-12-27-full.md."
+    "Finding closed-records of docs/audits/2026-12-27-full.md.",
+    "2026-12-30, done by #155: B-014 to B-017 and F-031 are in docs/archive/backlog-2026.md and out of docs/work/records, each with its evidence; read on main. #148 did the same and is not needed. Nothing is left to check."
   ],
   "resources": [
     ".harness.json",
@@ -33,9 +34,15 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-29. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 0.25
-  }
+    "reviewed": "2026-12-30",
+    "agentHours": 0
+  },
+  "prs": [
+    {
+      "pr": 155,
+      "note": "built"
+    }
+  ]
 }
