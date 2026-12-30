@@ -11,8 +11,8 @@ const plist = /```xml\n([\s\S]*?)```/.exec(section)?.[1] ?? '';
 
 test('the README names the iCloud off-host folder and the steps that install the job', () => {
   assert.match(section, /Library\/Mobile Documents\/com~apple~CloudDocs\/NERV-backups\/blueprints\//);
-  assert.match(section, /F-003-T04/);
-  assert.match(section, /F-003-T05/);
+  assert.match(section, /not installed yet\. First an agent writes/);
+  assert.match(section, /The owner then turns on iCloud Drive/);
 });
 
 test('the README launchd job runs the backup command nightly and is well-formed', () => {

@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.0.1",
+  "version": "18.3.0",
   "stacks": [
     "core",
     "angular"
@@ -103,7 +103,16 @@
     "tools/shell-words.mjs": "core/tools/shell-words.mjs",
     "docs/agents/angular-checks.md": "angular/docs/agents/angular-checks.md",
     "tools/procedures.mjs": "core/tools/procedures.mjs",
-    "tools/heavy.mjs": "core/tools/heavy.mjs"
+    "tools/heavy.mjs": "core/tools/heavy.mjs",
+    "tools/due.mjs": "core/tools/due.mjs",
+    "tools/own-notes.mjs": "core/tools/own-notes.mjs",
+    "tools/landing-service.mjs": "core/tools/landing-service.mjs",
+    "tools/check-instructions.mjs": "core/tools/check-instructions.mjs",
+    "tools/instruction-pages.mjs": "core/tools/instruction-pages.mjs",
+    "tools/instruction-records.mjs": "core/tools/instruction-records.mjs",
+    "tools/behaviour-fixtures.mjs": "core/tools/behaviour-fixtures.mjs",
+    "tools/library-styles.mjs": "angular/tools/library-styles.mjs",
+    "tools/instruction-angular.mjs": "angular/tools/instruction-angular.mjs"
   },
   "forked": {},
   "freshness": {
@@ -335,10 +344,11 @@
       ]
     ],
     "uiReconciled": {
-      "version": "18.0.1",
-      "total": 11,
-      "previous": 12
-    }
+      "version": "18.3.0",
+      "total": 9,
+      "previous": 11
+    },
+    "uiTokenMap": "web/src/styles.css"
   },
   "mainWorkflows": [
     "backlog-views.yml",

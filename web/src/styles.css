@@ -3,3 +3,12 @@
 body {
   margin: 0;
 }
+
+/* The sizes Blueprints gives to Bricks' parts, in one place (conventions.uiTokenMap in .harness.json). */
+.page-large {
+  --bx-dialog-width: 72rem;
+}
+/* As large as the approved drawing; the card's own height is for a board that is edited. */
+bx-board-card {
+  --bx-board-height: min(34rem, 110vw);
+}
