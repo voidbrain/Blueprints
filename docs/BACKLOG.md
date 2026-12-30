@@ -154,7 +154,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h owner | — | — | — | 🧑‍🔧 | — |
 
-🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal) F-028-T02 — 🧑 Owner: install the page on the Mac and open it on its new address (Planned).
+🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal) F-028-T02 — Owner: register Blueprints with one command in Terminal and press Open in Apps, 5 minutes (Planned).
 
 | | |
 |---|---|
@@ -166,7 +166,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-028-t02"></a>F-028-T02 — 🧑 Owner: install the page on the Mac and open it on its new address | — | 0 h | 0 h agent + 0.25 h owner | Planned | app | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal) | [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30 |
+| 🟢 Small | <a id="f-028-t02"></a>F-028-T02 — Owner: register Blueprints with one command in Terminal and press Open in Apps, 5 minutes | — | 0 h | 0 h agent + 0.25 h owner | Planned | app | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal) | [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30; [PR #161](https://github.com/voidbrain/Blueprints/pull/161) what is left for the owner |
 | 🟢 Small | **Total** | 2.25 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.25 h owner | 2 of 3 completed | | | |
 
 <details><summary>Done steps (2)</summary>
@@ -185,7 +185,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-028-T01: [PR #103](https://github.com/voidbrain/Blueprints/pull/103) recorded; [PR #105](https://github.com/voidbrain/Blueprints/pull/105) the installed page; [PR #112](https://github.com/voidbrain/Blueprints/pull/112) closing sweep 2026-12-23 · F-028-T02: [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30 · F-028-T03: [PR #134](https://github.com/voidbrain/Blueprints/pull/134) implemented; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main. — |
+| PR / evidence | Steps: F-028-T01: [PR #103](https://github.com/voidbrain/Blueprints/pull/103) recorded; [PR #105](https://github.com/voidbrain/Blueprints/pull/105) the installed page; [PR #112](https://github.com/voidbrain/Blueprints/pull/112) closing sweep 2026-12-23 · F-028-T02: [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30; [PR #161](https://github.com/voidbrain/Blueprints/pull/161) what is left for the owner · F-028-T03: [PR #134](https://github.com/voidbrain/Blueprints/pull/134) implemented; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -676,7 +676,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h agent + 0.25 h owner | — | — | ⏳ | 🧑‍🔧 | — |
 
-🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-printer) F-001-T09 — Owner: hand over the folder of STLs printed for the AOS 5 v5.1 drones (Planned).
+🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-printer) F-001-T09 — Owner: say which folder holds the soft parts you print for the AOS 5 drones, 5 minutes (Planned).
 
 | | |
 |---|---|
@@ -688,7 +688,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-001-t09"></a>F-001-T09 — Owner: hand over the folder of STLs printed for the AOS 5 v5.1 drones | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-001-T10](#f-001-t10) | designs-and-mcp | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-printer) | [PR #32](https://github.com/voidbrain/Blueprints/pull/32) recorded; [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30 |
+| 🟢 Small | <a id="f-001-t09"></a>F-001-T09 — Owner: say which folder holds the soft parts you print for the AOS 5 drones, 5 minutes | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-001-T10](#f-001-t10) | designs-and-mcp | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-printer) | [PR #32](https://github.com/voidbrain/Blueprints/pull/32) recorded; [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30; [PR #161](https://github.com/voidbrain/Blueprints/pull/161) what is left for the owner |
 | 🟢 Small | <a id="f-001-t10"></a>F-001-T10 — Store the owner's STLs by hash as AOS 5 v5.1's printed TPU parts and link them to version 5.1 | 0.5 h | 0 h | 0.5 h | Planned | [F-001-T09](#f-001-t09) | — | designs-and-mcp | ⏳ 🤖 | [PR #32](https://github.com/voidbrain/Blueprints/pull/32) recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded |
 | 🟢 Small | **Total** | 5.5 h (6 of 10 steps) | 0 h (0 of 10 steps recorded) | 0.5 h agent + 0.25 h owner | 8 of 10 completed | | | | | |
 
@@ -714,7 +714,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-001-T02: [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan · F-001-T03: [PR #20](https://github.com/voidbrain/Blueprints/pull/20) implemented; awaiting CI; [PR #34](https://github.com/voidbrain/Blueprints/pull/34) closing sweep 2026-12-14 · F-001-T04: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded; [PR #36](https://github.com/voidbrain/Blueprints/pull/36) files may be empty; AOS 5 v5.1 BOM data in blueprints-data#5 · F-001-T05: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded · F-001-T06: [PR #7](https://github.com/voidbrain/Blueprints/pull/7) Harness reconcile to 13.1.1 · F-001-T07: [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded; [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded · F-001-T08: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded; [PR #89](https://github.com/voidbrain/Blueprints/pull/89) set ready; [PR #91](https://github.com/voidbrain/Blueprints/pull/91) implemented in blueprints-data, recorded; [PR #95](https://github.com/voidbrain/Blueprints/pull/95) closed, recorded · F-001-T09: [PR #32](https://github.com/voidbrain/Blueprints/pull/32) recorded; [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30 · F-001-T10: [PR #32](https://github.com/voidbrain/Blueprints/pull/32) recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded. — |
+| PR / evidence | Steps: F-001-T02: [PR #1](https://github.com/voidbrain/Blueprints/pull/1) Harness v12.9.2, Node 24 TypeScript scaffold and the plan · F-001-T03: [PR #20](https://github.com/voidbrain/Blueprints/pull/20) implemented; awaiting CI; [PR #34](https://github.com/voidbrain/Blueprints/pull/34) closing sweep 2026-12-14 · F-001-T04: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded; [PR #36](https://github.com/voidbrain/Blueprints/pull/36) files may be empty; AOS 5 v5.1 BOM data in blueprints-data#5 · F-001-T05: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded · F-001-T06: [PR #7](https://github.com/voidbrain/Blueprints/pull/7) Harness reconcile to 13.1.1 · F-001-T07: [PR #18](https://github.com/voidbrain/Blueprints/pull/18) recorded; [PR #25](https://github.com/voidbrain/Blueprints/pull/25) recorded · F-001-T08: [PR #30](https://github.com/voidbrain/Blueprints/pull/30) owner answers 2026-12-14 recorded; [PR #31](https://github.com/voidbrain/Blueprints/pull/31) owner answers 2026-12-14 recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded; [PR #89](https://github.com/voidbrain/Blueprints/pull/89) set ready; [PR #91](https://github.com/voidbrain/Blueprints/pull/91) implemented in blueprints-data, recorded; [PR #95](https://github.com/voidbrain/Blueprints/pull/95) closed, recorded · F-001-T09: [PR #32](https://github.com/voidbrain/Blueprints/pull/32) recorded; [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30; [PR #161](https://github.com/voidbrain/Blueprints/pull/161) what is left for the owner · F-001-T10: [PR #32](https://github.com/voidbrain/Blueprints/pull/32) recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
