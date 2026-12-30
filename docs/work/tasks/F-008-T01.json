@@ -11,7 +11,8 @@
     "2026-12-16, kept implemented (closing sweep): its acceptance still spans F-008-T02 (the owner OKs each file moved) and F-008-T03",
     "2026-12-21, kept implemented (closing sweep): its acceptance still spans F-008-T02 (planned: the owner OKs each file moved)",
     "2026-12-22, kept implemented (closing sweep): its acceptance still spans F-008-T02 (planned: the owner OKs each file moved); F-008-T03 is closed",
-    "2026-12-26, read on main: the step stays open. Left: The owner says yes or no to each file from ~/Projects/cnc to be moved into blueprints-data (F-008-T02, planned)."
+    "2026-12-26, read on main: the step stays open. Left: The owner says yes or no to each file from ~/Projects/cnc to be moved into blueprints-data (F-008-T02, planned).",
+    "2026-12-30, verified on main: this step's own items hold. `process` is 'printed' or 'milled' (src/schemas.ts:54, :429); a milled revision names its cut file (DXF or SVG) by hash (src/schemas.ts:458, :460; src/files.ts:126-148; test/files.test.ts:276); machine, tool and workflow profiles are validated data in blueprints-data (src/schemas.ts:83-96, :505-538; src/validate.ts:140-156; test/schemas.test.ts:320-337). The owner's yes or no per file is F-008-T02, its own step; the code-CAD export is F-008-T03, closed. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
