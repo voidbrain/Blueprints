@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-const STORED = /^([0-9a-f]{64})\.[a-z0-9]{1,10}$/;
+import { STORED } from './patterns.ts';
 
 export type CopyReport = {
   copied: string[]; // stored names written to the target

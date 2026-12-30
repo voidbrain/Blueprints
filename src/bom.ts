@@ -3,7 +3,8 @@
 // carries the text of the one inbox item for 𖣂 NERV to deliver (nerv:F-159-T07); Blueprints sends nothing itself.
 import type { Price } from './costs.ts';
 import { listSpares } from './spares.ts';
-import { checkInput, checkText, load, SLUG, ToolError, VERSION_ID } from './store.ts';
+import { SLUG, VERSION_ID } from './patterns.ts';
+import { checkInput, checkText, load, ToolError } from './store.ts';
 
 // `price` is what one piece costs, when the row says (F-031-T03).
 export type Missing = {

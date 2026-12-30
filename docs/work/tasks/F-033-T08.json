@@ -19,7 +19,7 @@
   "id": "F-033-T08",
   "title": "One definition of the shared patterns",
   "goal": "The id, version, hash and file name patterns and sha256Of stand once; every module imports them",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The id, version, hash and file name patterns and sha256Of stand once; every module imports them.",
     "Finding P1 of docs/audits/2026-12-27-full.md."

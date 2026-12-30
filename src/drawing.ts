@@ -4,7 +4,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { parseLayout, parseWiring, type Layout, type WireKind, type Wiring } from './schemas.ts';
-import { checkInput, checkText, pickVersion, readJson, SLUG, ToolError, VERSION_ID } from './store.ts';
+import { SLUG, VERSION_ID } from './patterns.ts';
+import { checkInput, checkText, pickVersion, readJson, ToolError } from './store.ts';
 
 type End = { part: string; label: string };
 type KnownKind = WireKind | 'unsure';

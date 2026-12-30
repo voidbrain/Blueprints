@@ -4,9 +4,9 @@
 // is started by that client over stdio, so a call that reaches it is an approved one. purge_file also takes the
 // `refers` list the owner's card showed and deletes nothing when the files.ts purge card lists other references.
 import { purgeFile, reviseModel, unlinkFile, uploadFile, type RunModel, type Store } from './files.ts';
-import { checkInput, checkText, MAX_FILE_BYTES, SLUG, ToolError } from './store.ts';
+import { SHA256, SLUG } from './patterns.ts';
+import { checkInput, checkText, MAX_FILE_BYTES, ToolError } from './store.ts';
 
-const SHA256 = /^sha256:[0-9a-f]{64}$/;
 // A flat pattern plus a length check: a repeated group overflows the regex stack on a file of a few MiB.
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 

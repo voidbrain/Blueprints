@@ -5,7 +5,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { parseWiring, type WiringPad, type WiringPart } from './schemas.ts';
-import { checkInput, checkText, pickVersion, readJson, SLUG, ToolError, VERSION_ID } from './store.ts';
+import { SLUG, VERSION_ID } from './patterns.ts';
+import { checkInput, checkText, pickVersion, readJson, ToolError } from './store.ts';
 
 type PadInfo = { part: string; pad: string; label: string; wireColor?: string; awg?: number };
 type ConnectorInfo = {

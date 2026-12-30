@@ -23,8 +23,9 @@ import type { BlueprintLink, PageData, PageModel, PagePicture, PageRow } from '.
 import { picturesOf } from './pictures.ts';
 import { isHttpLink, PART_REF } from './refs.ts';
 import { parseBlueprint, parseBom, parsePart, splitPartRef, type BomRow, type Part } from './schemas.ts';
-import { checkInput, checkText, isThere, load, pickVersion, readJson, SLUG, ToolError, VERSION_ID } from './store.ts';
-import { aliasClashes, printedPartProblem, sha256Of } from './validate.ts';
+import { SLUG, VERSION_ID, sha256Of } from './patterns.ts';
+import { checkInput, checkText, isThere, load, pickVersion, readJson, ToolError } from './store.ts';
+import { aliasClashes, printedPartProblem } from './validate.ts';
 
 export type { PageRow };
 

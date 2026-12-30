@@ -14,7 +14,8 @@ import { modelsOf, openStored } from './models.ts';
 import type { PageError } from './page-types.ts';
 import { listBlueprints, openPage, savePage, SavedError } from './page.ts';
 import { picturesOf } from './pictures.ts';
-import { load, SLUG, ToolError, VERSION_ID } from './store.ts';
+import { SLUG, VERSION_ID } from './patterns.ts';
+import { load, ToolError } from './store.ts';
 
 const HOST = /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 const MAX_BODY = 1024 * 1024;
