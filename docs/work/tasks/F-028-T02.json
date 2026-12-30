@@ -11,7 +11,8 @@
     "Expected, as the last two lines: `Blueprints 0.0.0+<7 characters> is installed and runs on http://127.0.0.1:4340` and `It serves /Users/<you>/Projects/NERV/blueprints-data in place`",
     "Then open http://127.0.0.1:4340. Expected: the list of your blueprints; one opens with its parts and notes as before",
     "To take it away again: `npm run app -- uninstall`. Expected: `Blueprints is removed; the data folder is as it was`",
-    "No service of this page runs on the Mac today (checked 2026-12-22), so nothing has to be stopped first; NERV on 4320 is not touched"
+    "No service of this page runs on the Mac today (checked 2026-12-22), so nothing has to be stopped first; NERV on 4320 is not touched",
+    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal; its result is recorded here from that one answer. The steps themselves: docs/work/records/F-028.md"
   ],
   "dependsOn": [
     "F-028-T01",
@@ -40,9 +41,14 @@
     "ownerKind": "procedure"
   },
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 158,
+      "note": "the owner's answers of 2026-12-30"
+    }
+  ],
   "areas": [
     "app"
   ],
-  "ownerLink": "docs/work/records/F-028.md"
+  "ownerLink": "https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal"
 }

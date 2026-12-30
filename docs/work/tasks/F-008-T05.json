@@ -8,7 +8,8 @@
   "acceptance": [
     "Owner 2026-12-14 in chat: \"i have a fusion project for a new 5\" my own drone but in requires cubiko cnc to cut carbon fiber. did some test but requires more work.\"",
     "The owner's own work for now: the frame is a Fusion 360 project, its carbon fibre plates are CNC-cut on the Genmitsu Cubiko; cutting tests were done and more work is needed",
-    "Done when the owner says the design is ready to share, in a Blueprints session: `F-008-T05: frame ready` and attaches its STEP and DXF exports (Fusion: File > Export > STEP; a plate sketch: right-click > Save as DXF)"
+    "Done when the owner says the design is ready to share, in a Blueprints session: `F-008-T05: frame ready` and attaches its STEP and DXF exports (Fusion: File > Export > STEP; a plate sketch: right-click > Save as DXF)",
+    "2026-12-30, not the owner's turn yet: it needs his own 5\" frame to be ready. Looked at again on 2027-03-31, or sooner when it is there"
   ],
   "dependsOn": [],
   "resources": [
@@ -38,6 +39,10 @@
     {
       "pr": 30,
       "note": "owner answers 2026-12-14 recorded"
+    },
+    {
+      "pr": 158,
+      "note": "the owner's answers of 2026-12-30"
     }
   ],
   "areas": [
@@ -50,5 +55,6 @@
       "why": "One actor per step: the owner designs and tests; the agent imports the exports."
     }
   ],
-  "ownerLink": "docs/work/records/F-008.md"
+  "ownerLink": "docs/work/records/F-008.md",
+  "notBefore": "2027-03-31"
 }
