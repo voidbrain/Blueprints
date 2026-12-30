@@ -42,6 +42,13 @@
     {
       "pr": 6,
       "note": "recorded"
+    },
+    {
+      "pr": 157,
+      "note": "records its met prerequisites"
     }
+  ],
+  "externalMet": [
+    "bricks:F-053-T02"
   ]
 }

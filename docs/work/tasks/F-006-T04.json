@@ -37,8 +37,16 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 157,
+      "note": "records its met prerequisites"
+    }
+  ],
   "areas": [
     "cad-and-analysis"
+  ],
+  "externalMet": [
+    "bricks:F-043-T02"
   ]
 }
