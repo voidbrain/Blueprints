@@ -55,5 +55,12 @@
   ],
   "externalMet": [
     "bricks:F-053-T02"
+  ],
+  "relates": [
+    {
+      "step": "clay:F-008-T03",
+      "kind": "overlaps",
+      "why": "The same page in the same theme: this step keeps it and takes over that the owner sees it; the Clay step closes."
+    }
   ]
 }
