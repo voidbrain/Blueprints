@@ -1047,7 +1047,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: read on main 2026-12-26 by a reader who did not build it: the rules match main and the branch protection.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: read on main 2026-12-26 by a reader who did not build it: the rules match main and the branch protection. No test: the fault was in the words of a page, which no test reads.
 
 | | |
 |---|---|
@@ -1058,7 +1058,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: read on main 2026-12-26 by a reader who did not build it: the rules match main and the branch protection. 2026-12-23: opened; first step B-014-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: read on main 2026-12-26 by a reader who did not build it: the rules match main and the branch protection. No test: the fault was in the words of a page, which no test reads. 2026-12-23: opened; first step B-014-T01.
 
 **Estimates:** No remaining effort.
 
@@ -1083,7 +1083,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test run removes the folders it makes, also when a test fails.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test run removes the folders it makes, also when a test fails. Test: test/temp-folder.test.ts.
 
 | | |
 |---|---|
@@ -1094,7 +1094,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test run removes the folders it makes, also when a test fails. 2026-12-23: opened; first step B-015-T01. Fixed the same day.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test run removes the folders it makes, also when a test fails. Test: test/temp-folder.test.ts. 2026-12-23: opened; first step B-015-T01. Fixed the same day.
 
 **Estimates:** No remaining effort.
 
@@ -1119,7 +1119,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test needs no caret and waits for each answer.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test needs no caret and waits for each answer. Test: web/e2e/axe.test.mjs.
 
 | | |
 |---|---|
@@ -1130,7 +1130,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test needs no caret and waits for each answer. 2026-12-23: opened and fixed in the test, B-016-T01. The dialog itself is Bricks' to fix.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test needs no caret and waits for each answer. Test: web/e2e/axe.test.mjs. 2026-12-23: opened and fixed in the test, B-016-T01. The dialog itself is Bricks' to fix.
 
 **Estimates:** No remaining effort.
 
@@ -1155,7 +1155,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #122 and #124 merged, read on main 2026-12-26 by a reader who did not build them: the page reads and saves the notes file; a missing or unreadable one is said.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #122 and #124 merged, read on main 2026-12-26 by a reader who did not build them: the page reads and saves the notes file; a missing or unreadable one is said. Test: test/page.test.ts.
 
 | | |
 |---|---|
@@ -1166,7 +1166,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #122 and #124 merged, read on main 2026-12-26 by a reader who did not build them: the page reads and saves the notes file; a missing or unreadable one is said. 2026-12-24: opened and fixed, B-017-T01. 2026-12-24: the review of #122 left two cases, B-017-T02: a missing notes file, and one that cannot be read. When nothing is written for a missing file, a save makes none, so the page goes on saying that it is missing.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #122 and #124 merged, read on main 2026-12-26 by a reader who did not build them: the page reads and saves the notes file; a missing or unreadable one is said. Test: test/page.test.ts. 2026-12-24: opened and fixed, B-017-T01. 2026-12-24: the review of #122 left two cases, B-017-T02: a missing notes file, and one that cannot be read. When nothing is written for a missing file, a save makes none, so the page goes on saying that it is missing.
 
 **Estimates:** No remaining effort.
 
@@ -1191,7 +1191,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, tests first: a write refuses a part whose id is not its folder.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, tests first: a write refuses a part whose id is not its folder. Test: test/files.test.ts.
 
 | | |
 |---|---|
@@ -1202,7 +1202,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, tests first: a write refuses a part whose id is not its folder. 2026-12-27: opened; first step B-022-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, tests first: a write refuses a part whose id is not its folder. Test: test/files.test.ts. 2026-12-27: opened; first step B-022-T01.
 
 **Estimates:** No remaining effort.
 
@@ -1227,7 +1227,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: rows of one model share its spares.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: rows of one model share its spares. Test: test/bom.test.ts.
 
 | | |
 |---|---|
@@ -1238,7 +1238,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: rows of one model share its spares. 2026-12-27: opened; first step B-023-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: rows of one model share its spares. Test: test/bom.test.ts. 2026-12-27: opened; first step B-023-T01.
 
 **Estimates:** No remaining effort.
 
@@ -1263,7 +1263,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the print profile stays and what happens to the notes is decided.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the print profile stays and what happens to the notes is decided. Test: test/revise.test.ts.
 
 | | |
 |---|---|
@@ -1274,7 +1274,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the print profile stays and what happens to the notes is decided. 2026-12-27: opened; first step B-024-T01. 2026-12-27: 2026-12-27, B-024-T01: a changed model keeps the print profile and the notes too, because nothing written says that they should go. The price of that choice: a note that names the old size stays until somebody corrects it. The README says so.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the print profile stays and what happens to the notes is decided. Test: test/revise.test.ts. 2026-12-27: opened; first step B-024-T01. 2026-12-27: 2026-12-27, B-024-T01: a changed model keeps the print profile and the notes too, because nothing written says that they should go. The price of that choice: a note that names the old size stays until somebody corrects it. The README says so.
 
 **Estimates:** No remaining effort.
 
@@ -1299,7 +1299,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the list is read again after the yes.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the list is read again after the yes. Test: test/files.test.ts.
 
 | | |
 |---|---|
@@ -1310,7 +1310,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the list is read again after the yes. 2026-12-27: opened; first step B-025-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the list is read again after the yes. Test: test/files.test.ts. 2026-12-27: opened; first step B-025-T01.
 
 **Estimates:** No remaining effort.
 
@@ -1335,7 +1335,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P3 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #138 merged on green CI: the table is renewed and the record says how it stays current.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #138 merged on green CI: the table is renewed and the record says how it stays current. No test: a saved table was old, and CI prints the live one on every pull request.
 
 | | |
 |---|---|
@@ -1346,7 +1346,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #138 merged on green CI: the table is renewed and the record says how it stays current. 2026-12-27: opened; first step B-026-T01. 2026-12-28: B-026-T01 implemented: the saved table renewed (30 files, 95.6 % of lines, 94.4 % of branches). The saved table stays, kept current as docs/agents/coverage-guide.md says: renewed in a PR that changes coverage on purpose and in audits only; CI's live table and drop warning cover the rest.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #138 merged on green CI: the table is renewed and the record says how it stays current. No test: a saved table was old, and CI prints the live one on every pull request. 2026-12-27: opened; first step B-026-T01. 2026-12-28: B-026-T01 implemented: the saved table renewed (30 files, 95.6 % of lines, 94.4 % of branches). The saved table stays, kept current as docs/agents/coverage-guide.md says: renewed in a PR that changes coverage on purpose and in audits only; CI's live table and drop warning cover the rest.
 
 **Estimates:** No remaining effort.
 
