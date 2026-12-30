@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 0 | 1 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 1 | 10 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 7 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 2 |
 <!-- archive-recap:end -->
@@ -1034,6 +1034,366 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-014
+
+**Agent rules describe the project as it is on main**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: read on main 2026-12-26 by a reader who did not build it: the rules match main and the branch protection.
+
+| | |
+|---|---|
+| **Issue** | AGENTS.md says main has no branch protection and calls the MCP server and the page planned; areas.md says src/ is empty; the MCP tools, the page and the installed app have no area, and two rules are written twice. |
+| **Reproduce** | Read the lines named in the Issue at the commit before this fix, against the files, scripts, records and GitHub settings they describe (prompt audit, 2026-12-23). |
+| **Check** | Each of these lines matches main and GitHub's branch protection; the MCP tools and the page have a row and a section; each repeated rule stands once. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: read on main 2026-12-26 by a reader who did not build it: the rules match main and the branch protection. 2026-12-23: opened; first step B-014-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-015
+
+**The file tests leave their temporary folders on the Mac**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test run removes the folders it makes, also when a test fails.
+
+| | |
+|---|---|
+| **Issue** | `test/files.test.ts` (line 28) makes a `bp-files-` folder per test and never removes it. On 2026-12-23 the owner's Mac held 1,022 older than two days; every scan of its temporary folder is slow. |
+| **Reproduce** | Count `bp-files-*` in the temporary folder, run the test file, count again. |
+| **Check** | After the test run the temporary folder holds no new folder of ours, also when a test fails. NERV's way, one temporary folder for each test file's process (nerv:B-596), covers every file at once. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test run removes the folders it makes, also when a test fails. 2026-12-23: opened; first step B-015-T01. Fixed the same day.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-016
+
+**The browser test of a half-typed number fails on a Mac**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test needs no caret and waits for each answer.
+
+| | |
+|---|---|
+| **Issue** | "a half-typed number is not saved, and leaving with unsaved edits asks first" (`web/e2e/axe.test.mjs`) fails on a Mac. The page is right both times; the test has two faults: - It adds an "e" where its click put the caret, for the End key moves no caret on a Mac. Since Bricks 0.41.0 the field is narrower and the click lands between the digits of 24: that gives 2e4, a number, and the page saves 20000, as it should. - It goes Back again a few milliseconds after it answered "Leave without saving?". The browser reports a closed dialog a moment after hiding it, and Bricks' dialog takes that late report for the question just opened, which shuts (bricks:B-110). The page stays, as if the answer was Stay; no edit is lost. Seen on Bricks 0.40.0 when the test runs alone. |
+| **Reproduce** | On a Mac, `npm run test:axe`: waits for "Qty, row 1: not a number". The second fault: the test alone, a new process each time; the events of a failed run are `showModal`, `close` of the earlier dialog while the new one is open, `history.go`. |
+| **Check** | The test puts an "e" in place of the whole cell, and goes Back only after the close event. At least 20 runs in a row pass. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #119 merged, read on main 2026-12-26 by a reader who did not build it: the test needs no caret and waits for each answer. 2026-12-23: opened and fixed in the test, B-016-T01. The dialog itself is Bricks' to fix.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### B-017
+
+**The page shows the name of the notes file instead of the notes**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #122 and #124 merged, read on main 2026-12-26 by a reader who did not build them: the page reads and saves the notes file; a missing or unreadable one is said.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-24 in chat: "notes/draft.md Preview shows notes/draft.md". A version whose `version.json` names its notes file (`"notes": "notes/draft.md"`) shows that name as its notes. A save from the page would keep the name or write over it, never the file. |
+| **Reproduce** | A version with `"notes": "notes/draft.md"` and that file beside it: open its page. |
+| **Check** | The page shows the file's text, and Save writes it back into the file; `version.json` keeps the name. A name that leads outside the version's `notes` folder, or a link, is never opened. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #122 and #124 merged, read on main 2026-12-26 by a reader who did not build them: the page reads and saves the notes file; a missing or unreadable one is said. 2026-12-24: opened and fixed, B-017-T01. 2026-12-24: the review of #122 left two cases, B-017-T02: a missing notes file, and one that cannot be read. When nothing is written for a missing file, a save makes none, so the page goes on saying that it is missing.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
+### B-022
+
+**A part file that names another part makes a write change the other part**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, tests first: a write refuses a part whose id is not its folder.
+
+| | |
+|---|---|
+| **Issue** | `readPart` in `src/files.ts` does not compare the `id` in `part.json` with its folder, and `writePart` saves to the folder of that `id`. With a part folder copied from another one and its `id` left as it was, `upload_file` for the copy writes over the original part's `part.json`: its newer revisions are gone from the file, and the answer says that all went well. `unlink_file` and `revise_model` read and write the same way (read in the code, not run). The folder check refuses such a folder, but no write runs it. A blueprint whose `id` is not its folder is refused already. |
+| **Reproduce** | With invented parts: `parts/toy-arm/part.json` with three revisions, `parts/toy-arm-copy/part.json` with `"id": "toy-arm"` and one revision; call `upload_file` with `part: "toy-arm-copy"`. The answer names `toy-arm-copy`, revision 2; `toy-arm` now has two revisions instead of three and `toy-arm-copy` still has one (run on 9b7f036, 2026-12-27). |
+| **Check** | Every write to a part refuses a part whose `id` is not its folder, names both, and leaves both files as they were, byte for byte. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, tests first: a write refuses a part whose id is not its folder. 2026-12-27: opened; first step B-022-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### B-023
+
+**bom_check counts the same spares again for each row of one model**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: rows of one model share its spares.
+
+| | |
+|---|---|
+| **Issue** | `bomCheck` in `src/bom.ts` compares each bought row alone with 🚁 FPVBuddy's stock. When a parts list has two `fpv` or `rc` rows of the same model, both are measured against the same spares, so the check can say that nothing is missing when some are. |
+| **Reproduce** | An invented list with `Toy motor` 4 and `toy motor` 2, both `fpv`, and a local server that answers 4 new spares of `Toy motor`: `bom_check` answers `"missing":[],"inbox":null` (run on 9b7f036, 2026-12-27). Six are needed. |
+| **Check** | Rows of one model, in any case and with spaces around it, share its spares: the example above says that two are missing. The answer keeps the shape of `test/fixtures/bom-check-answer.json`. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: rows of one model share its spares. 2026-12-27: opened; first step B-023-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### B-024
+
+**A changed model part loses its print profile and its notes**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the print profile stays and what happens to the notes is decided.
+
+| | |
+|---|---|
+| **Issue** | `reviseModel` in `src/files.ts` gives the new revision the material of the one before, but not its `printProfile` nor its `notes`. `part_file` answers `printProfile: null` for a revision without one, so a print by chat no longer knows the profile. Nothing written says that they should go. |
+| **Reproduce** | An invented printed part whose revision 1 has a model, `material`, `printProfile` and `notes`; `revise_model` with one changed parameter: revision 2 has the material only (run on 9b7f036, 2026-12-27). |
+| **Check** | The new revision of a changed model keeps the profile and the notes, or the README says why not. For notes that speak of the old size, the step decides and writes the reason. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the print profile stays and what happens to the notes is decided. 2026-12-27: opened; first step B-024-T01. 2026-12-27: 2026-12-27, B-024-T01: a changed model keeps the print profile and the notes too, because nothing written says that they should go. The price of that choice: a note that names the old size stays until somebody corrects it. The README says so.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### B-025
+
+**A purge deletes a file that a part began to use while the card waited**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the list is read again after the yes.
+
+| | |
+|---|---|
+| **Issue** | `purgeFile` in `src/files.ts` lists the revisions that use a file, asks, and deletes after the yes without looking again. A part that starts to use the file meanwhile loses its bytes. The other writes look again since B-007. Not reachable through the MCP tool today: it compares `refers` and approves in the same step. |
+| **Reproduce** | A stored file that no part uses; start `purgeFile` with an approval that waits, add the same bytes to a part with `uploadFile`, then answer yes: `part.json` names the file and the file is gone (run on 9b7f036, 2026-12-27). |
+| **Check** | After the yes the list is read again; when it is not the one on the card, nothing is deleted and the error says so. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #132 and #133 merged on green CI, test first: the list is read again after the yes. 2026-12-27: opened; first step B-025-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### B-026
+
+**The coverage table in docs/agents/coverage.md is older than the code**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #138 merged on green CI: the table is renewed and the record says how it stays current.
+
+| | |
+|---|---|
+| **Issue** | The table lists 22 files and 97.3 % of lines. The tests with coverage give 29 files, 96.4 % of lines and 94.2 % of branches on 9b7f036. The audit of 2026-12-20 found the same and renewed it; seven files came since. CI prints the fresh table, but never says that the saved one is old. |
+| **Reproduce** | `npm run test:coverage && node tools/coverage-table.mjs --check`, beside docs/agents/coverage.md (run 2026-12-27). |
+| **Check** | The saved table shows the files of main. The step also says how it stays so, or that the saved table goes and CI's is the only one. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #138 merged on green CI: the table is renewed and the record says how it stays current. 2026-12-27: opened; first step B-026-T01. 2026-12-28: B-026-T01 implemented: the saved table renewed (30 files, 95.6 % of lines, 94.4 % of branches). The saved table stays, kept current as docs/agents/coverage-guide.md says: renewed in a PR that changes coverage on purpose and in audits only; CI's live table and drop warning cover the rest.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-27 |
+| Verification | Pending |
+| Reviewed | 2026-12-27 |
+
+</details>
+
+---
+
+### F-031
+
+**A design page with pictures, 3D models, prices and whether it can work**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #122, #124 to #129 merged, all six steps read on main 2026-12-26 by a reader who did not build them: pictures, printed parts, prices, evaluation, what is missing, the gallery.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-24 in chat, looking at the page: "i see BILL OF MATERIALS and notes. no images / 3d model ? schema? fattibility evaluation? pricing?" The page has the parts list, the notes, and the wiring and top view, but those only for a version with a `wiring.json`. Pictures, models, prices and an evaluation are not shown, and a design's page does not say that they are missing. |
+| **Reproduce** | Open any design without a `wiring.json`: a parts list and notes, nothing else. |
+| **Check** | One page per design shows its pictures, its printed parts in 3D, its drawings, what it costs and what is known about whether it works. What a version does not have is said in one quiet line, not left out in silence. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #122, #124 to #129 merged, all six steps read on main 2026-12-26 by a reader who did not build them: pictures, printed parts, prices, evaluation, what is missing, the gallery. 2026-12-24: opened. Adding or replacing files with a preview is F-004-T02; a board for sketches is F-004-T04; neither shows what is already stored. 2026-12-24, F-031-T01: the pictures are named in `images/images.json`, not in `version.json`, because the installed page refuses a field it does not know and would not open the version. Each is at most 2 MB, because the data folder is a Git repository. Bricks has no picture viewer (`bx-photo-strip` always has Remove and an upload box), so the page puts plain pictures in Bricks' card, button and dialog. 2026-12-24, F-031-T02: a part shows its STL, else its 3MF, else its GLB, because two kinds beside each other are the same part twice. `three` is a new dependency, the version Bricks' `bx-model-viewer` asks for; it loads with the first part that is opened. The service reads a file twice, once to check its hash and once to send it, so a damaged file is named instead of drawn. 2026-12-24, F-031-T03: a price is for one piece and is stored whole or not at all (amount, currency, day seen, checked or guess). A program from before prices refuses a list that has one, as it refuses every field it does not know, so nothing is dropped; a page left open over the update sends rows without prices, and the service then keeps each part's saved price. A price typed without the tick is a guess. Another amount or currency typed over a price takes its day and its tick away, because nobody saw that one yet. FPVBuddy has no price field yet, so the page only says that the price of its parts belongs there. 2026-12-24, F-031-T04: the evaluation is a file of its own, `evaluation.json` beside `version.json`, because the installed page refuses a field it does not know and would not open the version. Its three lists are required and may be empty, so nothing measured is said instead of forgotten. The page shows it and never writes it. 2026-12-24, F-031-T05: one line under the header says what a design still lacks, instead of a quiet line in every empty place. What it does not need is said in `evaluation.json` (`notNeeded`), not in `version.json`, for the same reason as before: the installed page refuses a field it does not know there. A file that is there and wrong is not called missing.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-24 |
+| Verification | Pending |
+| Reviewed | 2026-12-24 |
 
 </details>
 

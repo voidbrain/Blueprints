@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-024",
-  "kind": "bug",
-  "title": "A changed model part loses its print profile and its notes",
-  "priority": "P3",
-  "opened": "2026-12-27",
-  "reviewed": "2026-12-27"
-}

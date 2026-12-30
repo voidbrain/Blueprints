@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-023",
-  "kind": "bug",
-  "title": "bom_check counts the same spares again for each row of one model",
-  "priority": "P3",
-  "opened": "2026-12-27",
-  "reviewed": "2026-12-27"
-}
