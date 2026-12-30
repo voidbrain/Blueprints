@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 35.25 h agent + 4.25 h owner across 47 open steps of 12 features and 2 other records. Generated from the task files.
+**Remaining effort:** 34.75 h agent + 4.25 h owner across 47 open steps of 12 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -956,7 +956,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.75 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.25 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-033-T01 — Reconcile Harness 14.16.0 from 14.14.0 and move the stamp (Implemented; verification pending).
 
@@ -977,8 +977,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="f-033-t05"></a>F-033-T05 — Harness 17.0.0: a reading limit that refuses, and no way round the checks | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #146](https://github.com/voidbrain/Blueprints/pull/146) built |
 | 🟢 Small | <a id="f-033-t06"></a>F-033-T06 — Harness 18.0.1: procedure pages and findings have answers, heavy runs wait their turn | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #147](https://github.com/voidbrain/Blueprints/pull/147) built |
 | 🟢 Small | <a id="f-033-t07"></a>F-033-T07 — Archive the finished records | — | 0 h | 0.25 h | Planned | maintenance | — |
-| 🟢 Small | <a id="f-033-t08"></a>F-033-T08 — One definition of the shared patterns | — | 0 h | 0.5 h | Planned | maintenance | — |
-| 🟡 Medium | **Total** | — | 0 h (0 of 8 steps recorded) | 2.75 h | 0 of 8 completed | | |
+| 🟢 Small | <a id="f-033-t08"></a>F-033-T08 — One definition of the shared patterns | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #152](https://github.com/voidbrain/Blueprints/pull/152) built |
+| 🟡 Medium | **Total** | — | 0 h (0 of 8 steps recorded) | 2.25 h | 0 of 8 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -987,7 +987,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-033-T01: [PR #137](https://github.com/voidbrain/Blueprints/pull/137) implemented · F-033-T03: [PR #139](https://github.com/voidbrain/Blueprints/pull/139) built; [PR #140](https://github.com/voidbrain/Blueprints/pull/140) opened by NERV from coding/f-033-t03-c5454819 · F-033-T04: [PR #144](https://github.com/voidbrain/Blueprints/pull/144) built · F-033-T05: [PR #146](https://github.com/voidbrain/Blueprints/pull/146) built · F-033-T06: [PR #147](https://github.com/voidbrain/Blueprints/pull/147) built. — |
+| PR / evidence | Steps: F-033-T01: [PR #137](https://github.com/voidbrain/Blueprints/pull/137) implemented · F-033-T03: [PR #139](https://github.com/voidbrain/Blueprints/pull/139) built; [PR #140](https://github.com/voidbrain/Blueprints/pull/140) opened by NERV from coding/f-033-t03-c5454819 · F-033-T04: [PR #144](https://github.com/voidbrain/Blueprints/pull/144) built · F-033-T05: [PR #146](https://github.com/voidbrain/Blueprints/pull/146) built · F-033-T06: [PR #147](https://github.com/voidbrain/Blueprints/pull/147) built · F-033-T08: [PR #152](https://github.com/voidbrain/Blueprints/pull/152) built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
