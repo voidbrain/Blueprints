@@ -19,10 +19,11 @@
   "id": "F-033-T08",
   "title": "One definition of the shared patterns",
   "goal": "The id, version, hash and file name patterns and sha256Of stand once; every module imports them",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The id, version, hash and file name patterns and sha256Of stand once; every module imports them.",
-    "Finding P1 of docs/audits/2026-12-27-full.md."
+    "Finding P1 of docs/audits/2026-12-27-full.md.",
+    "2026-12-30: src/patterns.ts holds them once; test/patterns.test.ts refuses a copy in any other file of src. Written by Antigravity (Gemini 4 Neon), reviewed and tested by Claude"
   ],
   "resources": [
     ".harness.json",
@@ -36,6 +37,12 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-29. Not a measurement.",
     "reviewed": "2026-12-29",
-    "agentHours": 0.5
-  }
+    "agentHours": 0
+  },
+  "prs": [
+    {
+      "pr": 152,
+      "note": "built"
+    }
+  ]
 }

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-034-T01",
+  "parent": "F-034",
+  "title": "What a simulation needs, in the format, and the read tool sim_inputs",
+  "goal": "A simulation reads a design instead of guessing it",
+  "status": "planned",
+  "acceptance": [
+    "A version may hold its joints: parent and child part, axis, position, limits of angle, speed and force; the validator refuses a joint that names no part of the version",
+    "A parts-list row may hold a mass, a role (motor, wheel, inertial sensor, distance sensor, battery) and a mount position",
+    "Volume, centre of mass and inertia of a printed part come from its code CAD model and the density of its material",
+    "The read tool sim_inputs {blueprint, version?} gives all of it in SI units, z up, and names what is missing instead of filling it in"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "An estimate of 2026-12-30 at agent speed, not a measurement: one new file in the format with its validator, three optional fields of a row, the mass properties from build123d, one read tool.",
+    "reviewed": "2026-12-30",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 153,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "designs-and-mcp"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-034-T03",
+  "parent": "F-034",
+  "title": "Owner: the motors and the look of the robot",
+  "goal": "v1 is the robot the owner wants to build",
+  "status": "planned",
+  "acceptance": [
+    "The owner has chosen the hip, knee and wheel motors from a short list with prices, and has seen the drawing",
+    "v1 records the answers"
+  ],
+  "dependsOn": [
+    "F-034-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "owner-review"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h of the owner",
+    "basis": "An estimate of 2026-12-30: one drawing to look at and one choice of motors.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 153,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "cad-and-analysis"
+  ]
+}

@@ -4,11 +4,12 @@
   "parent": "F-033",
   "title": "Reconcile Harness 14.16.0 from 14.14.0 and move the stamp",
   "goal": "Reconcile Harness 14.16.0 from 14.14.0 and move the stamp",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check-harness --strict matches v14.16.0; checks and CI green",
     "2026-12-28, implemented: 14.14.0 -> 14.16.0; check-harness --strict matches v14.16.0. 21 copied files byte for byte; two lines of AGENTS.md's safety block word for word from the template (the sweep's second exception, agreed by the owner on 2026-12-27; a shorter line on stopping one's own processes), every project line kept.",
-    "The sweep's optional clean-up of temporary leftovers stays off: no worktreeSweep setting is added. No script, workflow or guide here calls work:tasks without an ID or reads the old maintenance review file."
+    "The sweep's optional clean-up of temporary leftovers stays off: no worktreeSweep setting is added. No script, workflow or guide here calls work:tasks without an ID or reads the old maintenance review file.",
+    "2026-12-30, read on main by a reader who did not build it, closed: .harness.json carries 18.0.1, later than 14.16.0; check:rules passes on main today"
   ],
   "dependsOn": [],
   "resources": [
@@ -49,16 +50,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-28",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 137,
       "note": "implemented"
+    },
+    {
+      "pr": 154,
+      "note": "read on main"
     }
   ],
   "areas": [
