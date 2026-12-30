@@ -18,9 +18,17 @@
   "doc-length": {},
   "doc-shipped-only": {},
   "effect-reads-first": {},
+  "fixed-wait": {
+    "test/app-install.test.ts": 1,
+    "test/page.test.ts": 1,
+    "web/e2e/axe.test.mjs": 1
+  },
   "full-marker": {},
   "impact-page": {},
   "length-unit": {},
+  "lost-error": {
+    "src/page.ts": 1
+  },
   "mock-named": {},
   "mock-owner-check": {},
   "one-run-per-head": {},
@@ -31,11 +39,24 @@
     "docs/work/tasks/F-005-T06.json": 1,
     "docs/work/tasks/F-026-T04.json": 1
   },
+  "page-names-exist": {
+    "AGENTS.md": 3,
+    "docs/agents/areas.md": 1,
+    "docs/backlog/closure.md": 1,
+    "docs/backlog/documentation.md": 4,
+    "docs/backlog/ordering.md": 2,
+    "docs/backlog/records-json.md": 1,
+    "docs/backlog/step-fields.md": 1
+  },
+  "pages-checked": {
+    "web/src/app/app.routes.ts": 1
+  },
   "planner-step": {},
   "printed-token": {},
   "record-links": {},
   "record-size": {},
   "root-service": {},
+  "routes-read": {},
   "skill-source": {},
   "step-area": {},
   "template-forms": {},

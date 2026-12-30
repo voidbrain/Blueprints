@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpClient, type HttpErrorResponse } from '@angular/common/http';
 import {
   afterRenderEffect,
@@ -57,6 +58,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     BxStatusRow,
     BxWiringBoard,
     DesignEvaluation,
+    NgTemplateOutlet,
     PartModels,
     PartsCost,
     PictureGallery,
@@ -120,7 +122,10 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
                       <p class="page-hint">Not shown: {{ picture.text }}</p>
                     } @else {
                       <bx-button [ariaLabel]="'Open larger: ' + picture.text" (pressed)="enlarge(picture)">
-                        <img [src]="picture.src" alt="" loading="lazy" (error)="fail(picture.src)" />
+                        <ng-container
+                          [ngTemplateOutlet]="small"
+                          [ngTemplateOutletContext]="{ $implicit: picture.src }"
+                        />
                       </bx-button>
                     }
                   </li>
@@ -244,13 +249,10 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
               <a [routerLink]="['/b', link.blueprint]">
                 <bx-list-row [label]="link.name">
                   @if (link.picture && !failed().has(link.picture)) {
-                    <img
+                    <ng-container
                       bx-list-row-leading
-                      class="page-thumb"
-                      [src]="link.picture"
-                      alt=""
-                      loading="lazy"
-                      (error)="fail(link.picture)"
+                      [ngTemplateOutlet]="small"
+                      [ngTemplateOutletContext]="{ $implicit: link.picture }"
                     />
                   }
                 </bx-list-row>
@@ -263,6 +265,10 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         </ul>
       }
     }
+    <!-- One small picture, for the strip and the list; its place sets its size. -->
+    <ng-template #small let-src>
+      <img [src]="src" alt="" loading="lazy" (error)="fail(src)" />
+    </ng-template>
   `,
   styles: `
     .page-title {
@@ -341,7 +347,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
       display: block;
       color: var(--bx-accent);
     }
-    .page-thumb {
+    .page-list img {
       inline-size: 4rem;
       block-size: 3rem;
       object-fit: cover;

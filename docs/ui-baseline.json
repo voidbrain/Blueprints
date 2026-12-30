@@ -10,7 +10,7 @@
     "tablist",
     "toolbar"
   ],
-  "total": 9,
+  "total": 8,
   "files": {
     "web/src/app/app.ts": {
       "header": 1
@@ -18,7 +18,7 @@
     "web/src/app/blueprint-page.ts": {
       "figcaption": 1,
       "figure": 1,
-      "img": 3
+      "img": 2
     },
     "web/src/app/picture-gallery.ts": {
       "figcaption": 1,

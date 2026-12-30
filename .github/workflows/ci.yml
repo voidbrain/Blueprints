@@ -185,6 +185,15 @@ jobs:
         if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run test:axe
 
+      # Every page in every view (tools/page-check.mjs), for the reviewer who compares it with the approved picture.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: page-pictures
+          path: page-pictures/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Optional backlog dependency validation
         run: |
           if test -f tools/backlog-dependencies.mjs; then
