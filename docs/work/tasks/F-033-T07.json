@@ -22,7 +22,8 @@
   "status": "planned",
   "acceptance": [
     "B-014 to B-017 and F-031 are gone from the open list.",
-    "Finding closed-records of docs/audits/2026-12-27-full.md."
+    "Finding closed-records of docs/audits/2026-12-27-full.md.",
+    "2026-12-30, implemented: B-014, B-015, B-016, B-017 and F-031 closed with `npm run work:close` (every step was already closed); the tool moved them out of the active list and rebuilt docs/BACKLOG.md. The merged PR and green CI on the job branch coding/job-f-033-t07-f53a2d3a close the step."
   ],
   "resources": [
     ".harness.json",
