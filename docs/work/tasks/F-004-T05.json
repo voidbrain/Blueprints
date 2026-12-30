@@ -8,7 +8,8 @@
   "acceptance": [
     "Owner 2026-12-13 ~21:45 in chat: 'blueprint style like paper, report, typewriter, technical drawings'",
     "The page sets data-bx-theme='blueprint' (🧱 Bricks:F-053, in the Bricks release that publishes it) with light (paper) and dark (blueprint blue) and Auto; no Blueprints-only colours or fonts (var(--bx-…) tokens only); style guide updated",
-    "Axe clean in both modes; screenshots at 1440 and 390 px compared with the approved mock (🗿 Clay:F-008) through Clay's compare (🗿 Clay:F-001-T04) and recorded in F-004's notes"
+    "Axe clean in both modes; screenshots at 1440 and 390 px compared with the approved mock (🗿 Clay:F-008) through Clay's compare (🗿 Clay:F-001-T04) and recorded in F-004's notes",
+    "2026-12-30, from clay:F-008-T03, which closes: the owner approved the mock in Bricks' base theme and has not seen the Blueprint theme on it. No second mock is drawn, because the page itself exists: this step's pull request shows him the page in the theme, light and dark, at 1440 and 390 px"
   ],
   "dependsOn": [
     "F-004-T01",
@@ -31,7 +32,7 @@
     "size": "small",
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-13",
+    "reviewed": "2026-12-30",
     "agentHours": 1
   },
   "areas": [
