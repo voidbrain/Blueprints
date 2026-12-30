@@ -9,6 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 0 | 1 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 7 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 2 |
 <!-- archive-recap:end -->
@@ -983,6 +984,45 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <summary>Next action, estimates and evidence</summary>
 
 **Next action / closure evidence:** Closed 2026-12-23: records-only CI run 51282884444 (#112) skipped the heavy steps with every check name reported; code PR #111 ran them all. 2026-12-22: opened; first step F-027-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-28"></a>
+## Closed 2026-12-30
+
+### B-012
+
+**A killed browser test leaves a copy of Chrome in the temporary folder on a Mac**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. Test: web/e2e/browser-to-start.test.mjs. B-012-T01: web/e2e/browser-to-start.test.mjs:37-46: a Mac starts Playwright's own headless shell or none, never the installed Chrome; green in main run 52656056623 (d148a58a). The count of copies was taken on 2026-12-28 with two killed runs: 11 before, 11 after; B-012-T02: web/e2e/browser-to-start.test.mjs:29-50, green in main run 52656056623 (d148a58a). The last fallback to the installed Chrome was taken out on purpose by B-012-T01.
+
+| | |
+|---|---|
+| **Issue** | At each start the installed Chrome on a Mac copies itself into the temporary folder, about 1,350 files, and removes the copy only when it closes by itself. The accessibility tests (web/e2e/axe.test.mjs) start it through Playwright (`channel: 'chrome'`). When the test ends normally the copy goes; when the browser is killed, for example a run stopped halfway, it stays. Most of the 16,604 copies found on the owner's Mac on 2026-12-22 more likely come from another repository's tests, which ended Chrome with a signal each time (nerv:B-559). |
+| **Reproduce** | On a Mac, count the folders in `$(getconf DARWIN_USER_TEMP_DIR)../X/com.google.Chrome.code_sign_clone`, start Chrome through Playwright with `channel: 'chrome'`, kill it, count again: one more. Closed normally: none. Tried 2026-12-22 with Playwright 1.65.1, three normal ends and two kills. |
+| **Check** | The same count after a killed run: no copy more. The tests still pass. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. Test: web/e2e/browser-to-start.test.mjs. B-012-T01: web/e2e/browser-to-start.test.mjs:37-46: a Mac starts Playwright's own headless shell or none, never the installed Chrome; green in main run 52656056623 (d148a58a). The count of copies was taken on 2026-12-28 with two killed runs: 11 before, 11 after; B-012-T02: web/e2e/browser-to-start.test.mjs:29-50, green in main run 52656056623 (d148a58a). The last fallback to the installed Chrome was taken out on purpose by B-012-T01. 2026-12-22: opened; first step B-012-T01. 2026-12-28: B-012-T01 implemented: on a Mac the browser tests start Playwright's headless shell only, never the installed Chrome. Two killed runs left no copy more (11 before, 11 after).
 
 **Estimates:** No remaining effort.
 
