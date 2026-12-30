@@ -8,7 +8,8 @@
   "acceptance": [
     "The 2026-12-26 reading of F-004-T01 and F-005-T02 names this as missing: no picture of the built page beside the approved mock (docs/design/F-004/) or the approved drawing (docs/design/wiring/) is saved or named",
     "At 1440 and 390 px, light and dark where the page has the mode, with invented data only: each pair saved under docs/design/, each difference written down as wanted or as a step",
-    "F-004-T01 closes on it if nothing is left; F-005-T02 then waits for the owner's F-005-T04 only. F-004-T02, T04, T05, T07 and T08 and F-006-T04 wait for F-004-T01 (audit of 2026-12-27)"
+    "F-004-T01 closes on it if nothing is left; F-005-T02 then waits for the owner's F-005-T04 only. F-004-T02, T04, T05, T07 and T08 and F-006-T04 wait for F-004-T01 (audit of 2026-12-27)",
+    "2026-12-30, from F-004-T07: the pictures also show the parts table with links and names that can be read in full at 1440 px"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "size": "small",
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-27",
+    "reviewed": "2026-12-30",
     "agentHours": 1
   },
   "category": "code",
@@ -37,9 +38,20 @@
     {
       "pr": 132,
       "note": "recorded"
+    },
+    {
+      "pr": 160,
+      "note": "read against newer work"
     }
   ],
   "areas": [
     "app"
+  ],
+  "relates": [
+    {
+      "step": "F-004-T07",
+      "kind": "supersedes",
+      "why": "Both asked for pictures of the built page beside the approved mock; this step makes them once."
+    }
   ]
 }
