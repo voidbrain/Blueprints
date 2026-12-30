@@ -2,7 +2,7 @@
   "version": 1,
   "id": "F-028-T02",
   "parent": "F-028",
-  "title": "🧑 Owner: install the page on the Mac and open it on its new address",
+  "title": "Owner: register Blueprints with one command in Terminal and press Open in Apps, 5 minutes",
   "goal": "The blueprint page opens on the Mac without a terminal",
   "status": "planned",
   "acceptance": [

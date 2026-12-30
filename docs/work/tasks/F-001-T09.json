@@ -2,7 +2,7 @@
   "version": 1,
   "id": "F-001-T09",
   "parent": "F-001",
-  "title": "Owner: hand over the folder of STLs printed for the AOS 5 v5.1 drones",
+  "title": "Owner: say which folder holds the soft parts you print for the AOS 5 drones, 5 minutes",
   "goal": "The blueprint can carry the real printed TPU parts",
   "status": "planned",
   "acceptance": [
