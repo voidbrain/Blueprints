@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-005-T08",
+  "parent": "F-005",
+  "title": "Look up what the AOS 5 v5.1 line still lacks",
+  "goal": "Look up what the AOS 5 v5.1 line still lacks",
+  "status": "planned",
+  "acceptance": [
+    "Propellers, battery and board order are read from FPVBuddy, read-only; the motor positions from what the frame's maker publishes, with the source beside each value. Nothing is measured from a picture or guessed",
+    "What no source gives is named; F-005-T06 then asks the owner only for that, or is closed"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Estimated 2026-12-30 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.75
+  },
+  "category": "research",
+  "prs": [
+    {
+      "pr": 158,
+      "note": "the owner's answers of 2026-12-30"
+    }
+  ],
+  "areas": [
+    "app"
+  ]
+}
