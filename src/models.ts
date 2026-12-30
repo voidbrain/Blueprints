@@ -5,6 +5,7 @@ import { constants, readdirSync } from 'node:fs';
 import { open, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { STORED_FILE } from './patterns.ts';
 import { splitPartRef, type BomRow, type Part } from './schemas.ts';
 import { isThere } from './store.ts';
 
@@ -30,7 +31,7 @@ function storedIn(filesRoot?: string): Map<string, string> | undefined {
   try {
     return new Map(
       readdirSync(filesRoot, { withFileTypes: true })
-        .filter((entry) => entry.isFile() && /^[0-9a-f]{64}\.[a-z0-9]{1,10}$/.test(entry.name))
+        .filter((entry) => entry.isFile() && STORED_FILE.test(entry.name))
         .map((entry) => [`sha256:${entry.name.slice(0, 64)}`, join(filesRoot, entry.name)]),
     );
   } catch {
