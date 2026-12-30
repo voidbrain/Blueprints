@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-const STORED = /^([0-9a-f]{64})\.[a-z0-9]{1,10}$/;
+import { STORED_FILE } from './patterns.ts';
 
 export type CopyReport = {
   copied: string[]; // stored names written to the target
@@ -38,7 +38,7 @@ export function copyFiles(from: string, to: string, options: { create?: boolean 
   }
   mkdirSync(to, { recursive: true });
   for (const name of readdirSync(from).sort()) {
-    const hex = STORED.exec(name)?.[1];
+    const hex = STORED_FILE.exec(name)?.[1];
     if (!hex) {
       report.skipped.push(name);
       continue;

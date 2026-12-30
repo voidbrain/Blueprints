@@ -4,10 +4,11 @@
   "parent": "B-022",
   "title": "A write refuses a part file whose id is not its folder, test first",
   "goal": "A write refuses a part file whose id is not its folder, test first",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Every write to a part refuses a part whose `id` is not its folder, names both, and leaves both files as they were, byte for byte.",
-    "2026-12-27, implemented in #133: readPart refuses the folder, for upload, model upload, unlink and revise; both part files stay byte for byte"
+    "2026-12-27, implemented in #133: readPart refuses the folder, for upload, model upload, unlink and revise; both part files stay byte for byte",
+    "2026-12-29, closed (derived closing, F-034-T02): #132 merged 2026-12-27 and #133 merged 2026-12-27, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
     "reviewed": "2026-12-27",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -40,6 +41,10 @@
     {
       "pr": 133,
       "note": "implemented"
+    },
+    {
+      "pr": 141,
+      "note": "derived closing 2026-12-29"
     }
   ],
   "areas": [

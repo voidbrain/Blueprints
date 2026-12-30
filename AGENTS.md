@@ -1,14 +1,13 @@
 ## Project conventions (Blueprints)
 
-The project is **Blueprints** 🏗️: designs, builds and ideas in one place. A **blueprint** is a versioned design (a parts list, part files by revision, print profiles, wiring, a top-view layout and notes), for example AOS 5 v5.1; a **build** made from it (Smoke, Supernova, Butter) lives in 🚁 FPVBuddy, never here. 𖣂 NERV reads blueprints over MCP read tools (`blueprint_lookup`, `part_file`, `blueprint_drawing`) to print a part or draw a drone. The repository is `https://github.com/voidbrain/Blueprints` (public); the default branch is `main`. It is Node 24 native TypeScript (type stripping: `.ts` files run as they are, no build step), with an MCP server over stdio (`src/mcp.ts`) and a page for a blueprint's parts list and notes (`web/`, Angular on 🧱 Bricks), served on this Mac only by `src/page-server.ts`. Nothing is hosted or published; the page can also be installed as a local app that runs from its own copy in `~/.blueprints` (README, "The page as an installed app").
+The project is **Blueprints** 🏗️: designs, builds and ideas in one place. The repository is `https://github.com/voidbrain/Blueprints` (public); the default branch is `main`.
 
 ### Architecture
 
+Before changing code, read [architecture](docs/agents/areas/architecture.md) (binding).
+
 - This repository holds the **code only**: the folder format, its schemas and validator, the read and write tools and the page. The owner's blueprint text (`blueprint.json`, `bom.json`, `wiring.json`, `layout.json`, Markdown notes) lives in the private repository `voidbrain/blueprints-data`; big files (STL, 3MF, STEP, GLB, PDFs, photos) live outside Git in a folder on the Mac, named by SHA-256 (owner 2026-12-10, Q1a).
-- `src/` is plain TypeScript run by Node 24 directly (`erasableSyntaxOnly`: no enums, namespaces or parameter properties); tests in `test/` run with `node --test`.
-- A blueprint stores the drawing, never a build's state: a damaged part is a crash in 🚁 FPVBuddy, drawn on the blueprint's drawing by FPVBuddy's view.
 - A file is never overwritten: a new upload is a new hash and a new part revision; deleting bytes for good is a purge the owner approves on a NERV card (F-003-T01).
-- **Bricks first** for every UI part (drop zone, 3D viewer, pads and wires); a blueprint's free-form board (notes, images, sketches) is a 🗿 Clay board kept in the blueprint's private folder, never a board editor of Blueprints' own.
 
 ### Style guide
 
@@ -16,14 +15,12 @@ The project is **Blueprints** 🏗️: designs, builds and ideas in one place. A
 
 ### Adding things
 
-- **A format change** (a field of `blueprint.json`, `bom.json`, a part or a file reference): its schema and the validator first, with tests for valid and invalid invented data; then the docs that describe the format, in the same PR.
-- **An MCP tool**: a validated input and output, a test across the tool and the store with invented data, and a line in the README; a write tool goes through an approval, as FPVBuddy's writes do.
-- **A UI part Blueprints lacks**: a record in 🧱 Bricks first (Bricks first); the Blueprints step names it in `dependsOn` as `bricks:<STEP-ID>`.
-- **A UI component or view**: first search the solution's shared UI library, 🧱 Bricks, and this project's own parts (the style guide's Components and UI families). Reuse or extend what exists, in the library first; a project-local copy needs its reason recorded: in the work's record, and in the UI families table.
+First read [adding things](docs/agents/areas/adding-things.md).
 
 ### Checks before you finish
 
-Branch protection on `main` (owner setting): a PR is required and the `check` job of the `CI` workflow must pass. Never push to `main`: every change goes through a PR. <!-- project -->
+- Branch protection on `main` (owner setting): a PR is required and the `check` job of the `CI` workflow must pass. Never push to `main`: every change goes through a PR. <!-- project -->
+
 Before you open, update or merge a PR, read [pull requests](docs/agents/pull-requests.md).
 
 <!-- safety:start -->
@@ -37,42 +34,36 @@ Before you open, update or merge a PR, read [pull requests](docs/agents/pull-req
 <!-- safety:end -->
 
 ```bash
-npm run check:freshness   # first, at session start: backlog behind main, merged branches, audit age
-npm run lint              # ESLint (typescript-eslint)
-npm test                  # node --test on test/*.test.ts (quiet reporter; full report in .test-report.txt)
-npm run typecheck         # tsc --noEmit on src/ and test/
-npm run coverage          # test with coverage, then the table in docs/agents/coverage.md
-npm run check:work        # record and step sources build the ledger
-npm run check:fast        # pre-push bundle: format, lint, typecheck, backlog, work, queue, rules, tooling, maintenance <!-- project -->
-npm run check:backlog     # active record layout and lifecycle cues
-npm run format:check      # formatter (or the script `tooling.format` names); `npm run format` fixes it
-npm run check:tooling     # a formatter check and a linter exist and run in CI (required for every stack)
+npm run check:freshness
+npm run check:tooling     # a formatter check and a linter run in CI too
+npm run check:rule-load   # what every session reads stays small: a long recipe goes to docs/agents/adding-things.md, with a procedures row
+npm run format:check      # `npm run format` fixes it
 npm run code:map -- <path> # exports with line ranges: read those lines, not the whole file
-npm run check:conventions # stack conventions (docs/agents/angular.md) and unused exports
-npm run build:web && npm run test:web && npm run test:axe # the page (web/): build, Vitest specs, axe on the build (system Chrome) <!-- project -->
+# the other commands: docs/agents/areas/architecture.md, "Commands"
 ```
 
-- Format and lint in CI too (`check:tooling`; a project with no source code records `tooling.exempt` with its reason).
 - A failing test is evidence until shown otherwise: change its expectation only when the requirement deliberately changed, and say which; otherwise fix the code.
 - A bug fix starts with a committed test that fails without the fix; the fix never edits that test to pass (BACKLOG-RULES, "A bug fix starts with a failing test").
 - Replacing a feature removes its state, helpers and tests too: no dead code.
 - Change what the task needs: no reformatting, refactoring or "improvements" of code the task does not touch; record an unrelated problem instead of fixing it.
+- Script first: what repeats and needs no judgement is a script or a check; a skill is for steps that need it, an agent only for judgement or work apart. Search the harness's and the project's scripts and skills before you write one.
 - Write the least code the agreed outcome needs: no unrequested features, options or configuration, no abstraction with one use, no handling for cases that cannot occur.
 - A refactor keeps behaviour: the same tests, unchanged, pass before and after. New input validation comes with tests for the invalid input.
 
 ### Changing a harness file
 
-Before editing a file listed in `.harness.json` (`copied`, `forked`, `adapted`, or `.harness.json` itself), decide: this project only, or every project. The edit is the trigger, whatever the request's words: an "allow X" that changes how work is done is a rule.
-- **This project only**: content or a setting stays here; a project line in a template section ends with `<!-- project -->`; a changed harness rule is an override (APPLY.md, "Project overrides").
+Before editing a file listed in `.harness.json`, or that file, decide: this project only, or every project. The edit is the trigger, whatever the request's words: an "allow X" that changes how work is done is a rule. (`check:freshness` lists the harness files a branch changes; `check:rules` refuses an edited copied tool.)
+- **This project only**: content or a setting; a project line in a template section ends with `<!-- project -->`; a changed harness rule is an override (APPLY.md, "Project overrides").
 - **Every project**: the template first, then reconcile the harness here (APPLY.md, "Changing the harness from a project").
-- **Unsure**: ask the user before editing. Never decide silently. (`check:freshness` lists the harness files a branch changes.)
+- **Unsure**: ask the user before editing. Never decide silently.
 
 ### Procedures: read before the task
 
-Each procedure is binding when its trigger applies: read it before the task; a short index never defers a requirement. A compacted or summarised context keeps this file but not the procedures: re-read a procedure before the next action it triggers. All of them: [procedure index](docs/agents/procedures.md). `npm run check:rules` fails when a never or ask-first rule lives only in a procedure.
+A procedure is binding when its trigger applies: read it before the task, and again before the next action it triggers once the context was compacted. All of them: [procedure index](docs/agents/procedures.md).
 
 | Before you | Read |
 |---|---|
+| change code or add a format field, MCP tool or view | [architecture](docs/agents/areas/architecture.md), [adding things](docs/agents/areas/adding-things.md) |
 | start a session | [session start](docs/agents/session-start.md) |
 | open, update or merge a PR | [pull requests](docs/agents/pull-requests.md) |
 | change Angular code (`web/`) | [Angular rules](docs/agents/angular.md) <!-- project --> |
@@ -84,22 +75,17 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 | work in parallel: claimed tasks, branches, model assignments | [parallel work](docs/agents/parallel-work.md) (claims inside) |
 | start, change the phase of or finish a job, when `workUsage.enabled` | [job usage](docs/agents/work-usage.md) (sources, launch, effectiveness inside) |
 | reassess architecture or decisions | [architecture review](docs/agents/architecture-review.md) |
-| set up the project or change its stack or workflow (capability assessment) | [MCP guidance](docs/agents/mcp.md), "In short" |
-| add, configure or rely on an MCP connection, or edit MCP selections | [MCP guidance](docs/agents/mcp.md) (commands inside) |
+| set up the project, change its stack or workflow, or add or rely on an MCP connection | [MCP guidance](docs/agents/mcp.md) |
 | work across repositories of a solution | [solution profile](docs/agents/solution-profile.md) (the refresh is the coordinator's: its `docs/SOLUTION.md`) |
-| add or use a shared skill | [skills](docs/agents/skills.md) |
+| write, add or use a script, a skill or an agent | [skills](docs/agents/skills.md) |
 | adopt or reconcile the harness, or review maintenance evidence | [maintenance](docs/agents/maintenance.md) |
-| change AGENTS.md, CLAUDE.md, BACKLOG-RULES or `docs/backlog/`; measure friction; consolidate rules | [rule review](docs/agents/rule-review.md) |
-| run the agent-behaviour checks or measure a rule change, when a runner is set | [behaviour checks](docs/agents/behaviour-checks.md) |
+| change a rule (this file, CLAUDE.md, the backlog rules, a procedure) or measure friction | [rule review](docs/agents/rule-review.md) |
+| run the agent-behaviour checks | [behaviour checks](docs/agents/behaviour-checks.md) |
 | run an audit, or record its findings or an improvement proposal | [audit](docs/agents/audit.md) ([findings](docs/agents/audit-findings.md)) |
 
 ### Testing the joins
 
 - A change that touches how two parts meet gets a test across both, not one per side. Unit tests on each part did not catch the bugs that reached users.
-
-### Known pitfalls
-
-- `docs/BACKLOG.md` is generated: edit the record and step sources in `docs/work/`, then `npm run work:build`.
 
 ## Area notes
 

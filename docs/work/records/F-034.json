@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-034",
+  "kind": "feature",
+  "title": "Legged balancer v1: a two-wheeler with legs, drawn here, with what a simulation needs",
+  "priority": "P2",
+  "opened": "2026-12-30",
+  "reviewed": "2026-12-30"
+}

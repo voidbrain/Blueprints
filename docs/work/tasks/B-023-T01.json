@@ -4,10 +4,11 @@
   "parent": "B-023",
   "title": "Rows of one model share its spares in bom_check, test first",
   "goal": "Rows of one model share its spares in bom_check, test first",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Rows of one model, in any case and with spaces around it, share its spares: the example above says that two are missing. The answer keeps the shape of `test/fixtures/bom-check-answer.json`.",
-    "2026-12-27, implemented in #133: one entry for each model, under the first row's name; rows with a count of their own stay apart"
+    "2026-12-27, implemented in #133: one entry for each model, under the first row's name; rows with a count of their own stay apart",
+    "2026-12-29, closed (derived closing, F-034-T02): #132 merged 2026-12-27 and #133 merged 2026-12-27, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,7 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-27 at agent speed. Not a measurement.",
     "reviewed": "2026-12-27",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -41,6 +42,14 @@
     {
       "pr": 133,
       "note": "implemented"
+    },
+    {
+      "pr": 141,
+      "note": "derived closing 2026-12-29"
+    },
+    {
+      "pr": 155,
+      "note": "closed its record"
     }
   ],
   "areas": [
