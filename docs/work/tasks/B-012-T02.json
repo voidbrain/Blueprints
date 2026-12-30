@@ -4,10 +4,11 @@
   "parent": "B-012",
   "title": "The browser tests leave the owner's own Chrome free to open on a Mac",
   "goal": "The browser tests leave the owner's own Chrome free to open on a Mac",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The browser tests start the browser CHROME_BIN names; else, on a Mac, the newest chrome-headless-shell already in Playwright's cache; only then the installed Chrome, with one line saying that the owner's Chrome cannot be opened meanwhile. Nothing is downloaded, and CI keeps the runner's Chrome",
-    "2026-12-27, web/e2e/browser-to-start.test.mjs failed first (invented folders: CHROME_BIN, several downloads, an unfinished one, none, another system). On a Mac with CHROME_BIN naming the headless shell, test:axe passed 17 of 17 on the production build, the 3D view included"
+    "2026-12-27, web/e2e/browser-to-start.test.mjs failed first (invented folders: CHROME_BIN, several downloads, an unfinished one, none, another system). On a Mac with CHROME_BIN naming the headless shell, test:axe passed 17 of 17 on the production build, the 3D view included",
+    "2026-12-30, read on main by a reader who did not build it, closed: web/e2e/browser-to-start.test.mjs:29-50, green in main run 52656056623 (d148a58a). The last fallback to the installed Chrome was taken out on purpose by B-012-T01"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,8 +30,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. Implemented 2026-12-27.",
-    "reviewed": "2026-12-27",
+    "basis": "Estimated 2026-12-27 at agent speed. Not a measurement. Implemented 2026-12-27. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0,
     "baselineAgentHours": 0.5,
     "estimateAgentHours": 0.5
@@ -40,6 +41,10 @@
     {
       "pr": 131,
       "note": "recorded"
+    },
+    {
+      "pr": 154,
+      "note": "read on main"
     }
   ],
   "areas": [
