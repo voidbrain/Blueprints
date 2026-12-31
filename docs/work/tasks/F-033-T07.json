@@ -19,7 +19,7 @@
   "id": "F-033-T07",
   "title": "Archive the finished records",
   "goal": "B-014 to B-017 and F-031 are gone from the open list",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "B-014 to B-017 and F-031 are gone from the open list.",
     "Finding closed-records of docs/audits/2026-12-27-full.md.",
@@ -35,14 +35,18 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-29. Not a measurement.",
-    "reviewed": "2026-12-30",
+    "basis": "Estimated 2026-12-29. Closed 2026-12-31. No actual: a records move, not timed.",
+    "reviewed": "2026-12-31",
     "agentHours": 0
   },
   "prs": [
     {
       "pr": 155,
       "note": "built"
+    },
+    {
+      "pr": 164,
+      "note": "opened by NERV from coding/f-033-t07-b48f85b9"
     }
   ]
 }
