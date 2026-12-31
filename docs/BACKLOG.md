@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 30 h agent + 4.5 h owner across 35 open steps of 13 features and 1 other record. Generated from the task files.
+**Remaining effort:** 29.5 h agent + 4.5 h owner across 34 open steps of 13 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -217,7 +217,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟢 Small | <a id="f-004-t01"></a>F-004-T01 — BOM edited row by row or pasted from a spreadsheet; notes in Markdown | 2 h | 0 h | 0 h | Implemented; verification pending | — | [F-004-T02](#f-004-t02), [F-004-T04](#f-004-t04), [F-004-T05](#f-004-t05), [F-005-T02](#f-005-t02), [F-006-T04](#f-006-t04) | app | 🤖 | [PR #28](https://github.com/voidbrain/Blueprints/pull/28) dependsOn recorded; [PR #67](https://github.com/voidbrain/Blueprints/pull/67) skipped: waits on a Bricks release with F-067; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: still waits on a Bricks release with F-067; [PR #100](https://github.com/voidbrain/Blueprints/pull/100) implemented; [PR #142](https://github.com/voidbrain/Blueprints/pull/142) opened by NERV from coding/f-004-t01-df33f99f |
-| 🟢 Small | <a id="f-004-t09"></a>F-004-T09 — Pictures of the built page beside its two approved drawings, saved in the repository | — | 0 h | 1 h | Planned | — | — | app | 🤖 | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #160](https://github.com/voidbrain/Blueprints/pull/160) read against newer work |
+| 🟢 Small | <a id="f-004-t09"></a>F-004-T09 — Pictures of the built page beside its two approved drawings, saved in the repository | — | 0 h | 1 h | Planned | — | [F-005-T02](#f-005-t02) | app | 🤖 | [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #160](https://github.com/voidbrain/Blueprints/pull/160) read against newer work; [PR #168](https://github.com/voidbrain/Blueprints/pull/168) names what waits for it |
 | 🟡 Medium | <a id="f-004-t02"></a>F-004-T02 — Drop zone and 3D preview from 🧱 Bricks; old and new preview before a replace | 1.5 h | 0 h | 1.5 h | Planned | [F-004-T01](#f-004-t01) | [F-004-T03](#f-004-t03) | app | ⏳ 🤖 | — |
 | 🟢 Small | <a id="f-004-t03"></a>F-004-T03 — Owner: check the drop zone and the old and new preview before a replace | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-004-T02](#f-004-t02) | — | app | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
 | 🟡 Medium | <a id="f-004-t04"></a>F-004-T04 — The blueprint's 🗿 Clay board on the page, saved in the blueprint's private folder | — | 0 h | 1.5 h | Planned | [F-004-T01](#f-004-t01), `clay:F-002-T04` | — | app | ⏳ 🤖 | [PR #6](https://github.com/voidbrain/Blueprints/pull/6) recorded |
@@ -241,7 +241,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-004-T01: [PR #28](https://github.com/voidbrain/Blueprints/pull/28) dependsOn recorded; [PR #67](https://github.com/voidbrain/Blueprints/pull/67) skipped: waits on a Bricks release with F-067; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: still waits on a Bricks release with F-067; [PR #100](https://github.com/voidbrain/Blueprints/pull/100) implemented; [PR #142](https://github.com/voidbrain/Blueprints/pull/142) opened by NERV from coding/f-004-t01-df33f99f · F-004-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-004-T04: [PR #6](https://github.com/voidbrain/Blueprints/pull/6) recorded · F-004-T05: [PR #6](https://github.com/voidbrain/Blueprints/pull/6) recorded; [PR #157](https://github.com/voidbrain/Blueprints/pull/157) records its met prerequisites; [PR #160](https://github.com/voidbrain/Blueprints/pull/160) read against newer work · F-004-T06: [PR #28](https://github.com/voidbrain/Blueprints/pull/28) planned; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: app · F-004-T07: [PR #101](https://github.com/voidbrain/Blueprints/pull/101) recorded; [PR #160](https://github.com/voidbrain/Blueprints/pull/160) read against newer work, closed · F-004-T08: [PR #101](https://github.com/voidbrain/Blueprints/pull/101) recorded; [PR #135](https://github.com/voidbrain/Blueprints/pull/135) built; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-004-T09: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #160](https://github.com/voidbrain/Blueprints/pull/160) read against newer work. — |
+| PR / evidence | Steps: F-004-T01: [PR #28](https://github.com/voidbrain/Blueprints/pull/28) dependsOn recorded; [PR #67](https://github.com/voidbrain/Blueprints/pull/67) skipped: waits on a Bricks release with F-067; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: still waits on a Bricks release with F-067; [PR #100](https://github.com/voidbrain/Blueprints/pull/100) implemented; [PR #142](https://github.com/voidbrain/Blueprints/pull/142) opened by NERV from coding/f-004-t01-df33f99f · F-004-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-004-T04: [PR #6](https://github.com/voidbrain/Blueprints/pull/6) recorded · F-004-T05: [PR #6](https://github.com/voidbrain/Blueprints/pull/6) recorded; [PR #157](https://github.com/voidbrain/Blueprints/pull/157) records its met prerequisites; [PR #160](https://github.com/voidbrain/Blueprints/pull/160) read against newer work · F-004-T06: [PR #28](https://github.com/voidbrain/Blueprints/pull/28) planned; [PR #45](https://github.com/voidbrain/Blueprints/pull/45) queue GBP: app · F-004-T07: [PR #101](https://github.com/voidbrain/Blueprints/pull/101) recorded; [PR #160](https://github.com/voidbrain/Blueprints/pull/160) read against newer work, closed · F-004-T08: [PR #101](https://github.com/voidbrain/Blueprints/pull/101) recorded; [PR #135](https://github.com/voidbrain/Blueprints/pull/135) built; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-004-T09: [PR #132](https://github.com/voidbrain/Blueprints/pull/132) recorded; [PR #160](https://github.com/voidbrain/Blueprints/pull/160) read against newer work; [PR #168](https://github.com/voidbrain/Blueprints/pull/168) names what waits for it. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -258,7 +258,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.75 h agent + 0.75 h owner | [F-004-T01](#f-004-t01) | [F-026-T04](#f-026-t04) | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.75 h agent + 0.75 h owner | [F-004-T01](#f-004-t01), [F-004-T09](#f-004-t09) | [F-026-T04](#f-026-t04) | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-005-T08 — Look up what the AOS 5 v5.1 line still lacks (Planned).
 
@@ -272,11 +272,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-005-t02"></a>F-005-T02 — The wiring and top views on the blueprint page | 2 h | 0 h | 0 h | Implemented; verification pending | [F-004-T01](#f-004-t01) | [F-005-T04](#f-005-t04) | app | 🤖 | [PR #118](https://github.com/voidbrain/Blueprints/pull/118) recorded; [PR #143](https://github.com/voidbrain/Blueprints/pull/143) opened by NERV from coding/f-005-t02-3417c508 |
+| 🟢 Small | <a id="f-005-t02"></a>F-005-T02 — The wiring and top views on the blueprint page | 2 h | 0 h | 0 h | Implemented; verification pending | [F-004-T01](#f-004-t01), [F-004-T09](#f-004-t09) | [F-005-T04](#f-005-t04) | app | 🤖 | [PR #118](https://github.com/voidbrain/Blueprints/pull/118) recorded; [PR #143](https://github.com/voidbrain/Blueprints/pull/143) opened by NERV from coding/f-005-t02-3417c508; [PR #168](https://github.com/voidbrain/Blueprints/pull/168) a condition moved |
 | 🟢 Small | <a id="f-005-t08"></a>F-005-T08 — Look up what the AOS 5 v5.1 line still lacks | — | 0 h | 0.75 h | Planned | — | [F-005-T06](#f-005-t06) | app | 🤖 | [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30 |
 | 🟢 Small | <a id="f-005-t06"></a>F-005-T06 — Owner: give what the DIYFPV page lacks for AOS 5 v5.1 (title, frame motor offsets, props, battery, stack order) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T08](#f-005-t08) | [F-005-T03](#f-005-t03), [F-005-T04](#f-005-t04), [F-026-T04](#f-026-t04) | app | ⏳ 🧑‍🔧 | [PR #83](https://github.com/voidbrain/Blueprints/pull/83) recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded; [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30 |
 | 🟢 Small | <a id="f-005-t03"></a>F-005-T03 — Owner: check the DIYFPV import of the AOS 5 v5.1 build (stacks, positions m1 to m4) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T06](#f-005-t06) | — | app | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #113](https://github.com/voidbrain/Blueprints/pull/113) recorded |
-| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner: check the wiring and top views on the page | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T02](#f-005-t02), [F-005-T06](#f-005-t06) | — | app | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split |
+| 🟢 Small | <a id="f-005-t04"></a>F-005-T04 — Owner: check the wiring and top views on the page | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-005-T02](#f-005-t02), [F-005-T06](#f-005-t06) | — | app | ⏳ 🧑‍🔧 | [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #168](https://github.com/voidbrain/Blueprints/pull/168) takes a condition of F-005-T02 |
 | 🟢 Small | **Total** | 4.5 h (2 of 8 steps) | 0 h (0 of 8 steps recorded) | 0.75 h agent + 0.75 h owner | 3 of 8 completed | | | | | |
 
 <details><summary>Done steps (3)</summary>
@@ -296,7 +296,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-005-T01: [PR #23](https://github.com/voidbrain/Blueprints/pull/23) schemas part, aircraft convention; the DIYFPV import is still open; [PR #48](https://github.com/voidbrain/Blueprints/pull/48) DIYFPV export and terms checked; the import waits on the owner's saved build page; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: waits on the owner's saved build page; [PR #74](https://github.com/voidbrain/Blueprints/pull/74); [PR #81](https://github.com/voidbrain/Blueprints/pull/81) set ready after F-005-T05; [PR #83](https://github.com/voidbrain/Blueprints/pull/83) DIYFPV import; layout from --motors; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-005-T02: [PR #118](https://github.com/voidbrain/Blueprints/pull/118) recorded; [PR #143](https://github.com/voidbrain/Blueprints/pull/143) opened by NERV from coding/f-005-t02-3417c508 · F-005-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #113](https://github.com/voidbrain/Blueprints/pull/113) recorded · F-005-T04: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split · F-005-T05: [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #81](https://github.com/voidbrain/Blueprints/pull/81) closed: page saved in the private folder · F-005-T06: [PR #83](https://github.com/voidbrain/Blueprints/pull/83) recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded; [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30 · F-005-T07: [PR #105](https://github.com/voidbrain/Blueprints/pull/105) each wire's kind and the drawing tool; [PR #112](https://github.com/voidbrain/Blueprints/pull/112) closing sweep 2026-12-23 · F-005-T08: [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30. — |
+| PR / evidence | Steps: F-005-T01: [PR #23](https://github.com/voidbrain/Blueprints/pull/23) schemas part, aircraft convention; the DIYFPV import is still open; [PR #48](https://github.com/voidbrain/Blueprints/pull/48) DIYFPV export and terms checked; the import waits on the owner's saved build page; [PR #70](https://github.com/voidbrain/Blueprints/pull/70) skipped again: waits on the owner's saved build page; [PR #74](https://github.com/voidbrain/Blueprints/pull/74); [PR #81](https://github.com/voidbrain/Blueprints/pull/81) set ready after F-005-T05; [PR #83](https://github.com/voidbrain/Blueprints/pull/83) DIYFPV import; layout from --motors; [PR #97](https://github.com/voidbrain/Blueprints/pull/97) closing sweep 2026-12-22; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-005-T02: [PR #118](https://github.com/voidbrain/Blueprints/pull/118) recorded; [PR #143](https://github.com/voidbrain/Blueprints/pull/143) opened by NERV from coding/f-005-t02-3417c508; [PR #168](https://github.com/voidbrain/Blueprints/pull/168) a condition moved · F-005-T03: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #113](https://github.com/voidbrain/Blueprints/pull/113) recorded · F-005-T04: [PR #4](https://github.com/voidbrain/Blueprints/pull/4) split; [PR #168](https://github.com/voidbrain/Blueprints/pull/168) takes a condition of F-005-T02 · F-005-T05: [PR #75](https://github.com/voidbrain/Blueprints/pull/75) recorded; [PR #81](https://github.com/voidbrain/Blueprints/pull/81) closed: page saved in the private folder · F-005-T06: [PR #83](https://github.com/voidbrain/Blueprints/pull/83) recorded; [PR #86](https://github.com/voidbrain/Blueprints/pull/86) owner sources 2026-12-21 recorded; [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30 · F-005-T07: [PR #105](https://github.com/voidbrain/Blueprints/pull/105) each wire's kind and the drawing tool; [PR #112](https://github.com/voidbrain/Blueprints/pull/112) closing sweep 2026-12-23 · F-005-T08: [PR #158](https://github.com/voidbrain/Blueprints/pull/158) the owner's answers of 2026-12-30. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
@@ -578,9 +578,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 9.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟣 Very large | 9 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-030-T01 — Draft design with a parts list, and finding software tried on invented flights (Implemented; verification pending).
+💻 **→** Next: F-030-T02 — Dust is not taken for a mosquito, and the finder is timed on small computers (Planned).
 
 | | |
 |---|---|
@@ -592,11 +592,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-030-t01"></a>F-030-T01 — Draft design with a parts list, and finding software tried on invented flights | — | 0 h | 0.5 h | Implemented; verification pending | — | [F-030-T02](#f-030-t02), [F-030-T04](#f-030-t04) | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main |
-| 🟡 Medium | <a id="f-030-t02"></a>F-030-T02 — Dust is not taken for a mosquito, and the finder is timed on small computers | — | 0 h | 3 h | Planned | [F-030-T01](#f-030-t01) | [F-030-T03](#f-030-t03) | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded |
-| 🟡 Medium | <a id="f-030-t04"></a>F-030-T04 — More range without a reflective sheet, and where units stand to meet insects on their way | — | 0 h | 4 h | Planned | [F-030-T01](#f-030-t01) | [F-030-T03](#f-030-t03) | designs-and-mcp | [PR #123](https://github.com/voidbrain/Blueprints/pull/123) recorded |
+| 🟡 Medium | <a id="f-030-t02"></a>F-030-T02 — Dust is not taken for a mosquito, and the finder is timed on small computers | — | 0 h | 3 h | Planned | — | [F-030-T03](#f-030-t03) | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded; [PR #168](https://github.com/voidbrain/Blueprints/pull/168) takes a condition of F-030-T01 |
+| 🟡 Medium | <a id="f-030-t04"></a>F-030-T04 — More range without a reflective sheet, and where units stand to meet insects on their way | — | 0 h | 4 h | Planned | — | [F-030-T03](#f-030-t03) | designs-and-mcp | [PR #123](https://github.com/voidbrain/Blueprints/pull/123) recorded |
 | 🟡 Medium | <a id="f-030-t03"></a>F-030-T03 — A list to buy for the first head unit without mirrors and laser, with checked prices, for the owner's yes | — | 0 h | 2 h | Planned | [F-030-T02](#f-030-t02), [F-030-T04](#f-030-t04) | — | designs-and-mcp | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded |
-| 🟣 Very large | **Total** | — | 0 h (0 of 4 steps recorded) | 9.5 h | 0 of 4 completed | | | | |
+| 🟣 Very large | **Total** | — | 0 h (0 of 4 steps recorded) | 9 h | 1 of 4 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-030-t01"></a>F-030-T01 — Draft design with a parts list, and finding software tried on invented flights | — | 0 h | Completed | [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main; [PR #168](https://github.com/voidbrain/Blueprints/pull/168) a condition moved, closed |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -605,7 +612,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-030-T01: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-030-T02: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded · F-030-T03: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded · F-030-T04: [PR #123](https://github.com/voidbrain/Blueprints/pull/123) recorded. — |
+| PR / evidence | Steps: F-030-T01: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main; [PR #168](https://github.com/voidbrain/Blueprints/pull/168) a condition moved, closed · F-030-T02: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded; [PR #168](https://github.com/voidbrain/Blueprints/pull/168) takes a condition of F-030-T01 · F-030-T03: [PR #121](https://github.com/voidbrain/Blueprints/pull/121) recorded · F-030-T04: [PR #123](https://github.com/voidbrain/Blueprints/pull/123) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-24 |
