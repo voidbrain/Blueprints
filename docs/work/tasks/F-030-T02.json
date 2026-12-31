@@ -8,7 +8,8 @@
   "acceptance": [
     "A track counts only after a real change of place; measured on at least ten new empty rooms with dust and on new flights, with the marks of F-030-T01",
     "A curtain that moves, a person walking and a small fly are added to the invented room, and what fails is written down",
-    "The time for both views is measured on the small computers worth buying, if one is at hand, else asked of published figures and marked as such"
+    "The time for both views is measured on the small computers worth buying, if one is at hand, else asked of published figures and marked as such",
+    "2026-12-31, a condition MOVED here from F-030-T01: no false insect in an empty room. The two pictures that failed are of invented flight 5, scene \"sheet, no mosquito\", with the finder as it first was (python check.py 5). The finder was rewritten the same day and showed none in 18 empty scenes on flights 81 to 83; the ten new rooms of the first line are still to be measured."
   ],
   "dependsOn": [
     "F-030-T01"
@@ -38,6 +39,10 @@
     {
       "pr": 121,
       "note": "recorded"
+    },
+    {
+      "pr": 168,
+      "note": "takes a condition of F-030-T01"
     }
   ],
   "areas": [

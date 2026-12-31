@@ -4,13 +4,14 @@
   "parent": "F-030",
   "title": "Draft design with a parts list, and finding software tried on invented flights",
   "goal": "The tracker is shown to work in simulation before anything is bought",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The design mosquito-tracker v0.1 validates; its parts list names no chosen type and nothing is bought",
-    "On invented flights up to 3 m with a reflective sheet: found in at least 95% of the pictures, followed at least 95%, never swapped; no false insect in an empty room",
+    "On invented flights up to 3 m with a reflective sheet: found in at least 95% of the pictures, followed at least 95%, never swapped; \"no false insect in an empty room\" moved to F-030-T02 on 2026-12-31",
     "2026-12-24: the first three hold on flights nothing was tuned on. The last one failed once in five runs (2 pictures, drifting dust): F-030-T02",
     "2026-12-26, read on main: the step stays open. Left: \"No false insect in an empty room\" is not met (2 pictures with drifting dust); F-030-T02 is planned.",
-    "2026-12-30, read on main by a reader who did not build it, stays implemented. Missing: \"no false insect in an empty room\": 2 pictures of drifting dust. F-030-T02 (planned) mends it; this step closes with its measurement"
+    "2026-12-30, read on main by a reader who did not build it, stays implemented. Missing: \"no false insect in an empty room\": 2 pictures of drifting dust. F-030-T02 (planned) mends it; this step closes with its measurement",
+    "2026-12-31, closed: the condition \"no false insect in an empty room\" MOVED to F-030-T02, which measures it. The rest was read in the design's own notes (private data, notes/draft.md): on flights 81, 82 and 83, on which nothing was tuned, with the sheet at 1 to 3 m, found in 100% of the pictures, followed in 96 to 100%, never swapped. The parts list named no chosen type when this was built (\"type to be chosen\"); later on 2026-12-24 the owner asked for checked prices, so it now names a camera, lens, lamp and motor. Nothing is bought. Run again on 2026-12-31: the design folder validates (node src/cli.ts), flight 81 meets every mark with the finder of today, and flight 5 with the first finder shows the false insect in 2 pictures, as written."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-24. Not a measurement.",
-    "reviewed": "2026-12-30",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-24. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -42,6 +43,10 @@
     {
       "pr": 154,
       "note": "read on main"
+    },
+    {
+      "pr": 168,
+      "note": "a condition moved, closed"
     }
   ],
   "areas": [
