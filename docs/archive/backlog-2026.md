@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 1 | 10 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 2 | 10 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 7 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 2 |
 <!-- archive-recap:end -->
@@ -1394,6 +1394,44 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-24 |
 | Verification | Pending |
 | Reviewed | 2026-12-24 |
+
+</details>
+
+---
+
+## Closed 2026-12-31
+
+### F-033
+
+**Reconcile Harness 14.16.0 from 14.14.0 and move the stamp**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: F-033-T09 closed: PR #162 merged; .harness.json is v18.3.0, check:freshness lists no copied-file finding, docs/instruction-counts.json exists, ci.yml has the switches job (line 249), check:fast passes.
+
+| | |
+|---|---|
+| **Issue** | The stamp is 14.14.0 and the template is at 14.16.0 (released 2026-12-27). This copy of the nightly worktree sweep stops for the whole repository when a worktree goes away during its scan; 14.16.0 goes on. |
+| **Reproduce** | npm run check:freshness |
+| **Check** | check-harness --strict matches v14.16.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: F-033-T09 closed: PR #162 merged; .harness.json is v18.3.0, check:freshness lists no copied-file finding, docs/instruction-counts.json exists, ci.yml has the switches job (line 249), check:fast passes. 2026-12-31: 2026-12-31: F-033-T08 verified on main: src/patterns.ts:4-14 holds SLUG, VERSION_ID, HEX64, SHA256, STORED_FILE and sha256Of once; files.ts and validate.ts import them; test/patterns.test.ts refuses a copy in any other src file. Closed. Nothing is left to check. 2026-12-31: 2026-12-31: F-033-T07 verified on main: B-014 to B-017 and F-031 are in docs/archive/backlog-2026.md and have no file in docs/work; step closed. Nothing is left to check. 2026-12-28: opened; first step F-033-T01. 2026-12-29: F-033-T03 implemented on coding/job-f-033-t03-c5454819: "open" in docs/rules-enforced.json is 0. Seven rules have a check and a proof in test/repo-rules.test.ts (tracked owner data and big files, no enum or namespace, no build state in a schema, every schema field in the README, the MCP tool list, a tracked docs/BACKLOG.md); two (Bricks first, a Bricks record first) are the design reviewer's, since the Bricks backlog is another repository. README.md now names a blueprint's `description`. Nothing is left to check.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 
