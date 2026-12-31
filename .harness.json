@@ -89,7 +89,6 @@
     "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md",
     "tools/check-conventions.mjs": "angular/tools/check-conventions.mjs",
     "tools/axe-routes.mjs": "angular/tools/axe-routes.mjs",
-    "docs/agents/angular.md": "angular/docs/agents/angular.md",
     "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
     "tools/check-private.mjs": "core/tools/check-private.mjs",
     "tools/rules-enforced.json": "core/tools/rules-enforced.json",
@@ -206,7 +205,8 @@
     ".prettierignore": "core/prettierignore.txt",
     ".prettierrc.json": "core/.prettierrc.json",
     ".github/workflows/ci.yml": "angular/.github/workflows/ci.yml",
-    "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md"
+    "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md",
+    "docs/agents/angular.md": "angular/docs/agents/angular.md"
   },
   "ciStatus": {
     "workflow": "CI",
@@ -355,7 +355,7 @@
     ],
     "uiReconciled": {
       "version": "18.5.0",
-      "total": 8,
+      "total": 9,
       "previous": 9
     },
     "uiTokenMap": "web/src/styles.css"

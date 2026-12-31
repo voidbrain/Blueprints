@@ -16,8 +16,7 @@
     "docs/agents/pull-requests.md",
     "docs/backlog/review.md",
     "docs/instruction-counts.json",
-    ".github/workflows/ci.yml",
-    "docs/ui-baseline.json"
+    ".github/workflows/ci.yml"
   ],
   "capabilities": [
     "bounded-edit"

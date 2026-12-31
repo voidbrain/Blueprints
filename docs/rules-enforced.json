@@ -148,6 +148,21 @@
     "96511258": {
       "by": "text",
       "why": "says where the rules stand"
+    },
+    "1e2fe08b": {
+      "by": "open",
+      "step": "F-033-T11",
+      "why": "no pageCheck in .harness.json and no browser test runs tools/page-check.mjs yet"
+    },
+    "fbe08f56": {
+      "by": "open",
+      "step": "F-033-T11",
+      "why": "no pageCheck in .harness.json and no browser test runs tools/page-check.mjs yet"
+    },
+    "6bbea293": {
+      "by": "text",
+      "why": "says that a check does not run yet, and which step brings it"
     }
-  }
+  },
+  "openProcedures": 2
 }
