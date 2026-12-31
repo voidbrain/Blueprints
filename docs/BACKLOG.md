@@ -4,7 +4,7 @@ Current work ledger, reviewed 23 December 2026 against main `bf43aff`. Closing s
 Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reconciliation log](archive/reconciliation-2026.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 30 h agent + 4.5 h owner across 39 open steps of 13 features and 1 other record. Generated from the task files.
+**Remaining effort:** 30 h agent + 4.5 h owner across 38 open steps of 13 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -524,7 +524,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-033-T07 — Archive the finished records (Implemented; verification pending).
+💻 **→** Next: F-033-T08 — One definition of the shared patterns (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -536,12 +536,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-033-t07"></a>F-033-T07 — Archive the finished records | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #155](https://github.com/voidbrain/Blueprints/pull/155) built |
 | 🟢 Small | <a id="f-033-t08"></a>F-033-T08 — One definition of the shared patterns | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #152](https://github.com/voidbrain/Blueprints/pull/152) built |
 | 🟢 Small | <a id="f-033-t09"></a>F-033-T09 — Harness 18.2.0 and 18.3.0: written instructions are counted, the lander can ask first, the switches have their own job | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #162](https://github.com/voidbrain/Blueprints/pull/162) built |
-| 🟢 Small | **Total** | — | 0 h (0 of 9 steps recorded) | 0.25 h | 6 of 9 completed | | |
+| 🟢 Small | **Total** | — | 0 h (0 of 9 steps recorded) | 0.25 h | 7 of 9 completed | | |
 
-<details><summary>Done steps (6)</summary>
+<details><summary>Done steps (7)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
@@ -551,17 +550,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | — | <a id="f-033-t04"></a>F-033-T04 — Harness 16.0.1: dead code, literal colours and private data stop the pull request | — | 0 h | Completed | [PR #144](https://github.com/voidbrain/Blueprints/pull/144) built; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main |
 | — | <a id="f-033-t05"></a>F-033-T05 — Harness 17.0.0: a reading limit that refuses, and no way round the checks | — | 0 h | Completed | [PR #146](https://github.com/voidbrain/Blueprints/pull/146) built; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main |
 | — | <a id="f-033-t06"></a>F-033-T06 — Harness 18.0.1: procedure pages and findings have answers, heavy runs wait their turn | — | 0 h | Completed | [PR #147](https://github.com/voidbrain/Blueprints/pull/147) built; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main |
+| — | <a id="f-033-t07"></a>F-033-T07 — Archive the finished records | — | 0 h | Completed | [PR #155](https://github.com/voidbrain/Blueprints/pull/155) built; [PR #164](https://github.com/voidbrain/Blueprints/pull/164) opened by NERV from coding/f-033-t07-b48f85b9 |
 
 </details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-033.md)
+[Full notes & evidence](work/records/F-033.md) · [Notes](work/notes/F-033/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-033-T01: [PR #137](https://github.com/voidbrain/Blueprints/pull/137) implemented; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T02: [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T03: [PR #139](https://github.com/voidbrain/Blueprints/pull/139) built; [PR #140](https://github.com/voidbrain/Blueprints/pull/140) opened by NERV from coding/f-033-t03-c5454819; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T04: [PR #144](https://github.com/voidbrain/Blueprints/pull/144) built; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T05: [PR #146](https://github.com/voidbrain/Blueprints/pull/146) built; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T06: [PR #147](https://github.com/voidbrain/Blueprints/pull/147) built; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T07: [PR #155](https://github.com/voidbrain/Blueprints/pull/155) built · F-033-T08: [PR #152](https://github.com/voidbrain/Blueprints/pull/152) built · F-033-T09: [PR #162](https://github.com/voidbrain/Blueprints/pull/162) built. — |
+| PR / evidence | Steps: F-033-T01: [PR #137](https://github.com/voidbrain/Blueprints/pull/137) implemented; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T02: [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T03: [PR #139](https://github.com/voidbrain/Blueprints/pull/139) built; [PR #140](https://github.com/voidbrain/Blueprints/pull/140) opened by NERV from coding/f-033-t03-c5454819; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T04: [PR #144](https://github.com/voidbrain/Blueprints/pull/144) built; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T05: [PR #146](https://github.com/voidbrain/Blueprints/pull/146) built; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T06: [PR #147](https://github.com/voidbrain/Blueprints/pull/147) built; [PR #154](https://github.com/voidbrain/Blueprints/pull/154) read on main · F-033-T07: [PR #155](https://github.com/voidbrain/Blueprints/pull/155) built; [PR #164](https://github.com/voidbrain/Blueprints/pull/164) opened by NERV from coding/f-033-t07-b48f85b9 · F-033-T08: [PR #152](https://github.com/voidbrain/Blueprints/pull/152) built · F-033-T09: [PR #162](https://github.com/voidbrain/Blueprints/pull/162) built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
