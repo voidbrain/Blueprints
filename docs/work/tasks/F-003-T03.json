@@ -63,5 +63,6 @@
       "kind": "distinct",
       "why": "One actor per step (owner 2026-12-10 \"ok\"): the owner runs the restore drill; F-003-T02 is the agent building the nightly copy."
     }
-  ]
+  ],
+  "ownerLink": "README.md#the-restore-drill"
 }
