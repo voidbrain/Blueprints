@@ -105,7 +105,9 @@ npm run backup -- restore <files-folder> <off-host-folder>   # the restore drill
 
 Backup refuses an off-host folder that does not exist (a disk or share not mounted) instead of creating it; restore creates the files folder. Entries that are not stored files are listed as skipped.
 
-The off-host folder is iCloud Drive's `~/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints/` (owner 2026-12-14; not encrypted, the files hold no personal data and iCloud Drive encrypts them in transit and at rest; each copy is checked by its hash). The files folder is `~/NERV-files/blueprints/` (owner 2026-12-17; mode 700). The nightly job below is written on the Mac (2027-01-01), but not loaded yet. An agent wrote `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist` from the job below, with `/Users/<you>` replaced by the home folder, and checked it with `plutil -lint`. The owner then turns on iCloud Drive if needed and loads it with `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`:
+The off-host folder is on the home backup drive, `<drive>/NERV-backups/blueprints/` (owner 2027-01-01). The copies are not encrypted: the files hold no personal data, and each copy is checked by its hash. A drive that is not connected is reported and nothing is created. The files folder is `~/NERV-files/blueprints/` (owner 2026-12-17; mode 700).
+
+The nightly job below is loaded on the Mac (2027-01-01). It is `~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`, with `/Users/<you>` replaced by the home folder and `<drive>` by the folder where the Mac shows the drive, checked with `plutil -lint`. To load it again after a change: `launchctl bootout gui/$(id -u)/io.voidbrain.blueprints-backup`, then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -116,7 +118,7 @@ The off-host folder is iCloud Drive's `~/Library/Mobile Documents/com~apple~Clou
   <key>ProgramArguments</key><array>
     <string>/opt/homebrew/bin/node</string><string>src/backup-cli.ts</string><string>backup</string>
     <string>/Users/<you>/NERV-files/blueprints</string>
-    <string>/Users/<you>/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/blueprints</string>
+    <string><drive>/NERV-backups/blueprints</string>
   </array>
   <key>StartCalendarInterval</key><dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
   <key>StandardOutPath</key><string>/tmp/blueprints-backup.log</string>
@@ -124,7 +126,20 @@ The off-host folder is iCloud Drive's `~/Library/Mobile Documents/com~apple~Clou
 </dict></plist>
 ```
 
-The restore drill is the owner's step: restore into an empty folder, then run the validator and open a part.
+#### The restore drill
+
+The restore drill is the owner's step. It reads the copy and writes only to a new folder. In Terminal on the Mac, with the home backup drive connected:
+
+1. Paste the lines below. The second line takes the drive's folder from the nightly job. Expected: `restore: N copied, 0 already there and checked`, with N the number of files in the last line of `/tmp/blueprints-backup.log`, and no problem line.
+
+   ```bash
+   cd ~/Projects/NERV/Blueprints
+   COPY="$(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:4' ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist)"
+   npm run backup -- restore ~/blueprints-drill "$COPY"
+   ```
+
+2. Paste `open ~/blueprints-drill` and open one of the files. Expected: it opens as the part, picture or document it is.
+3. Put `~/blueprints-drill` in the Trash and tell the agent in a Blueprints session that the restore drill is done, with the line of step 1.
 
 ## Where things are
 
