@@ -10,7 +10,8 @@
     "An agent session on the owner's Mac (not a sandboxed or remote job) writes the plist from README.md, \"The nightly copy and the restore drill\", with `/Users/<you>` replaced by the real home folder, and uses the files folder `~/NERV-files/blueprints/` (owner 2026-12-17; created 2026-12-17, mode 700); it does not load the job (F-003-T05)",
     "Proof pasted into this record with the date: `ls -la` of the plist and the files folder, and `plutil -lint` printing `OK`",
     "F-003-T04 notes the gap and points here; F-003-T05 stays the owner's step",
-    "2027-01-01, 2027-01-01, written from README.md with the real home folder and not loaded. `plutil -lint ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`: OK. `ls -la`: -rw------- 947 Jan 1 14:48 ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist; drwx------ 2368 Dec 28 11:02 ~/NERV-files/blueprints. Its command was tried once by hand with a temporary folder as target: 72 copied, none refused. iCloud Drive is still off on this Mac (F-003-T05): until it is on, the copy has no target"
+    "2027-01-01, 2027-01-01, written from README.md with the real home folder and not loaded. `plutil -lint ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist`: OK. `ls -la`: -rw------- 947 Jan 1 14:48 ~/Library/LaunchAgents/io.voidbrain.blueprints-backup.plist; drwx------ 2368 Dec 28 11:02 ~/NERV-files/blueprints. Its command was tried once by hand with a temporary folder as target: 72 copied, none refused. iCloud Drive is still off on this Mac (F-003-T05): until it is on, the copy has no target",
+    "2027-01-01, No test: the file lies outside the repository, on one Mac; plutil and the trial run above are its proof"
   ],
   "dependsOn": [],
   "resources": [
