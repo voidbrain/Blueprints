@@ -1,0 +1,40 @@
+{
+  "audit-baseline": {},
+  "axe-per-route": {},
+  "bounded-tests": {
+    "package.json": 3
+  },
+  "broad-claim": {
+    "docs/work/tasks/F-001-T09.json": 1,
+    "docs/work/tasks/F-003-T03.json": 1,
+    "docs/work/tasks/F-004-T02.json": 1,
+    "docs/work/tasks/F-004-T03.json": 1,
+    "docs/work/tasks/F-005-T03.json": 1,
+    "docs/work/tasks/F-005-T04.json": 1,
+    "docs/work/tasks/F-006-T04.json": 1
+  },
+  "doc-length": {},
+  "doc-shipped-only": {},
+  "effect-reads-first": {},
+  "full-marker": {},
+  "impact-page": {},
+  "length-unit": {},
+  "mock-named": {},
+  "mock-owner-check": {},
+  "one-run-per-head": {},
+  "outside-skill-command": {},
+  "own-folder-path": {},
+  "page-after-code": {
+    "docs/work/tasks/F-005-T06.json": 1,
+    "docs/work/tasks/F-026-T04.json": 1
+  },
+  "planner-step": {},
+  "printed-token": {},
+  "record-links": {},
+  "record-size": {},
+  "root-service": {},
+  "skill-source": {},
+  "step-area": {},
+  "template-forms": {},
+  "two-way-model": {}
+}

@@ -38,6 +38,10 @@
     {
       "pr": 5,
       "note": "recorded"
+    },
+    {
+      "pr": 167,
+      "note": "the page of the decision"
     }
   ],
   "areas": [
@@ -49,5 +53,6 @@
       "kind": "distinct",
       "why": "the owner OKs the files; F-008-T01 is the agent writing the format they go into"
     }
-  ]
+  ],
+  "ownerLink": "docs/work/records/F-008.md#decision-cnc-files"
 }

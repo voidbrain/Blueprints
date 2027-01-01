@@ -273,10 +273,6 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--bx-space-4);
     }
-    /* As large as the approved drawing; the card's own height is for a board that is edited. */
-    bx-board-card {
-      --bx-board-height: min(34rem, 110vw);
-    }
     .page-note,
     .page-hint {
       margin: var(--bx-space-2) 0;
