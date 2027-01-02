@@ -1,5 +1,5 @@
 // MCP server over stdio (F-002-T01): newline-delimited JSON-RPC 2.0 with `initialize`, `tools/list` and
-// `tools/call` for `blueprint_lookup`, `bom_check` (F-002-T02), `part_file`, `wiring_lookup` (F-026-T02), `blueprint_drawing` (F-005-T07) and the write tools of mcp-writes.ts (F-003-T06).
+// `tools/call` for `blueprint_lookup`, `bom_check` (F-002-T02), `part_file`, `wiring_lookup` (F-026-T02), `blueprint_drawing` (F-005-T07), `sim_inputs` (F-034-T01) and the write tools of mcp-writes.ts (F-003-T06).
 // Run: `node src/mcp.ts <data-folder> <files-folder> [<fpvbuddy-mcp-url>]`; BLUEPRINTS_PYTHON names the interpreter
 // revise_model runs a model with. Replies may come out of order (bom_check
 // waits on FPVBuddy); JSON-RPC matches them by id.
@@ -10,6 +10,7 @@ import { bomCheck } from './bom.ts';
 import { blueprintDrawing } from './drawing.ts';
 import { runModelScript, type RunModel } from './files.ts';
 import { callWrite, WRITE_NAMES, WRITE_TOOLS } from './mcp-writes.ts';
+import { simInputs } from './sim.ts';
 import { blueprintLookup, partFile, ToolError } from './store.ts';
 import { wiringLookup } from './wiring.ts';
 
@@ -102,6 +103,17 @@ export const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'sim_inputs',
+    description:
+      'What a simulation needs of a version, in SI units (metres, kilograms, radians, seconds; z up, x forward, y left): bodies with role, mass (a printed part: its model volume times its material density; a bought part: its stated mass), centre of mass, inertia and mount position, and joints with axis, position, limits of angle, speed and force. missing names everything the design does not say; nothing is filled in.',
+    inputSchema: {
+      type: 'object',
+      properties: TARGET,
+      required: ['blueprint'],
+      additionalProperties: false,
+    },
+  },
   ...WRITE_TOOLS,
 ];
 
@@ -122,7 +134,9 @@ async function callTool(root: string, filesRoot: string, links: Links, args: unk
             ? wiringLookup(root, args ?? {})
             : name === 'blueprint_drawing'
               ? blueprintDrawing(root, args ?? {})
-              : partFile(root, filesRoot, args ?? {});
+              : name === 'sim_inputs'
+                ? simInputs(root, args ?? {})
+                : partFile(root, filesRoot, args ?? {});
     return { content: [{ type: 'text', text: JSON.stringify(output) }], structuredContent: output };
   } catch (error) {
     if (!(error instanceof ToolError)) throw error;

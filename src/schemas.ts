@@ -20,12 +20,20 @@ export type Version = {
 };
 // Q3: an `fpv` or `rc` row is checked against FPVBuddy's spares; any other row carries its own `owned` count.
 export type { BoughtCategory };
+// What a simulation needs of a row (F-034-T01): its job in the robot and where it sits (millimetres, x forward,
+// y left, z up, from the body origin); a bought row also says what one piece weighs (a printed part's mass comes from
+// its model and material).
+export const ROLES = ['motor', 'wheel', 'inertial-sensor', 'distance-sensor', 'battery'] as const;
+export type Role = (typeof ROLES)[number];
+export type Vec3 = [number, number, number];
+type SimRow = { role?: Role; mountMm?: Vec3 };
 export type BomRow =
-  | { kind: 'printed'; part: string; qty: number; positions?: string[]; owned?: number }
-  | {
+  | ({ kind: 'printed'; part: string; qty: number; positions?: string[]; owned?: number } & SimRow)
+  | ({
       kind: 'bought';
       model: string;
       qty: number;
+      massG?: number;
       category?: BoughtCategory;
       owned?: number;
       // Where the owner buys it, and the page it is sold on (F-004-T01).
@@ -33,7 +41,7 @@ export type BomRow =
       link?: string;
       // What one piece costs (F-031-T03); a part FPVBuddy counts has none here.
       price?: Price;
-    };
+    } & SimRow);
 /** Whether a version works (F-031-T04): `measured` is what somebody tested, `assumed` what nobody has yet. */
 export type Evaluation = {
   schema: 1;
@@ -55,7 +63,31 @@ export type PartFile = { sha256: string; name: string };
 export type PartProcess = 'printed' | 'milled';
 // A parametric part (F-006-T01): `source` is the build123d model (a Python file in the files folder) and
 // `parameters` its named dimensions in millimetres; the revision's files hold its STL, 3MF and STEP exports.
-export type PartModel = { source: PartFile; parameters: Record<string, number> };
+export type PartModel = {
+  source: PartFile;
+  parameters: Record<string, number>;
+  massProperties?: MassProperties;
+};
+// What the model says of its solid (F-034-T01), at unit density, about its centre of mass: the volume in mm³, the
+// centre in mm and the inertia tensor in mm⁵; a material's density turns it into mass and kg·m².
+export type MassProperties = {
+  volumeMm3: number;
+  centerOfMassMm: Vec3;
+  inertiaMm5: { xx: number; yy: number; zz: number; xy: number; xz: number; yz: number };
+};
+// A version's joints (F-034-T01), `joints.json`: a joint turns `child` about `axis` through `positionMm`, between the
+// limits, as fast and as hard as it can. Parent and child are part ids of printed rows or models of bought rows.
+export type Joint = {
+  id: string;
+  parent: string;
+  child: string;
+  axis: Vec3;
+  positionMm: Vec3;
+  limitsDeg: { min: number; max: number };
+  maxSpeedDegS: number;
+  maxForceNm: number;
+};
+export type Joints = { schema: 1; joints: Joint[] };
 export type PartRevision = {
   revision: number;
   files: PartFile[];
@@ -171,6 +203,28 @@ function checkOwned(value: Obj, path: string, problems: Problems): void {
   if ('owned' in value && (!Number.isInteger(value.owned) || (value.owned as number) < 0)) {
     problems.push(`${path}owned: must be an integer of 0 or more`);
   }
+}
+
+function checkVec3(value: Obj, key: string, path: string, problems: Problems): void {
+  if (!(key in value)) return;
+  const list = value[key];
+  if (!Array.isArray(list) || list.length !== 3 || !list.every((n) => typeof n === 'number' && Number.isFinite(n))) {
+    problems.push(`${path}${key}: must be a list of three numbers`);
+  }
+}
+
+function checkFinite(value: Obj, key: string, path: string, problems: Problems): void {
+  if (key in value && !(typeof value[key] === 'number' && Number.isFinite(value[key]))) {
+    problems.push(`${path}${key}: must be a number`);
+  }
+}
+
+// The simulation fields a parts-list row may hold (F-034-T01).
+function checkSimRow(row: Obj, path: string, problems: Problems): void {
+  if ('role' in row && !ROLES.some((role) => role === row.role)) {
+    problems.push(`${path}role: must be ${ROLES.map((role) => `"${role}"`).join(', ')}`);
+  }
+  checkVec3(row, 'mountMm', path, problems);
 }
 
 function checkPrice(row: Obj, path: string, problems: Problems): void {
@@ -323,13 +377,24 @@ export function parseBom(input: unknown): Result<Bom> {
         if (!isObject(row)) {
           problems.push(`rows[${i}]: must be an object`);
         } else if (row.kind === 'printed') {
-          checkKeys(row, path, ['kind', 'part', 'qty'], ['positions', 'owned'], problems);
+          checkKeys(row, path, ['kind', 'part', 'qty'], ['positions', 'owned', 'role', 'mountMm'], problems);
+          checkSimRow(row, path, problems);
           checkString(row, 'part', path, problems, PART_REF);
           checkQty(row, path, problems);
           checkList(row, 'positions', path, problems);
           checkOwned(row, path, problems);
         } else if (row.kind === 'bought') {
-          checkKeys(row, path, ['kind', 'model', 'qty'], ['category', 'owned', 'supplier', 'link', 'price'], problems);
+          checkKeys(
+            row,
+            path,
+            ['kind', 'model', 'qty'],
+            ['category', 'owned', 'supplier', 'link', 'price', 'massG', 'role', 'mountMm'],
+            problems,
+          );
+          checkSimRow(row, path, problems);
+          if ('massG' in row && !(typeof row.massG === 'number' && row.massG > 0 && row.massG < 1e6)) {
+            problems.push(`${path}massG: must be above 0 and under 1000000 grams`);
+          }
           checkString(row, 'model', path, problems);
           checkQty(row, path, problems);
           if ('category' in row && !(typeof row.category === 'string' && isBoughtCategory(row.category))) {
@@ -353,6 +418,29 @@ export function parseBom(input: unknown): Result<Bom> {
   return finish(problems, input);
 }
 
+const INERTIA_KEYS = ['xx', 'yy', 'zz', 'xy', 'xz', 'yz'];
+
+function checkMassProperties(input: unknown, path: string, problems: Problems): void {
+  if (!isObject(input)) {
+    problems.push(`${path.slice(0, -1)}: must be an object`);
+    return;
+  }
+  checkKeys(input, path, ['volumeMm3', 'centerOfMassMm', 'inertiaMm5'], [], problems);
+  if ('volumeMm3' in input && !(typeof input.volumeMm3 === 'number' && input.volumeMm3 > 0)) {
+    problems.push(`${path}volumeMm3: must be a number above 0`);
+  }
+  checkVec3(input, 'centerOfMassMm', path, problems);
+  if ('inertiaMm5' in input) {
+    const inertia = input.inertiaMm5;
+    if (!isObject(inertia)) {
+      problems.push(`${path}inertiaMm5: must be an object`);
+    } else {
+      checkKeys(inertia, `${path}inertiaMm5.`, INERTIA_KEYS, [], problems);
+      for (const key of INERTIA_KEYS) checkFinite(inertia, key, `${path}inertiaMm5.`, problems);
+    }
+  }
+}
+
 // A revision with a model: a source, at least one named parameter, and an STL, a 3MF and a STEP among its files.
 function checkModel(rev: Obj, path: string, milled: boolean, problems: Problems): void {
   const model = rev.model;
@@ -361,7 +449,8 @@ function checkModel(rev: Obj, path: string, milled: boolean, problems: Problems)
     problems.push(`${path}model: must be an object`);
     return;
   }
-  checkKeys(model, modelPath, ['source', 'parameters'], [], problems);
+  checkKeys(model, modelPath, ['source', 'parameters'], ['massProperties'], problems);
+  if ('massProperties' in model) checkMassProperties(model.massProperties, `${modelPath}massProperties.`, problems);
   if ('source' in model) {
     if (!isObject(model.source)) {
       problems.push(`${modelPath}source: must be an object`);
@@ -834,5 +923,68 @@ export function parseAeroInputs(input: unknown): Result<AeroInputs> {
   checkString(input, 'model', '', problems, AVL_FILE_NAME);
   for (const key of ['massKg', 'speedMs', 'cgXm', 'cd0']) checkPositive(input, key, '', problems);
   checkString(input, 'assumptions', '', problems);
+  return finish(problems, input);
+}
+
+// What a model run writes as `mass.json` (F-034-T01).
+export function parseMassProperties(input: unknown): Result<MassProperties> {
+  const problems: Problems = [];
+  checkMassProperties(input, '', problems);
+  return finish(problems, input);
+}
+
+export function parseJoints(input: unknown): Result<Joints> {
+  if (!isObject(input)) return { ok: false, problems: ['joints.json: must be an object'] };
+  const problems: Problems = [];
+  checkKeys(input, '', ['schema', 'joints'], [], problems);
+  checkSchemaVersion(input, '', problems);
+  if ('joints' in input) {
+    if (!Array.isArray(input.joints) || input.joints.length === 0) {
+      problems.push('joints: must be a non-empty array');
+    } else {
+      const ids = new Set<string>();
+      input.joints.forEach((joint: unknown, i: number) => {
+        const path = `joints[${i}].`;
+        if (!isObject(joint)) {
+          problems.push(`joints[${i}]: must be an object`);
+          return;
+        }
+        checkKeys(
+          joint,
+          path,
+          ['id', 'parent', 'child', 'axis', 'positionMm', 'limitsDeg', 'maxSpeedDegS', 'maxForceNm'],
+          [],
+          problems,
+        );
+        checkString(joint, 'id', path, problems, SLUG);
+        if (typeof joint.id === 'string') {
+          if (ids.has(joint.id)) problems.push(`${path}id: "${joint.id}" twice`);
+          ids.add(joint.id);
+        }
+        checkString(joint, 'parent', path, problems);
+        checkString(joint, 'child', path, problems);
+        if (joint.parent !== undefined && joint.parent === joint.child)
+          problems.push(`${path}child: a joint needs two parts`);
+        checkVec3(joint, 'axis', path, problems);
+        if (Array.isArray(joint.axis) && joint.axis.length === 3 && joint.axis.every((n) => n === 0)) {
+          problems.push(`${path}axis: must not be all zero`);
+        }
+        checkVec3(joint, 'positionMm', path, problems);
+        for (const key of ['maxSpeedDegS', 'maxForceNm']) checkPositive(joint, key, path, problems);
+        if ('limitsDeg' in joint) {
+          const limits = joint.limitsDeg;
+          if (!isObject(limits)) {
+            problems.push(`${path}limitsDeg: must be an object`);
+          } else {
+            checkKeys(limits, `${path}limitsDeg.`, ['min', 'max'], [], problems);
+            for (const key of ['min', 'max']) checkFinite(limits, key, `${path}limitsDeg.`, problems);
+            if (typeof limits.min === 'number' && typeof limits.max === 'number' && limits.min >= limits.max) {
+              problems.push(`${path}limitsDeg: min must be below max`);
+            }
+          }
+        }
+      });
+    }
+  }
   return finish(problems, input);
 }

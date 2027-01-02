@@ -1,6 +1,6 @@
 // Validator for a data folder (F-001-T03). Layout under the root:
 //   blueprints/<id>/blueprint.json
-//   blueprints/<id>/<version>/version.json and bom.json (wiring.json, layout.json, aero/ and images/ optional)
+//   blueprints/<id>/<version>/version.json and bom.json (wiring.json, layout.json, joints.json, aero/ and images/ optional)
 //   parts/<id>/part.json            (one library for every blueprint)
 //   machines/<id>/machine.json, tools/<id>/tool.json, workflows/<id>/workflow.json   (milling profiles)
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -10,10 +10,12 @@ import { checkAero } from './aero.ts';
 import { evaluationOf } from './evaluation.ts';
 import { sha256Of } from './patterns.ts';
 import { picturesOf } from './pictures.ts';
+import { partNames } from './sim.ts';
 
 import {
   parseBlueprint,
   parseBom,
+  parseJoints,
   parseLayout,
   parseMachine,
   parsePart,
@@ -213,6 +215,17 @@ export function validateFolder(root: string): Problems {
         layout.stacks.forEach((stack, i) => {
           for (const part of stack.parts)
             if (!known.has(part)) problems.push(`${layoutLabel}: stacks[${i}].parts: "${part}" is not in wiring.json`);
+        });
+      }
+      // F-034-T01: joints.json is optional; a joint names parts of this version.
+      if (existsSync(join(dir, 'joints.json'))) {
+        const jointsLabel = `blueprints/${id}/${versionDir}/joints.json`;
+        const joints = load(join(dir, 'joints.json'), jointsLabel, parseJoints, problems).value;
+        const names = bom.value ? partNames(bom.value) : undefined;
+        joints?.joints.forEach((joint, i) => {
+          for (const end of ['parent', 'child'] as const)
+            if (names && !names.has(joint[end]))
+              problems.push(`${jointsLabel}: joints[${i}].${end}: "${joint[end]}" is not a part of the version`);
         });
       }
       // F-007-T02: the aero results note must come from the current aero/ files.
