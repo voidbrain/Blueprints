@@ -67,6 +67,33 @@ async function setup(answer = true): Promise<{ store: Store; cards: ApprovalCard
 
 const run = runModelScript('sh');
 
+test("a run's mass.json is kept in the revision's model, not as a file (F-034-T01)", async () => {
+  const { store } = await setup();
+  const solid = { volumeMm3: 500, centerOfMassMm: [1, 2, 3], inertiaMm5: { xx: 1, yy: 2, zz: 3, xy: 0, xz: 0, yz: 0 } };
+  const exports = ['stl', '3mf', 'step'].map((ext) => ({ name: `bracket.${ext}`, bytes: Buffer.from(`new ${ext}`) }));
+  const mass = { name: 'mass.json', bytes: Buffer.from(JSON.stringify(solid)) };
+  const { revision, sha256 } = await uploadModel(store, {
+    part: 'bracket',
+    source: { name: 'bracket.py', bytes: Buffer.from(SCRIPT) },
+    parameters: { length: 40, width: 12 },
+    exports: [...exports, mass],
+  });
+  assert.deepEqual(Object.keys(sha256).sort(), ['bracket.3mf', 'bracket.py', 'bracket.step', 'bracket.stl']);
+  const part = JSON.parse(readFileSync(join(store.dataRoot, 'parts', 'bracket', 'part.json'), 'utf8'));
+  assert.deepEqual(part.revisions[revision - 1].model.massProperties, solid);
+  assert.equal(part.revisions[revision - 1].files.length, 3);
+  const bad = { name: 'mass.json', bytes: Buffer.from('{"volumeMm3":0}') };
+  await assert.rejects(
+    uploadModel(store, {
+      part: 'bracket',
+      source: { name: 'bracket.py', bytes: Buffer.from(SCRIPT) },
+      parameters: { length: 40, width: 12 },
+      exports: [...exports, bad],
+    }),
+    /mass\.json/,
+  );
+});
+
 test('a named parameter changed on request is the next revision, the old one untouched', async () => {
   const { store, cards } = await setup();
   const before = readdirSync(store.filesRoot).sort();

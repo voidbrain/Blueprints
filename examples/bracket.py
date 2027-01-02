@@ -5,6 +5,7 @@ The named parameters (millimetres) are the part's `model.parameters` in part.jso
 `uploadModel` then stores them by hash as a new part revision.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -31,6 +32,17 @@ def export(out: Path, **overrides):
     mesher = Mesher()
     mesher.add_shape(part)
     mesher.write(str(out / "bracket.3mf"))
+    # What a simulation needs (F-034-T01): volume, centre of mass and inertia about it, at unit density, in mm.
+    inertia = part.matrix_of_inertia
+    mass = {
+        "volumeMm3": part.volume,
+        "centerOfMassMm": list(part.center()),
+        "inertiaMm5": {
+            "xx": inertia[0][0], "yy": inertia[1][1], "zz": inertia[2][2],
+            "xy": inertia[0][1], "xz": inertia[0][2], "yz": inertia[1][2],
+        },
+    }
+    (out / "mass.json").write_text(json.dumps(mass))
 
 
 if __name__ == "__main__":

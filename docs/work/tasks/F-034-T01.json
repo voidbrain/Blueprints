@@ -4,7 +4,7 @@
   "parent": "F-034",
   "title": "What a simulation needs, in the format, and the read tool sim_inputs",
   "goal": "A simulation reads a design instead of guessing it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A version may hold its joints: parent and child part, axis, position, limits of angle, speed and force; the validator refuses a joint that names no part of the version",
     "A parts-list row may hold a mass, a role (motor, wheel, inertial sensor, distance sensor, battery) and a mount position",
@@ -30,7 +30,7 @@
     "estimate": "3 h agent",
     "basis": "An estimate of 2026-12-30 at agent speed, not a measurement: one new file in the format with its validator, three optional fields of a row, the mass properties from build123d, one read tool.",
     "reviewed": "2026-12-30",
-    "agentHours": 3
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

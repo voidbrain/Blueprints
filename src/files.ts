@@ -17,7 +17,7 @@ import { join } from 'node:path';
 
 import { writeAtomic } from './atomic.ts';
 import { HEX64, sha256Of, SLUG } from './patterns.ts';
-import { parsePart, type Part, type PartFile } from './schemas.ts';
+import { parseMassProperties, parsePart, type Part, type PartFile } from './schemas.ts';
 
 // What the owner sees before a write runs. `refers` lists what still points at the file (a purge card).
 export type ApprovalCard = {
@@ -192,7 +192,11 @@ export async function uploadModel(
   },
 ): Promise<{ revision: number; sha256: Record<string, string> }> {
   const part = readPart(store, input.part);
-  const all = [input.source, ...input.exports].map((file) => ({
+  // A run's `mass.json` (F-034-T01) is what the model says of its solid: kept in the revision, not as a file.
+  const massFile = input.exports.find((file) => file.name === 'mass.json');
+  const massProperties = massFile ? parseMassProperties(JSON.parse(massFile.bytes.toString('utf8'))) : undefined;
+  if (massProperties && !massProperties.ok) throw new Error(`mass.json: ${massProperties.problems.join('; ')}`);
+  const all = [input.source, ...input.exports.filter((file) => file !== massFile)].map((file) => ({
     ...file,
     ext: extOf(file.name),
     sha256: sha256Of(file.bytes),
@@ -209,7 +213,11 @@ export async function uploadModel(
     ...(input.material ? { material: input.material } : {}),
     ...(input.printProfile ? { printProfile: input.printProfile } : {}),
     ...(part.process === 'milled' ? { cutFile: toFile(cut[0]!) } : {}),
-    model: { source: toFile(all[0]!), parameters: input.parameters },
+    model: {
+      source: toFile(all[0]!),
+      parameters: input.parameters,
+      ...(massProperties?.ok ? { massProperties: massProperties.value } : {}),
+    },
     ...(input.notes ? { notes: input.notes } : {}),
   };
   // Checked before the card, so an invalid model never reaches approval or the disk.
